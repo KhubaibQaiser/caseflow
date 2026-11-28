@@ -1,7 +1,12 @@
+import { PointerActivationConstraints, PointerSensor } from '@dnd-kit/dom';
+import type { DragDropProvider } from '@dnd-kit/react';
 import { useSyncExternalStore } from 'react';
+import type { ComponentProps } from 'react';
 
+import type { ContactRow } from '@/lib/contracts/contact';
 import { STATUSES } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
+import type { Result } from '@/lib/contracts/result';
 
 import type { PipelineRow } from './rows';
 
@@ -54,4 +59,44 @@ export function blocksDrag(target: EventTarget | null): boolean {
 export function columnPitch(lefts: number[]): number {
   const [first, second] = lefts;
   return first === undefined || second === undefined ? 0 : second - first;
+}
+
+type ProviderProps = ComponentProps<typeof DragDropProvider<CardData>>;
+
+// A mouse or pen drags after 5px, so a click still opens the contact. Touch waits for a 250ms hold, so a swipe still scrolls.
+const pointer = PointerSensor.configure({
+  activationConstraints: (event) =>
+    event.pointerType === 'touch'
+      ? [new PointerActivationConstraints.Delay({ value: 250, tolerance: 5 })]
+      : [new PointerActivationConstraints.Distance({ value: 5 })],
+  preventActivation: (event) => blocksDrag(event.target),
+});
+
+/** Where cards drag and what a drop does: the same move as the Move menu (ADR-0014). */
+export function useBoardDrag({
+  canMove,
+  onMove,
+}: {
+  canMove: boolean;
+  onMove(id: string, to: Status): Promise<Result<ContactRow>>;
+}): {
+  enabled: boolean;
+  reducedMotion: boolean;
+  providerProps: Pick<ProviderProps, 'sensors' | 'onDragEnd'>;
+} {
+  const wide = useMedia(WIDE_BOARD);
+  const reducedMotion = useMedia(REDUCED_MOTION);
+  return {
+    enabled: canMove && wide,
+    reducedMotion,
+    providerProps: {
+      sensors: [pointer],
+      onDragEnd: ({ operation: { source, target }, canceled }) => {
+        if (!source) return;
+        const to = dropStatus(source.data.row.status, target?.id, canceled);
+        // The move reports its own failure (toast and rollback), as it does for the menu.
+        if (to) void onMove(String(source.id), to);
+      },
+    },
+  };
 }

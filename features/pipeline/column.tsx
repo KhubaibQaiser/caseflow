@@ -16,7 +16,7 @@ import { cn } from '@/utils/cn';
 import { useDelayedFlag } from '@/components/use-delayed-flag';
 
 import { CardSkeleton } from './card-skeleton';
-import { PipelineCard } from './pipeline-card';
+import { DraggableCard } from './draggable-card';
 import { PAGE_SIZE } from './rows';
 import { SortControl } from './sort-control';
 import type { PipelineRow } from './rows';
@@ -161,7 +161,7 @@ export function Column({
             className="tnum m-0 flex list-none flex-col gap-2 p-0"
           >
             {rows.map((r) => (
-              <PipelineCard
+              <DraggableCard
                 key={r.id}
                 row={r}
                 onMove={onMove}

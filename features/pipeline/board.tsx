@@ -28,7 +28,8 @@ import { Filtered, FirstRun } from '../contacts/list/empty-states';
 import { BusyRegion } from '../contacts/list/busy-region';
 import { Toolbar } from '../contacts/list/toolbar';
 import { ListTransition, useListQuery } from '../contacts/url-state';
-import { Column } from './column';
+import { BoardDrag } from './board-drag';
+import { DroppableColumn } from './droppable-column';
 import { MobileTabs } from './mobile-tabs';
 import { emptyReason } from './empty-reason';
 import { hasMore } from './rows';
@@ -186,9 +187,13 @@ function Results({
             <Filtered />
           ) : (
             <BusyRegion busy={isPending}>
-              <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 md:grid-cols-3">
+              <BoardDrag
+                canMove={canMove}
+                onMove={moveAndKeepFocus}
+                className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 md:grid-cols-3"
+              >
                 {STATUSES.map((s) => (
-                  <Column
+                  <DroppableColumn
                     key={s}
                     status={s}
                     rows={columns[s].rows}
@@ -217,7 +222,7 @@ function Results({
                     }}
                   />
                 ))}
-              </div>
+              </BoardDrag>
             </BusyRegion>
           )}
           {panel.mounted && (
