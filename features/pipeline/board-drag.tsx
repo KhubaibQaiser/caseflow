@@ -24,14 +24,16 @@ export function BoardDrag({
   className?: string;
   children: ReactNode;
 }) {
-  const { enabled, reducedMotion, providerProps } = useBoardDrag({
+  const { enabled, reducedMotion, grid, providerProps } = useBoardDrag({
     canMove,
     onMove,
   });
   return (
     <DragEnabled value={enabled}>
       <DragDropProvider<CardData> {...providerProps}>
-        <div className={className}>{children}</div>
+        <div ref={grid} className={className}>
+          {children}
+        </div>
         {enabled &&
           // In body, clear of the columns' overflow and stacking (dnd-kit #1649). Inert: a picture of the card, not a second one.
           createPortal(
