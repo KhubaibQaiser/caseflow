@@ -22,8 +22,11 @@ import type { Result } from '@/lib/contracts/result';
 import { DRAG_INSTRUCTIONS, dragAnnouncer } from './drag-announcements';
 import type { PipelineRow } from './rows';
 
-/** Cards drag from here up, where the board shows all three columns (ADR-0014). */
-export const WIDE_BOARD = '(min-width: 768px)';
+/**
+ * Cards drag from here up, where the board shows all three columns (ADR-0014's 768px). It is Tailwind's `md`
+ * in rem, like the CSS that lays the board out, so the two agree whatever the browser's default font size.
+ */
+export const WIDE_BOARD = '(min-width: 48rem)';
 export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 /** What a draggable card carries, so a drop and its announcements know the contact and where it came from. */
