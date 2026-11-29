@@ -36,7 +36,8 @@ function revealResults() {
     if (document.activeElement !== el) continue;
     if (!el.closest('[data-results-scroll]')) {
       // Phone: the cards scroll with the page, so back to the very top, under the subheader.
-      if (window.matchMedia('(min-width: 768px)').matches)
+      // md in rem, like the layout's max-md, so script and layout agree whatever the browser's default font size.
+      if (window.matchMedia('(min-width: 48rem)').matches)
         el.scrollIntoView?.({ block: 'start' });
       else window.scrollTo({ top: 0 });
     }
