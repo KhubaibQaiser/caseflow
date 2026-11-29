@@ -394,6 +394,15 @@ const axe = async (page: Page) => {
     .analyze();
 };
 
+/**
+ * Waits out the end of a drop. After a keyboard drop dnd-kit moves focus itself, one frame after its 150ms drop
+ * animation. A focus check made before that would pass even when focus then hops somewhere else.
+ */
+async function dropSettled(page: Page) {
+  await expect(copy(page)).toHaveCount(0);
+  await page.waitForTimeout(400);
+}
+
 /** Tabs from the card's Move to… onto its Drag button, so the focus is a keyboard focus. */
 async function focusDrag(page: Page, id: string, name: string) {
   await card(page, id)
@@ -425,8 +434,32 @@ test('Space, ArrowRight, Space moves a card to Active by keyboard', async ({
 
   await expect(inColumn(page, 'Active', c.id)).toHaveCount(1);
   await expect(page.getByText(`${c.fullName} moved to Active.`)).toBeVisible();
-  // It was Lead's only card, so the keyboard lands on Lead's heading.
+  // It was Lead's only card, so the keyboard lands on Lead's heading, and stays there.
+  await dropSettled(page);
   await expect(page.locator('[data-column="lead"]')).toBeFocused();
+});
+
+test('after a keyboard drop, focus goes to the next card in the column and stays', async ({
+  page,
+}) => {
+  const q = token();
+  // The more overdue lead sorts first.
+  const first = await newContact({
+    name: `${q} First`,
+    followUpOn: inDays(-9),
+  });
+  const next = await newContact({ name: `${q} Next`, followUpOn: inDays(-3) });
+  await board(page, q);
+  await focusDrag(page, first.id, first.fullName);
+
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowRight');
+  await said(page, `${first.fullName} is over Active.`);
+  await page.keyboard.press('Space');
+
+  await expect(inColumn(page, 'Active', first.id)).toHaveCount(1);
+  await dropSettled(page);
+  await expect(card(page, next.id).locator('[data-card-link]')).toBeFocused();
 });
 
 test('ArrowRight twice reaches Closed, and ArrowDown does nothing', async ({
