@@ -6,9 +6,12 @@ import {
   asStatus,
   blocksDrag,
   columnPitch,
+  dragId,
   dropStatus,
+  useBoardDrag,
   useMedia,
 } from './use-board-drag';
+import { pipelineRow } from './test-utils';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -54,6 +57,35 @@ describe('columnPitch', () => {
     expect(columnPitch([16, 330, 644])).toBe(314);
     expect(columnPitch([16])).toBe(0);
     expect(columnPitch([])).toBe(0);
+  });
+});
+
+describe('dragId', () => {
+  it('names the card in its column, so a moved card is a new draggable', () => {
+    expect(dragId(pipelineRow('a', 'lead'))).toBe('lead:a');
+    expect(dragId(pipelineRow('a', 'active'))).toBe('active:a');
+  });
+});
+
+describe('useBoardDrag', () => {
+  it('moves the contact the dropped card carries, whatever its drag id', () => {
+    const onMove = vi.fn();
+    const { result } = renderHook(() =>
+      useBoardDrag({ canMove: true, onMove }),
+    );
+    type DragEnd = NonNullable<typeof result.current.providerProps.onDragEnd>;
+    const event = {
+      operation: {
+        source: { id: 'lead:a', data: { row: pipelineRow('a', 'lead') } },
+        target: { id: 'active' },
+      },
+      canceled: false,
+    } as unknown as Parameters<DragEnd>[0];
+    result.current.providerProps.onDragEnd?.(
+      event,
+      undefined as unknown as Parameters<DragEnd>[1],
+    );
+    expect(onMove).toHaveBeenCalledExactlyOnceWith('a', 'active');
   });
 });
 

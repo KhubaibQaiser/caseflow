@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { inDays, newContact } from './data';
+import { inDays, newContact, searchToken } from './data';
 import { settleAnimations, storage } from './helpers';
 
 // Runs signed in as the seeded Admin (global setup) on real data: moves, notes and paging are real round trips.
@@ -234,7 +234,7 @@ test('@mobile one column at a time, chosen by tabs with counts', async ({
 test('@mobile a 120-character name never widens the page, in any column', async ({
   page,
 }) => {
-  const token = `Wth${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const token = searchToken('Wth');
   for (const status of ['lead', 'active', 'closed'] as const)
     await newContact({
       name: token + status[0] + 'w'.repeat(119 - token.length),
