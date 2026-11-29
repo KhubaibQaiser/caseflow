@@ -3,7 +3,9 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import type { RefObject } from 'react';
 
-const DESKTOP = '(min-width: 1024px)';
+// Tailwind's lg in rem, like the max-lg:hidden that hides the side panel, so script and layout agree
+// whatever the browser's default font size.
+const DESKTOP = '(min-width: 64rem)';
 
 /** Wide enough for the side panel. The server can't know, so it assumes yes and CSS hides the panel on narrow screens. */
 export function useIsDesktop() {
