@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { newContact } from './data';
+import { newContact, searchToken } from './data';
 import { settleAnimations, storage } from './helpers';
 
 // Seeded data: 2,500 contacts. Specs that create a contact (this one, the form, detail) share the database, so a total
@@ -204,7 +204,7 @@ test('a quick view filters, shows a chip, and the chip removes it', async ({
 test('long names truncate with a tooltip and never widen the table', async ({
   page,
 }) => {
-  const token = `LongName${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const token = searchToken('LongName');
   await newContact({ name: token + 'x'.repeat(120 - token.length) });
   await page.goto(`/contacts?q=${token}`);
   const link = nameLinks(page);
