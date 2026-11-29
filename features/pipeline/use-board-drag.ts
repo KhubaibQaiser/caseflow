@@ -32,6 +32,13 @@ export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 /** What a draggable card carries, so a drop and its announcements know the contact and where it came from. */
 export type CardData = { row: PipelineRow };
 
+/**
+ * A card's id for dnd-kit, per column. After a keyboard drop dnd-kit focuses whatever is registered under the
+ * dragged id. With the contact id alone that is the moved card's Drag button in its new column, a moment after
+ * the board has sent focus to the next card. A moved card is a new draggable, so the board's focus stands.
+ */
+export const dragId = (row: PipelineRow) => row.id;
+
 /** A media query's live answer. The server can't know, so it says no and cards render undraggable until hydration. */
 export function useMedia(query: string): boolean {
   return useSyncExternalStore(
@@ -196,7 +203,7 @@ export function useBoardDrag({
         if (!source) return;
         const to = dropStatus(source.data.row.status, target?.id, canceled);
         // The move reports its own failure (toast and rollback), as it does for the menu.
-        if (to) void onMove(String(source.id), to);
+        if (to) void onMove(source.data.row.id, to);
       },
     },
   };
