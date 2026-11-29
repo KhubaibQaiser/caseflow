@@ -1220,11 +1220,16 @@ test('the Drag button names the contact and is a real button', () => {
 
 Split in two by Khubaib on 2026-11-28. Part 1 shipped the feature with its docs and a fresh review: PR #68, merged on 2026-11-29 after his review and approval. Part 2 is open: the manual pass and the screenshots (Steps 2 and 4), which need the app running locally.
 
-**As built (T18c and T18d).** The code differs from the interfaces above in four places. Each is in PR #68's description and DECISIONS row 41:
+**As built (T18c and T18d).** The code differs from the interfaces above in five places. The first four are in PR #68's description, the fifth in PR #73's, and all are in DECISIONS row 41:
 - `DraggableCard` renders the plain `PipelineCard` unless dragging is on, and a new `DragCard` holds `useDraggable`. There is no `disabled: !enabled`: dnd-kit's Accessibility plugin marks every registered card as a button, disabled ones too.
 - `WIDE_BOARD` is `(min-width: 48rem)`, Tailwind's `md`, not `768px`.
 - `PointerSensor` gets `preventActivation: (event) => blocksDrag(event.target)`, because dnd-kit won't start a drag on a link and the card's name link covers the card.
 - `dragAnnouncer()` in `drag-announcements.ts` skips the first report of the card over its own column, so "Picked up…" is read. `useBoardDrag` owns the grid ref and returns it.
+- A card's dnd-kit id is `dragId(row)`, `{status}:{id}`, not the contact id, and a drop moves `source.data.row.id` (PR #73). After a keyboard drop dnd-kit focuses whatever is registered under the dragged id. With the contact id that was the moved card's Drag button, so focus hopped a second time.
+
+Two follow-up fixes after PR #68, both found by CI on later PRs:
+- **PR #72:** the e2e tests search by a letters-only token (`searchToken` in `tests/e2e/data.ts`). A hex token's digits also matched other contacts' phone numbers, so exact counts failed at random.
+- **PR #73:** the per-column drag id above. The focus tests now wait out the drop before they check focus.
 
 **Files:**
 - Modify:
