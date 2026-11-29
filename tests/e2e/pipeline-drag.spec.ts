@@ -13,7 +13,9 @@ type Col = 'Lead' | 'Active' | 'Closed';
 const main = (page: Page) => page.getByRole('main');
 const column = (page: Page, status: Col) =>
   main(page).getByRole('region', { name: new RegExp(`^${status}`) });
-const card = (page: Page, id: string) => page.locator(`[data-card="${id}"]`);
+// In main: the dragged copy is the same card again, in body, until its drop animation ends.
+const card = (page: Page, id: string) =>
+  main(page).locator(`[data-card="${id}"]`);
 const inColumn = (page: Page, status: Col, id: string) =>
   column(page, status).locator(`[data-card="${id}"]`);
 const count = async (page: Page, status: Col) =>
@@ -258,6 +260,14 @@ test('after resizing below 768px, cards don’t drag', async ({ page }) => {
   await page.mouse.up();
   await expect(inColumn(page, 'Lead', c.id)).toHaveCount(1);
   expect(sent).toHaveLength(0);
+
+  // The card is a plain list item again, with no Drag button, and its Move menu still works.
+  await expect(column(page, 'Lead').getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /^Drag / })).toHaveCount(0);
+  await card(page, c.id)
+    .getByRole('button', { name: /Move to/ })
+    .click();
+  await expect(page.getByRole('menu')).toBeVisible();
 });
 
 test.describe('as a viewer', () => {
