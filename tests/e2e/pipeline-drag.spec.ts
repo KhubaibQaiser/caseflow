@@ -44,6 +44,19 @@ function actions(page: Page) {
   return sent;
 }
 
+/** Holds the next Server Action for `ms`, so whatever follows overlaps a move that hasn't settled. */
+async function holdNextAction(page: Page, ms: number) {
+  let held = false;
+  await page.route('**/pipeline**', async (route) => {
+    const req = route.request();
+    if (!held && req.method() === 'POST' && req.headers()['next-action']) {
+      held = true;
+      await new Promise((done) => setTimeout(done, ms));
+    }
+    await route.continue();
+  });
+}
+
 /** Presses on the card, moves past the 5px threshold, then to the middle of `to`, and holds there. */
 async function pickUp(
   page: Page,
@@ -150,9 +163,40 @@ test('two quick drags end in the second column after a reload', async ({
   const q = token();
   const c = await newContact({ name: `${q} Twice` });
   await board(page, q);
+  // The first move is still on the wire when the second drag starts.
+  await holdNextAction(page, 1500);
 
   await dragCard(page, c.id, 'Active');
   await expect(inColumn(page, 'Active', c.id)).toHaveCount(1);
+  // dnd-kit takes no new drag until the last drop's 150ms animation has ended; nobody presses again that fast.
+  await expect(copy(page)).toHaveCount(0);
+  await dragCard(page, c.id, 'Closed');
+  await expect(inColumn(page, 'Closed', c.id)).toHaveCount(1);
+  await expect(page.getByText(`${c.fullName} moved to Closed.`)).toBeVisible();
+
+  await page.reload();
+  await page.waitForLoadState('networkidle');
+  await expect(inColumn(page, 'Closed', c.id)).toHaveCount(1);
+  expect(await count(page, 'Lead')).toBe(0);
+  expect(await count(page, 'Active')).toBe(0);
+  expect(await count(page, 'Closed')).toBe(1);
+});
+
+test('a drag right after a menu move ends in the dragged column', async ({
+  page,
+}) => {
+  const q = token();
+  const c = await newContact({ name: `${q} Menu` });
+  await board(page, q);
+  await holdNextAction(page, 1500);
+
+  await card(page, c.id)
+    .getByRole('button', { name: /Move to/ })
+    .click();
+  await page.getByRole('menuitem', { name: 'Active' }).click();
+  await expect(inColumn(page, 'Active', c.id)).toHaveCount(1);
+  // The open menu holds the pointer until it has closed.
+  await expect(page.getByRole('menu')).toHaveCount(0);
   await dragCard(page, c.id, 'Closed');
   await expect(inColumn(page, 'Closed', c.id)).toHaveCount(1);
   await expect(page.getByText(`${c.fullName} moved to Closed.`)).toBeVisible();
@@ -175,6 +219,13 @@ test('a 120-character name stays inside the dragged copy', async ({ page }) => {
   await expect(copy(page)).toBeVisible();
   const lifted = await copy(page).boundingBox();
   expect(lifted!.width).toBeLessThanOrEqual(source!.width + 1);
+  // The name is cut short inside the copy, not spilling past its edge.
+  const link = copy(page).locator('[data-card-link]');
+  const name = await link.boundingBox();
+  expect(name!.x + name!.width).toBeLessThanOrEqual(lifted!.x + lifted!.width);
+  expect(await link.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+    true,
+  );
   await page.mouse.up();
 });
 
@@ -244,7 +295,9 @@ test.describe('on a 1024px touch tablet', () => {
   });
 });
 
-test('after resizing below 768px, cards don’t drag', async ({ page }) => {
+test('after resizing below 768px, cards don’t drag, and widening brings it back', async ({
+  page,
+}) => {
   const q = token();
   const c = await newContact({ name: `${q} Narrow` });
   const sent = actions(page);
@@ -268,6 +321,19 @@ test('after resizing below 768px, cards don’t drag', async ({ page }) => {
     .getByRole('button', { name: /Move to/ })
     .click();
   await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+
+  // Wide again: dragging is back. Once dnd-kit has marked the Drag button, the card itself carries none of it.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(
+    page.getByRole('button', { name: `Drag ${c.fullName}` }),
+  ).toHaveAttribute('aria-describedby');
+  await expect(column(page, 'Lead').getByRole('listitem')).toHaveCount(1);
+  for (const attr of ['role', 'tabindex', 'aria-disabled'])
+    await expect(card(page, c.id)).not.toHaveAttribute(attr);
+  await dragCard(page, c.id, 'Active');
+  await expect(inColumn(page, 'Active', c.id)).toHaveCount(1);
 });
 
 test.describe('as a viewer', () => {
@@ -397,6 +463,10 @@ test('Escape and Tab cancel a keyboard drag', async ({ page }) => {
     await said(page, `${c.fullName} was not moved.`);
     await expect(page.locator('[data-dragging]')).toHaveCount(0);
     await expect(inColumn(page, 'Lead', c.id)).toHaveCount(1);
+    // The keyboard stays where it was, on the Drag button.
+    await expect(
+      page.getByRole('button', { name: `Drag ${c.fullName}` }),
+    ).toBeFocused();
   }
   expect(sent).toHaveLength(0);
 });

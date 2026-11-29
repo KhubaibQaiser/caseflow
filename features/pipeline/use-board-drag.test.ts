@@ -57,6 +57,13 @@ describe('columnPitch', () => {
   });
 });
 
+describe('WIDE_BOARD', () => {
+  it('is Tailwind\u2019s md breakpoint in rem, so it agrees with the CSS that lays the board out', () => {
+    // A px query would disagree with `md:` for anyone whose browser default font size isn't 16px.
+    expect(WIDE_BOARD).toBe('(min-width: 48rem)');
+  });
+});
+
 describe('useMedia', () => {
   it('follows matchMedia changes', () => {
     let matches = false;
