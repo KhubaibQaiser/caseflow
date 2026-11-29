@@ -19,12 +19,7 @@ import { STATUSES } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
 
-import {
-  DRAG_INSTRUCTIONS,
-  endText,
-  overText,
-  startText,
-} from './drag-announcements';
+import { DRAG_INSTRUCTIONS, dragAnnouncer } from './drag-announcements';
 import type { PipelineRow } from './rows';
 
 /** Cards drag from here up, where the board shows all three columns (ADR-0014). */
@@ -102,19 +97,23 @@ function rowOf(source: { data: unknown } | null | undefined) {
 type Announcements = NonNullable<
   NonNullable<ConstructorParameters<typeof Accessibility>[1]>['announcements']
 >;
+// One board drags one card at a time, so one announcer serves every drag.
+const say = dragAnnouncer();
 const announcements: Announcements = {
   dragstart: ({ operation: { source } }) => {
     const row = rowOf(source);
-    return row ? startText(row.fullName, row.status) : undefined;
+    return row ? say.start(row.fullName, row.status) : undefined;
   },
   dragover: ({ operation: { source, target } }) => {
     const row = rowOf(source);
-    return row ? overText(row.fullName, asStatus(target?.id)) : undefined;
+    return row
+      ? say.over(row.fullName, row.status, asStatus(target?.id))
+      : undefined;
   },
   dragend: ({ operation: { source, target }, canceled }) => {
     const row = rowOf(source);
     return row
-      ? endText(row.fullName, row.status, asStatus(target?.id), canceled)
+      ? say.end(row.fullName, row.status, asStatus(target?.id), canceled)
       : undefined;
   },
 };

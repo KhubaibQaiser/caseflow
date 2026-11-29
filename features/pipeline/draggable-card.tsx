@@ -1,30 +1,19 @@
-import { useDraggable } from '@dnd-kit/react';
 import { use } from 'react';
 
+import { DragCard } from './drag-card';
 import { DragEnabled } from './drag-enabled';
-import { DragHandle } from './drag-handle';
 import { PipelineCard } from './pipeline-card';
 import type { PipelineCardProps } from './pipeline-card';
-import type { CardData } from './use-board-drag';
 
-/** A pipeline card that drags wherever the board allows it: the whole card by pointer, its Drag button by keyboard (ADR-0014). */
+/**
+ * A pipeline card that drags wherever the board allows it (ADR-0014). Elsewhere it is the plain card and
+ * dnd-kit never hears of it: its Accessibility plugin writes role="button", tabindex and aria-disabled onto
+ * every card it knows, even a disabled one, which would stop a Viewer's or a phone's card being a list item.
+ */
 export function DraggableCard(props: PipelineCardProps) {
-  const enabled = use(DragEnabled);
-  const { ref, handleRef, isDragSource } = useDraggable<CardData>({
-    id: props.row.id,
-    data: { row: props.row },
-    disabled: !enabled,
-  });
-  return (
-    <PipelineCard
-      {...props}
-      cardRef={ref}
-      dragging={isDragSource}
-      dragHandle={
-        enabled ? (
-          <DragHandle name={props.row.fullName} handleRef={handleRef} />
-        ) : null
-      }
-    />
+  return use(DragEnabled) ? (
+    <DragCard {...props} />
+  ) : (
+    <PipelineCard {...props} />
   );
 }

@@ -25,3 +25,23 @@ export function endText(
     return `${name} stays in ${STATUS_LABEL[from]}.`;
   return undefined;
 }
+
+/**
+ * One drag's announcements in order. dnd-kit reports the card over its own column the moment it is lifted,
+ * which would replace "Picked up…" before it is read, so that first report says nothing.
+ */
+export function dragAnnouncer() {
+  let left = false;
+  return {
+    start(name: string, from: Status) {
+      left = false;
+      return startText(name, from);
+    },
+    over(name: string, from: Status, over: Status | null) {
+      if (!left && over === from) return undefined;
+      left = true;
+      return overText(name, over);
+    },
+    end: endText,
+  };
+}
