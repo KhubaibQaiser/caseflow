@@ -58,7 +58,8 @@ export function useHeadroom(
       lastY: window.scrollY,
     };
     // Only a phone-width layout has a floating subheader; from md up nothing may hide.
-    const wide = window.matchMedia('(min-width: 768px)');
+    // md in rem, like the layout's max-md, so script and layout agree whatever the browser's default font size.
+    const wide = window.matchMedia('(min-width: 48rem)');
     let frame = 0;
     let keyboardUntil = 0;
     const update = () => {

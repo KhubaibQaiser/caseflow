@@ -283,8 +283,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Toasts clear the mobile tab bar (sonner sets both offsets inline, hence !important; the mobile one applies at 600px and below). */
-@media (max-width: 767.98px) {
+/* Toasts clear the mobile tab bar (sonner sets both offsets inline, hence !important; the mobile one applies at 600px and below).
+   Tailwind's max-md in rem, so it agrees with the layout whatever the browser's default font size. */
+@media (width < 48rem) {
   body:has([data-tab-bar]) [data-sonner-toaster] {
     --offset-bottom: calc(
       var(--tabbar) + env(safe-area-inset-bottom) + 12px

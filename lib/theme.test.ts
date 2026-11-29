@@ -102,3 +102,14 @@ describe('globals.css dark palette', () => {
     expect(darkCss).toContain(tok(explicit, 'on-accent'));
   });
 });
+
+describe('globals.css breakpoints', () => {
+  const css = readFileSync('app/globals.css', 'utf8');
+
+  it('puts the toast offset under max-md in rem, not 767.98px', () => {
+    expect(css).not.toContain('767.98px');
+    expect(css).toMatch(
+      /@media \(width < 48rem\)\s*\{\s*body:has\(\[data-tab-bar\]\) \[data-sonner-toaster\]/,
+    );
+  });
+});
