@@ -1,0 +1,24 @@
+import { useDraggable } from '@dnd-kit/react';
+
+import { DragHandle } from './drag-handle';
+import { PipelineCard } from './pipeline-card';
+import type { PipelineCardProps } from './pipeline-card';
+import type { CardData } from './use-board-drag';
+
+/** A pipeline card registered with dnd-kit: the whole card drags by pointer, its Drag button by keyboard (ADR-0014). */
+export function DragCard(props: PipelineCardProps) {
+  const { ref, handleRef, isDragSource } = useDraggable<CardData>({
+    id: props.row.id,
+    data: { row: props.row },
+  });
+  return (
+    <PipelineCard
+      {...props}
+      cardRef={ref}
+      dragging={isDragSource}
+      dragHandle={
+        <DragHandle name={props.row.fullName} handleRef={handleRef} />
+      }
+    />
+  );
+}

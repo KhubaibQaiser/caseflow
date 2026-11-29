@@ -37,11 +37,11 @@ Built for legal intake specifically, not generic sales: contacts carry a matter 
 
 ## Capabilities and Constraints
 
-- Contacts list (search, filter, sort, pagination), contact detail (fields, notes, activity timeline), create/edit forms with validation, pipeline board (Lead / Active / Closed) with a "Move to…" menu (no drag and drop).
+- Contacts list (search, filter, sort, pagination), contact detail (fields, notes, activity timeline), create/edit forms with validation, pipeline board (Lead / Active / Closed) with a "Move to…" menu, and drag and drop on top of it from 768px.
 - Loading, empty and error states on every screen.
 - Contact fields: full name (required); email and phone (at least one required); matter type (Personal injury, Family, Immigration, Employment, Estate planning, Criminal defense); referral source (Google search, Past client, Attorney referral, Bar referral, Website form); next follow-up (date, not in the past); matter summary (≤1000 chars); status.
 - Terminology: "contact", "matter", "follow-up", "Lead / Active / Closed". Not "deal", "opportunity" or "customer".
-- Out of scope (documented as future work): drag and drop, global search, keyboard shortcuts, roles beyond Admin and Viewer, sign-up and password reset, assigned attorney, conflict checks, documents, PR previews.
+- Out of scope (documented as future work): global search, keyboard shortcuts, roles beyond Admin and Viewer, sign-up and password reset, assigned attorney, conflict checks, documents, PR previews.
 - Deadline: 24 hours from brief; functional deliverables before polish.
 
 ## Brand Commitments

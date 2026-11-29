@@ -10,6 +10,13 @@ Element.prototype.setPointerCapture ??= () => {};
 Element.prototype.releasePointerCapture ??= () => {};
 Element.prototype.hasPointerCapture ??= () => false;
 
+// jsdom has no ResizeObserver; the pipeline board measures its columns with one while dragging is on.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+
 // Lazy chunks (calendar, menu, tooltip) can take longer than the 1s default when the suite runs in parallel.
 configure({ asyncUtilTimeout: 4000 });
 

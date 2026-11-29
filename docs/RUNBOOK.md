@@ -31,7 +31,7 @@ Sign-in is enforced by default, so `pnpm dev` needs `supabase start`, the local 
 - `pnpm lint`: ESLint plus the colour-literal check
 - `pnpm test`: unit tests
 - `pnpm test:integration`: RBAC suite against the local stack (needs `supabase start`; refuses non-local URLs)
-- `pnpm e2e`: Playwright end-to-end tests. Needs the local stack seeded (`pnpm seed`) and `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and `SEED_*_PASSWORD` in the environment (specs create their own contacts as Admin). `BASE_URL` points it at a deployment; `smoke.spec.ts` is the read-only check for that. Global setup signs in Admin and Viewer once (sessions saved under `tests/e2e/.auth/`); specs run as Admin, and opt in to `storage.viewer` or `storage.signedOut` from `tests/e2e/helpers.ts`. `E2E_PORT` moves the local server off 3000
+- `pnpm e2e`: Playwright end-to-end tests. Needs the local stack seeded (`pnpm seed`) and `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and `SEED_*_PASSWORD` in the environment, or in `.env.local`, which the Playwright config loads when it exists without overriding the shell (specs create their own contacts as Admin). `BASE_URL` points it at a deployment; `smoke.spec.ts` is the read-only check for that. Global setup signs in Admin and Viewer once (sessions saved under `tests/e2e/.auth/`); specs run as Admin, and opt in to `storage.viewer` or `storage.signedOut` from `tests/e2e/helpers.ts`. `E2E_PORT` moves the local server off 3000
 - `pnpm format`, `pnpm format:check`: Prettier
 - `pnpm seed`: create the role accounts and reset the firm data (see Seeding below)
 - `pnpm db:types`: regenerate Supabase types from the local stack
@@ -136,10 +136,16 @@ What `deploy.yml` does, in order:
 - **Columns:** each loads its first 50 cards, ordered by urgency, with its count in the header. Each column scrolls on its own; the page doesn't. **Show 50 more · N left** is a button, not infinite scroll or virtualization: it appends the next page, moves focus to the first new card and announces it. A failed page leaves a retry in the column.
 - **Cards:** name (a link; the whole card opens the contact), urgency, "matter · phone" and **Move to…**. Viewers see Move to… disabled, with "Viewers can't move contacts." on hover, focus or tap.
 - **Moving:** `useOptimistic` moves the card and both counts at once. The card lands where urgency puts it (a Closed card is muted, a reopened one is overdue again if its date has passed); a card that would sort beyond the rows loaded is counted and arrives with the next page. Then the toast "{Name} moved to {Status}." (6s). A failed move puts everything back, returns focus to the card and offers **Retry** ("Move failed. Retry."); `forbidden` says "You don't have permission to move contacts."; an expired session goes to sign-in with `next`. A double-click moves once. Moving takes focus to the neighbouring card.
+- **Dragging ([ADR-0014](adr/0014-pipeline-drag-and-drop.md)):** from 768px, for users who can move contacts. The script gates on `(min-width: 48rem)`, Tailwind's `md`, so it agrees with the layout at any default font size.
+  - **Pointer:** the whole card drags, by mouse or pen after 5px or by touch after a 250ms hold. The phone link and Move to… keep their own clicks.
+  - **Keyboard:** a Drag button after Move to… shows on keyboard focus. Space or Enter picks up and drops, Left and Right move one column, Escape or Tab cancels. Each step is announced.
+  - **While dragging:** the card stays as a dashed slot, a copy follows, and the target column gets a dashed outline (never the card's own column).
+  - **A drop** calls the same move as the menu. On the card's own column or outside the board it does nothing.
+  - **Code:** `BoardDrag` holds the dnd-kit provider and `use-board-drag.ts` its settings. `DraggableCard` renders the plain card unless dragging is on, because dnd-kit's Accessibility plugin marks every card it knows as a button, even a disabled one.
 - **Why paging uses page numbers:** the RPC pages by number, so offsets must sit on 50-row boundaries. Moves shift the server's pages, so each load also fetches the page before and the client merges by id and urgency order; nothing is skipped or shown twice. After a move the board keeps its own state: the server refresh that follows the action doesn't replace rows the user has paged in. A new filter set remounts it.
 - **States:** a three-column `loading.tsx` (one column and the tabs' place on a phone); "No Lead contacts." per empty column; the list's first-run and filtered empty states; `error.tsx` in the list's pattern with the filters kept.
-- **Budget:** about 197 kB gzipped first-load JS. Date labels (open and Closed) are worked out on the server for every row, so a move can relabel a card without date-fns in the browser; the Move menu's Radix code loads on first use.
-- **Not here:** drag and drop and Undo (see below). Tab choice on a phone isn't in the URL.
+- **Budget:** about 236 kB gzipped first-load JS, of which dnd-kit is about 36 kB. Date labels (open and Closed) are worked out on the server for every row, so a move can relabel a card without date-fns in the browser; the Move menu's Radix code loads on first use.
+- **Not here:** Undo. Tab choice on a phone isn't in the URL.
 
 ## RBAC in the UI
 
@@ -148,9 +154,9 @@ What `deploy.yml` does, in order:
 - In-context write actions stay visible, `aria-disabled`, with the reason as a tooltip: "Viewers can't edit contacts. Ask an admin." (`Button disabledReason`).
 - A Viewer on a write URL gets `forbidden()` (403, inside the shell) or `ForbiddenState`: "You can't {action}. Your role is Viewer, which is read-only." Needs `experimental.authInterrupts`. `/dev/forbidden` shows it.
 
-## Why no drag and drop
+## Why the Move menu stays
 
-Moving cards only by dragging would fail WCAG 2.2 SC 2.5.7 (Dragging Movements) and exclude keyboard and many assistive-technology users. The "Move to…" menu works for everyone with a single pointer or the keyboard. Cards are ordered by urgency, so there's no manual order to drag.
+Moving cards only by dragging would fail WCAG 2.2 SC 2.5.7 (Dragging Movements) and exclude keyboard and many assistive-technology users. So drag and drop sits on top of the "Move to…" menu, which works for everyone with a single pointer or the keyboard. Cards are ordered by urgency, so a drop changes the status and there's no manual order to drag into.
 
 ## With more time
 

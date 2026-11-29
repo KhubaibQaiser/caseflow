@@ -9,7 +9,7 @@ Index of every ADR in this repo. One row per record, newest at the bottom. Each 
 | 0002 | [Read with Server Components, write with Server Actions](0002-rendering-rsc-server-actions.md) | accepted | 2026-11-16 |
 | 0003 | [Sign in to pre-seeded role accounts, with RBAC in the database](0003-auth-and-rbac.md)       | accepted | 2026-11-16 |
 | 0004 | [Limit sign-in abuse with Supabase's per-IP limits](0004-abuse-limits.md)                    | accepted | 2026-11-16 |
-| 0005 | [Move pipeline cards with a menu, ordered by urgency](0005-pipeline-move-menu.md)            | accepted | 2026-11-16 |
+| 0005 | [Move pipeline cards with a menu, ordered by urgency](0005-pipeline-move-menu.md) | accepted (drag and drop amended by ADR-0014) | 2026-11-16 |
 | 0006 | [Paginate on the server and virtualize the rows](0006-list-pagination-virtualization.md)     | accepted | 2026-11-16 |
 | 0007 | [Query contacts through two RPCs that share one predicate](0007-query-layer-rpcs.md)         | accepted | 2026-11-16 |
 | 0008 | [Deploy from GitHub Actions in a fixed order](0008-deploy-pipeline.md)                       | accepted | 2026-11-16 |
