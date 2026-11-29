@@ -124,6 +124,26 @@ describe('Headroom', () => {
     expect(el).not.toHaveAttribute('inert');
   });
 
+  it('asks for md in rem, so it agrees with the layout at any default font size', () => {
+    const queries: string[] = [];
+    vi.stubGlobal('matchMedia', (q: string) => {
+      queries.push(q);
+      return {
+        matches: false,
+        media: q,
+        addEventListener() {},
+        removeEventListener() {},
+      };
+    });
+    render(
+      <Headroom title={<h1>Contacts</h1>}>
+        <input aria-label="Search" />
+      </Headroom>,
+    );
+    expect(queries).toContain('(min-width: 48rem)');
+    expect(queries).not.toContain('(min-width: 768px)');
+  });
+
   it('ignores a closed menu left in the page', () => {
     const el = mount(false);
     document.body.insertAdjacentHTML(

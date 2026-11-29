@@ -90,6 +90,34 @@ describe('Pagination', () => {
     },
   );
 
+  it('asks for md in rem, so it agrees with the layout at any default font size', async () => {
+    const user = userEvent.setup();
+    const queries: string[] = [];
+    window.HTMLElement.prototype.scrollIntoView = vi.fn();
+    vi.stubGlobal('matchMedia', (q: string) => {
+      queries.push(q);
+      return {
+        matches: q === '(min-width: 48rem)',
+        media: q,
+        addEventListener() {},
+        removeEventListener() {},
+      };
+    });
+    render(
+      <>
+        <h2 data-results-focus tabIndex={-1}>
+          Results
+        </h2>
+        <Pagination page={2} pageSize={250} matching={1284} />
+      </>,
+      { wrapper: wrapper({ searchParams: '?page=2' }) },
+    );
+    await user.click(screen.getByRole('link', { name: 'Page 3' }));
+    expect(queries).toContain('(min-width: 48rem)');
+    expect(queries).not.toContain('(min-width: 768px)');
+    vi.unstubAllGlobals();
+  });
+
   it('changing the page focuses the results and changing size resets the page', async () => {
     const user = userEvent.setup();
     const onUrlUpdate = vi.fn();
