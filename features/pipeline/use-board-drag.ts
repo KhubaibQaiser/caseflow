@@ -217,7 +217,11 @@ export function useBoardDrag({
         const feedback = manager.plugins.find(
           (plugin): plugin is Feedback => plugin instanceof Feedback,
         );
-        if (feedback) feedback.dropAnimation = to ? null : dropAnimation;
+        if (!feedback)
+          throw new Error(
+            'Pipeline drag: dnd-kit Feedback plugin not found, so the drop animation cannot be set.',
+          );
+        feedback.dropAnimation = to ? null : dropAnimation;
         // The move reports its own failure (toast and rollback), as it does for the menu.
         if (to) void onMove(source.data.row.id, to);
       },

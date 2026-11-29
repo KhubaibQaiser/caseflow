@@ -86,7 +86,8 @@ async function trackCopy(page: Page) {
     Object.assign(window, { copyPath: path });
     const frame = () => {
       const el = document.querySelector('[data-drag-copy]');
-      // Only while it is drawn: a hidden element has no boxes and would read as 0 by 0 at the corner.
+      // Only while it is drawn. dnd-kit hides its overlay once the drag is over, a moment before React removes
+      // the copy, and a hidden element has no boxes: it would read as 0 by 0 at the corner.
       if (el && el.getClientRects().length > 0) {
         const { x, y, width, height } = el.getBoundingClientRect();
         path.push({ x, y, width, height });
@@ -174,8 +175,7 @@ test('a drop back on its own column flies the copy home to its card', async ({
   await page.mouse.up();
   await expect(copy(page)).toHaveCount(0);
 
-  // It travels for several frames and ends on its card, at full width. It is never drawn anywhere else:
-  // dnd-kit strips the copy's position a moment before React removes it, and it must not show then.
+  // It travels for several frames and ends on its card, at full width, and is never drawn off the board.
   const path = await copyPath(page);
   expect(path.length).toBeGreaterThan(3);
   const first = path[0]!;

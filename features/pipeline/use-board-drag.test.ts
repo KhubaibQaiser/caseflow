@@ -83,7 +83,7 @@ describe('useBoardDrag', () => {
       canceled: false,
     } as unknown as Parameters<DragEnd>[0];
     result.current.providerProps.onDragEnd?.(event, {
-      plugins: [],
+      plugins: [Object.create(Feedback.prototype)],
     } as unknown as Parameters<DragEnd>[1]);
     expect(onMove).toHaveBeenCalledExactlyOnceWith('a', 'active');
   });
@@ -115,6 +115,25 @@ describe('the drop animation', () => {
     );
     return { animation: feedback.dropAnimation, hook: result.current };
   }
+
+  it('throws when dnd-kit has no Feedback plugin, not leaving the copy to fly to the corner', () => {
+    const { result } = renderHook(() =>
+      useBoardDrag({ canMove: true, onMove: vi.fn() }),
+    );
+    type DragEnd = NonNullable<typeof result.current.providerProps.onDragEnd>;
+    expect(() =>
+      result.current.providerProps.onDragEnd?.(
+        {
+          operation: {
+            source: { id: 'lead:a', data: { row: pipelineRow('a', 'lead') } },
+            target: { id: 'active' },
+          },
+          canceled: false,
+        } as unknown as Parameters<DragEnd>[0],
+        { plugins: [] } as unknown as Parameters<DragEnd>[1],
+      ),
+    ).toThrow(/Feedback plugin not found/);
+  });
 
   it('is off after a move to another column', () => {
     expect(drop('active').animation).toBeNull();
