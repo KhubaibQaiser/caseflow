@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page, Request } from '@playwright/test';
 
-import { inDays, newContact } from './data';
+import { inDays, newContact, searchToken } from './data';
 import { settleAnimations, storage } from './helpers';
 
 // Drag and drop on the pipeline (ADR-0014). Runs as the seeded Admin; each test makes its own contacts and
@@ -27,7 +27,7 @@ const count = async (page: Page, status: Col) =>
   );
 const copy = (page: Page) => page.locator('[data-drag-copy]');
 
-const token = () => `Drg${crypto.randomUUID().replace(/-/g, '').slice(0, 10)}`;
+const token = () => searchToken('Drg');
 
 // Taps before hydration do nothing (dragging is client code), so wait for the page to settle.
 async function board(page: Page, q: string) {

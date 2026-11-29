@@ -33,6 +33,17 @@ function admin() {
 export const today = todayIn('UTC');
 export const inDays = (n: number) => addDaysDateOnly(today, n);
 
+/**
+ * A unique word to search for (`?q=`), so a spec sees only its own contacts. Letters only: search also matches
+ * phone numbers once a query has three digits (`search_contacts`), every e2e contact shares one phone, and a
+ * hex token's digits would then pull in other contacts at random.
+ */
+export const searchToken = (prefix: string, length = 12) =>
+  prefix +
+  Array.from(crypto.getRandomValues(new Uint8Array(length)), (byte) =>
+    String.fromCharCode(97 + (byte % 26)),
+  ).join('');
+
 type NewContact = {
   name?: string;
   status?: 'lead' | 'active' | 'closed';
