@@ -82,10 +82,9 @@ describe('useBoardDrag', () => {
       },
       canceled: false,
     } as unknown as Parameters<DragEnd>[0];
-    result.current.providerProps.onDragEnd?.(
-      event,
-      undefined as unknown as Parameters<DragEnd>[1],
-    );
+    result.current.providerProps.onDragEnd?.(event, {
+      plugins: [],
+    } as unknown as Parameters<DragEnd>[1]);
     expect(onMove).toHaveBeenCalledExactlyOnceWith('a', 'active');
   });
 });
