@@ -30,7 +30,7 @@ Deadline: 24h from receipt of the brief. Functional deliverables come before pol
 - G11 Strong CI/CD: checks on every PR (including integration and e2e tests against a local Supabase), and an ordered migrate → deploy → smoke test pipeline on `main`.
 
 **Non-goals (documented in the README as future work)**
-- Drag and drop on the pipeline in v1. It's planned after v1 on top of the menu, which WCAG 2.5.7 requires anyway (ADR-0014).
+- Drag and drop on the pipeline in v1. It shipped after v1 on top of the menu, which WCAG 2.5.7 requires anyway (ADR-0014).
 - Global search (an icon in the header that opens a modal searching every object).
 - Keyboard shortcuts (a command palette, j/k to move through rows, quick status changes), after the BRIEF requirements are fully met.
 - Undo for pipeline moves (for later review).
@@ -66,7 +66,7 @@ Every row was decided by Khubaib in the spec interview, unless it is marked *(Cl
 | 3 | Auth and RBAC | **Pre-seeded accounts, one per role** (Admin, Viewer), created by an idempotent seed script through the admin API. **Email and password form only.** Sign-ups are disabled in Supabase. Everyone works in **one shared firm workspace**. Roles and permissions live in the database (`profiles`, `role_permissions`), and `has_permission()` drives RLS. There's no intro modal; the limitations are in the README. | Email-only login with HMAC-derived passwords and private workspaces (no real RBAC); anonymous sign-in; magic link | 0003 |
 | 4 | Abuse limits | With no sign-ups, the only public surface is sign-in. Supabase's per-IP sign-in limits apply **with the client IP forwarded** (`Sb-Forwarded-For` plus a secret key), so each reviewer is limited individually, not the Vercel server. | Vercel WAF rule (nothing left to protect); a Postgres limiter; Upstash | 0004 |
 | 5 | Broken data or account | Operator re-runs the `seed` workflow (idempotent: it re-creates the accounts and resets firm data to the seed). Documented in the README. There's no in-app reset button and no nightly reset. | Admin "Reset demo data" button; nightly reset cron | 0003 |
-| 6 | Pipeline moves | **A "Move to…" menu only** in v1. Drag and drop on top of the menu, from 768px, is planned after v1 (DECISIONS row 39, PLAN T18b–T18e). | DnD plus menu (+1.5h); DnD only (fails WCAG 2.5.7) | 0005, 0014 |
+| 6 | Pipeline moves | **A "Move to…" menu** on every card. Drag and drop on top of the menu, from 768px, shipped after v1 (DECISIONS rows 39 and 40, PLAN T18b–T18e). | DnD plus menu (+1.5h); DnD only (fails WCAG 2.5.7) | 0005, 0014 |
 | 7 | Board order | **Urgency:** overdue first, then due today, then soonest follow-up, then no follow-up. Ties go to the most recently updated. No manual ordering, so there is no `position` column. *(Claude's call, not objected to.)* | Manual ordering (needs a rank column and DnD) | 0005 |
 | 8 | List at volume | **Server offset pagination with an exact count, plus TanStack Virtual.** Default page size 250. The accessibility cost (Ctrl+F only finds rendered rows) is stated in the README and mitigated by the advanced filters. | Pagination only at 50 (no virtualization needed); infinite scroll | 0006 |
 | 9 | Query layer | **Two Postgres RPCs, `search_contacts` and `contact_facets`, sharing one SQL predicate,** so the list and the counts cannot disagree. Run as SECURITY INVOKER, so RLS still applies. | PostgREST builder plus separate count queries (logic duplicated in two places); filtering in the browser (doesn't work at volume) | 0007 |
@@ -312,7 +312,12 @@ Each one calls `requirePermission(...)` first (contacts.write or notes.write; Po
   - A toast says "Marisol Ortega moved to Active." (about 6s). Undo is future work.
   - **On failure** the card returns to its column and an error toast offers Retry.
 - **Mobile:** tabs for each status with counts, showing one column at a time.
-- **Drag and drop (planned after v1, ADR-0014):** from 768px, any pointer drags a whole card to another column, and a keyboard user drags from a Drag button shown on focus. A drop is the same move as the menu. The menu stays on every card. Below 768px and for Viewers, cards don't drag.
+- **Drag and drop (after v1, ADR-0014):** from 768px, a user who can move contacts drags a whole card to another column.
+  - **Pointer:** a mouse or pen starts after 5px and touch after a 250ms hold. A click still opens the contact, and the phone link and Move to… keep their own clicks.
+  - **Keyboard:** a Drag button after Move to… shows on focus. Space or Enter picks up and drops, Left and Right move one column, and Escape or Tab cancels.
+  - **While dragging:** the card stays as a dashed slot, an inert copy follows, and the target column shows a dashed outline. The card's own column never does.
+  - **A drop** is the same move as the menu. On the card's own column or outside the board it changes nothing.
+  - The menu stays on every card. Below 768px and for Viewers, cards don't drag.
 
 ### 8.7 Dates and time zones
 - **Storage:** follow-ups are a SQL `date`. Moving them between the browser and the server always uses `'YYYY-MM-DD'` strings, formatted with date-fns `format` and **never `toISOString()`**.
@@ -369,6 +374,7 @@ Each one calls `requirePermission(...)` first (contacts.write or notes.write; Po
 - **Contrast:** body and secondary text at least 4.5:1 (secondary `#56645E`). Visible focus everywhere (a 3px sage ring). Targets of 24px or more (WCAG 2.5.8).
 - **Not colour alone:** urgency and status are always written as text.
 - **Moving without dragging:** a menu alternative for every move (2.5.7).
+- **Dragging by keyboard:** the Drag button is a real button named "Drag {name}", with the instructions as its description. A live region says "Picked up {name} from {Column}.", "{name} is over {Column}.", "{name} was not moved." or "{name} stays in {Column}.". A completed move is the toast's to say.
 - **Screen readers and keyboard:** live regions for search results ("1,284 contacts"), toasts and form errors. Radix components handle focus management. Every component works with the keyboard alone.
 - **Automated checks:** axe runs in e2e on every route. A manual VoiceOver pass happens during the audit.
 
@@ -505,11 +511,11 @@ ETAs are focused agent hours. "Wall" is elapsed time with the tracks running in 
    - Urgency first, and warm colours only for urgency
    - Density
    - The filters panel and the Apply step
-   - Moving cards with a menu rather than drag and drop, for accessibility
+   - Moving cards with a menu, and drag and drop on top of it, for accessibility
    - The state matrix
 4. **Trade-offs:**
    - Virtualization versus Ctrl+F
-   - Menu versus drag and drop
+   - Drag and drop on top of the menu, and its bundle cost
    - CSS-only motion
    - Shared firm data and no in-app reset
    - Two roles only
@@ -523,7 +529,6 @@ ETAs are focused agent hours. "Wall" is elapsed time with the tracks running in 
    - Sign-up and invites, password reset, MFA and SSO, a firm-wide time zone
    - A staging project with PR previews; a nightly demo reset
    - Global search and keyboard shortcuts
-   - Drag and drop
    - Live draft counts
    - Keyset pagination at scale
    - Editing notes

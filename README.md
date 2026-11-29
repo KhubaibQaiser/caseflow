@@ -53,13 +53,13 @@ A client-intake CRM for a law firm. Each prospective client is a **contact** wit
 
 ## Trade-offs
 
-**A Move menu instead of drag and drop.** Dragging alone fails WCAG 2.2 (2.5.7), is clumsy on phones and impossible by keyboard. Cards are ordered by urgency, so there is no manual order to drag into. Every card has a keyboard-accessible **Move to…** menu instead. The cost is one extra click for mouse users; drag and drop on desktop, as a shortcut on top of the menu, is the first thing I would add.
+**Drag and drop on top of a Move menu.** Dragging alone fails WCAG 2.2 (2.5.7) and is impossible by keyboard, so every card keeps a keyboard-accessible **Move to…** menu. From 768px a card also drags to another column: by mouse, pen or touch, or by keyboard from a Drag button that shows on focus, with screen-reader announcements ([ADR-0014](docs/adr/0014-pipeline-drag-and-drop.md)). Cards are ordered by urgency, so a drop changes the status, not a position. The cost is about 35 kB more JavaScript on the pipeline.
 
 **No live updates on the pipeline yet.** A shared board should show other people's changes as they happen. Given the deadline, data refreshes on load and after each action. The production design ([ADR-0011](docs/adr/0011-concurrent-edits-and-change-feed.md)) streams changes since a cursor over SSE, and one client function merges each one: it removes the card, re-inserts it at its sorted position and takes counts from the server. Cards stay correct even in columns paged past the first 50, and the same function can sit behind a plain poll first.
 
 ## With more time
 
-- Drag and drop on desktop, keyboard shortcuts (j/k rows, quick status change) and a command palette.
+- Keyboard shortcuts (j/k rows, quick status change) and a command palette.
 - **Scale and concurrency.** Today edits are version-checked (a stale save is refused, input kept), roles are enforced in Postgres, and paging and counts run in the database. Moves are last-write-wins. Next: version-checked moves, the SSE change feed above, and one account per person. Details in the [reviewer guide](docs/REVIEWER-GUIDE.md#6-one-reviewer-versus-many-users).
 - Undo for moves, global search, invites and password reset, more roles.
 - Error tracking and analytics (Sentry or PostHog), and PR preview environments.

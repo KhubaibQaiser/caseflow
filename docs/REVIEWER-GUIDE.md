@@ -44,11 +44,16 @@ All ADRs list at least three options considered: [docs/adr](adr/README.md).
 - **Performance:** first-load JS for `/contacts` is held under 250 kB in CI. Heavy pieces (rich-text editor, phone metadata, menus) load on demand.
 - **Mobile:** cards instead of the table, a pinned pager, a header that slides away on scroll, pipeline as tabs.
 
-## 5. Why no drag and drop (yet)
+## 5. Drag and drop on top of the Move menu
 
-Drag-only interaction fails WCAG 2.2 success criterion 2.5.7, doesn't work by keyboard, and is fiddly on touch. The board is sorted by urgency, so a drop position would mean nothing. The **Move to…** menu covers mouse, keyboard, touch and screen readers with one control.
+Drag-only interaction fails WCAG 2.2 success criterion 2.5.7 and doesn't work by keyboard. So the **Move to…** menu stays on every card: one control for mouse, keyboard, touch and screen readers.
 
-Drag and drop on desktop is a good *addition* rather than a replacement: with more time I'd add it (dnd-kit, with its keyboard sensor and live announcements) as a shortcut on top of the menu, so the accessible path stays.
+From 768px a card also drags to another column ([ADR-0014](adr/0014-pipeline-drag-and-drop.md), built with dnd-kit):
+
+- **Pointer:** the whole card drags. A mouse or pen starts after 5px, so a click still opens the contact. Touch starts after a 250ms hold, so a swipe still scrolls.
+- **Keyboard:** a Drag button shows on focus. Space picks the card up, Left and Right choose a column, Space drops, and Escape or Tab cancels. A screen reader hears each step.
+- **The drop:** the board is sorted by urgency, so a drop changes the status and the card lands where the sort puts it. It is the menu's own move, with the same toast, rollback and Retry.
+- **Who:** Viewers and phones don't drag.
 
 ## 6. One reviewer versus many users
 
@@ -79,7 +84,7 @@ The demo is tuned for a few reviewers at once. Here is what holds today and what
 
 ## 7. Future enhancements
 
-1. Drag and drop on desktop, keyboard shortcuts (j/k, quick status change) and a command palette.
+1. Keyboard shortcuts (j/k, quick status change) and a command palette.
 2. Live collaboration: version-checked moves and a Postgres `LISTEN` change feed streamed over SSE, so open screens update without refresh ([ADR-0011](adr/0011-concurrent-edits-and-change-feed.md), accepted, not built in v1).
 3. Undo for moves, global search across notes.
 4. Invites, password reset, more granular roles.
