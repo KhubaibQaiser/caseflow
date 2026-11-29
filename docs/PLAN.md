@@ -1227,9 +1227,10 @@ Split in two by Khubaib on 2026-11-28. Part 1 shipped the feature with its docs 
 - `dragAnnouncer()` in `drag-announcements.ts` skips the first report of the card over its own column, so "Picked up…" is read. `useBoardDrag` owns the grid ref and returns it.
 - A card's dnd-kit id is `dragId(row)`, `{status}:{id}`, not the contact id, and a drop moves `source.data.row.id` (PR #73). After a keyboard drop dnd-kit focuses whatever is registered under the dragged id. With the contact id that was the moved card's Drag button, so focus hopped a second time.
 
-Two follow-up fixes after PR #68, both found by CI on later PRs:
+Three follow-up fixes after PR #68. CI on later PRs found the first two, and Khubaib found the third on the live site:
 - **PR #72:** the e2e tests search by a letters-only token (`searchToken` in `tests/e2e/data.ts`). A hex token's digits also matched other contacts' phone numbers, so exact counts failed at random.
 - **PR #73:** the per-column drag id above. The focus tests now wait out the drop before they check focus.
+- **PR #76:** no drop animation after a move (DECISIONS row 42). dnd-kit flew the copy to the source card, which the move had already removed, so it went to the window's top-left corner.
 
 **Files:**
 - Modify:

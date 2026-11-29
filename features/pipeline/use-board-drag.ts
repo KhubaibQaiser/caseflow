@@ -1,5 +1,6 @@
 import {
   Accessibility,
+  Feedback,
   KeyboardSensor,
   PointerActivationConstraints,
   PointerSensor,
@@ -85,6 +86,9 @@ export function columnPitch(lefts: number[]): number {
 
 type ProviderProps = ComponentProps<typeof DragDropProvider<CardData>>;
 
+/** The copy flies back to its card's slot. One object, so the overlay never sees a new setting on a re-render. */
+const DROP_BACK = { duration: 150, easing: 'ease-out' } as const;
+
 // A mouse or pen drags after 5px, so a click still opens the contact. Touch waits for a 250ms hold, so a swipe still scrolls.
 // The whole card stays the pointer target although the keyboard starts from the Drag button (the handle).
 const pointer = PointerSensor.configure({
@@ -144,6 +148,8 @@ export function useBoardDrag({
   reducedMotion: boolean;
   /** The grid the columns sit in; one Left or Right arrow moves a card by its column pitch. */
   grid: RefObject<HTMLDivElement | null>;
+  /** The overlay's drop animation: the 150ms fly-back, or none under reduced motion. */
+  dropAnimation: typeof DROP_BACK | null;
   providerProps: Pick<ProviderProps, 'sensors' | 'plugins' | 'onDragEnd'>;
 } {
   const wide = useMedia(WIDE_BOARD);
@@ -169,6 +175,8 @@ export function useBoardDrag({
     return () => observer.disconnect();
   }, [enabled]);
 
+  const dropAnimation = reducedMotion ? null : DROP_BACK;
+
   const sensors = useMemo(
     () => [
       pointer,
@@ -193,15 +201,27 @@ export function useBoardDrag({
     enabled,
     reducedMotion,
     grid,
+    dropAnimation,
     providerProps: {
       sensors,
       plugins: (defaults) => [
         ...defaults.filter((p) => p !== Accessibility),
         accessibility,
       ],
-      onDragEnd: ({ operation: { source, target }, canceled }) => {
+      onDragEnd: ({ operation: { source, target }, canceled }, manager) => {
         if (!source) return;
         const to = dropStatus(source.data.row.status, target?.id, canceled);
+        // dnd-kit flies the copy back to the source card, which it measures after React has re-rendered. After a
+        // move that card has left its column, and a removed element measures 0 by 0 at the window's top-left
+        // corner. So a move gets no flight: the card is already in its new place. dnd-kit reads this after dragend.
+        const feedback = manager.plugins.find(
+          (plugin): plugin is Feedback => plugin instanceof Feedback,
+        );
+        if (!feedback)
+          throw new Error(
+            'Pipeline drag: dnd-kit Feedback plugin not found, so the drop animation cannot be set.',
+          );
+        feedback.dropAnimation = to ? null : dropAnimation;
         // The move reports its own failure (toast and rollback), as it does for the menu.
         if (to) void onMove(source.data.row.id, to);
       },

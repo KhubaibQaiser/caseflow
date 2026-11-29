@@ -77,6 +77,36 @@ async function pickUp(
   await page.mouse.move(point.x, point.y, { steps: 12 });
 }
 
+type Box = { x: number; y: number; width: number; height: number };
+
+/**
+ * Records where the dragged copy is, now and on every frame from now on, until it is gone. Read it with
+ * `copyPath`. The first entry is where the copy was when tracking began, so start it just before the drop.
+ */
+async function trackCopy(page: Page) {
+  await page.evaluate(() => {
+    const path: Box[] = [];
+    Object.assign(window, { copyPath: path });
+    const sample = () => {
+      const el = document.querySelector('[data-drag-copy]');
+      // Only while it is drawn. dnd-kit hides its overlay once the drag is over, a moment before React removes
+      // the copy, and a hidden element has no boxes: it would read as 0 by 0 at the corner.
+      if (el && el.getClientRects().length > 0) {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        path.push({ x, y, width, height });
+      }
+    };
+    const frame = () => {
+      sample();
+      requestAnimationFrame(frame);
+    };
+    sample();
+    requestAnimationFrame(frame);
+  });
+}
+const copyPath = (page: Page) =>
+  page.evaluate(() => (window as unknown as { copyPath: Box[] }).copyPath);
+
 async function dragCard(page: Page, id: string, to: Col) {
   await pickUp(page, id, to);
   await page.mouse.up();
@@ -102,6 +132,71 @@ test('a mouse drag moves the card to Active, updates the counts, toasts and pers
   await page.reload();
   await page.waitForLoadState('networkidle');
   await expect(inColumn(page, 'Active', c.id)).toHaveCount(1);
+});
+
+test('after a drop on another column the copy goes away where it is, never to the corner', async ({
+  page,
+}) => {
+  const q = token();
+  const c = await newContact({ name: `${q} Land` });
+  await board(page, q);
+  const grid = await main(page).boundingBox();
+  const source = await card(page, c.id).boundingBox();
+
+  await pickUp(page, c.id, 'Active');
+  await expect(copy(page)).toBeVisible();
+  await trackCopy(page);
+  await page.mouse.up();
+  await expect(inColumn(page, 'Active', c.id)).toHaveCount(1);
+  await expect(copy(page)).toHaveCount(0);
+
+  // The source card has left Lead, so there is nothing to fly back to. The copy stays where it was dropped
+  // until it is gone: it never heads for the window's top-left corner, and never shrinks.
+  // After a move the copy is hidden within a frame, so the path may hold little more than where it was dropped.
+  const path = await copyPath(page);
+  expect(path.length).toBeGreaterThan(0);
+  const dropped = path[0]!;
+  for (const at of path) {
+    expect(at.x).toBeGreaterThanOrEqual(grid!.x);
+    expect(at.y).toBeGreaterThanOrEqual(grid!.y);
+    expect(Math.abs(at.x - dropped.x)).toBeLessThan(4);
+    expect(Math.abs(at.y - dropped.y)).toBeLessThan(4);
+    expect(at.width).toBeGreaterThan(source!.width - 2);
+  }
+});
+
+test('a drop back on its own column flies the copy home to its card', async ({
+  page,
+}) => {
+  const q = token();
+  const c = await newContact({ name: `${q} Home` });
+  await board(page, q);
+  const source = await card(page, c.id).boundingBox();
+
+  await pickUp(page, c.id, 'Active');
+  const lead = await column(page, 'Lead').boundingBox();
+  await page.mouse.move(lead!.x + lead!.width / 2, lead!.y + 240, {
+    steps: 8,
+  });
+  const grid = await main(page).boundingBox();
+  await trackCopy(page);
+  await page.mouse.up();
+  await expect(copy(page)).toHaveCount(0);
+
+  // It travels for several frames and ends on its card, at full width, and is never drawn off the board.
+  const path = await copyPath(page);
+  expect(path.length).toBeGreaterThan(3);
+  const first = path[0]!;
+  const last = path[path.length - 1]!;
+  expect(Math.abs(first.y - source!.y)).toBeGreaterThan(40);
+  expect(Math.abs(last.x - source!.x)).toBeLessThan(4);
+  expect(Math.abs(last.y - source!.y)).toBeLessThan(4);
+  for (const at of path) {
+    expect(at.x).toBeGreaterThanOrEqual(grid!.x);
+    expect(at.y).toBeGreaterThanOrEqual(grid!.y);
+    expect(at.width).toBeGreaterThan(source!.width - 2);
+  }
+  await expect(inColumn(page, 'Lead', c.id)).toHaveCount(1);
 });
 
 test('a click still opens the contact and the Move menu still opens', async ({
