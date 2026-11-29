@@ -86,7 +86,8 @@ async function trackCopy(page: Page) {
     Object.assign(window, { copyPath: path });
     const frame = () => {
       const el = document.querySelector('[data-drag-copy]');
-      if (el) {
+      // Only while it is drawn: a hidden element has no boxes and would read as 0 by 0 at the corner.
+      if (el && el.getClientRects().length > 0) {
         const { x, y, width, height } = el.getBoundingClientRect();
         path.push({ x, y, width, height });
       }
@@ -141,12 +142,16 @@ test('after a drop on another column the copy goes away where it is, never to th
   await expect(inColumn(page, 'Active', c.id)).toHaveCount(1);
   await expect(copy(page)).toHaveCount(0);
 
-  // The source card has left Lead, so there is nothing to fly back to. The copy must never leave the board
-  // for the window's top-left corner, or shrink on the way.
+  // The source card has left Lead, so there is nothing to fly back to. The copy stays where it was dropped
+  // until it is gone: it never heads for the window's top-left corner, and never shrinks.
   const path = await copyPath(page);
+  expect(path.length).toBeGreaterThan(0);
+  const dropped = path[0]!;
   for (const at of path) {
     expect(at.x).toBeGreaterThanOrEqual(grid!.x);
     expect(at.y).toBeGreaterThanOrEqual(grid!.y);
+    expect(Math.abs(at.x - dropped.x)).toBeLessThan(4);
+    expect(Math.abs(at.y - dropped.y)).toBeLessThan(4);
     expect(at.width).toBeGreaterThan(source!.width - 2);
   }
 });
@@ -164,17 +169,25 @@ test('a drop back on its own column flies the copy home to its card', async ({
   await page.mouse.move(lead!.x + lead!.width / 2, lead!.y + 240, {
     steps: 8,
   });
+  const grid = await main(page).boundingBox();
   await trackCopy(page);
   await page.mouse.up();
   await expect(copy(page)).toHaveCount(0);
 
-  // It travels for several frames and ends on its card, at full width.
+  // It travels for several frames and ends on its card, at full width. It is never drawn anywhere else:
+  // dnd-kit strips the copy's position a moment before React removes it, and it must not show then.
   const path = await copyPath(page);
   expect(path.length).toBeGreaterThan(3);
+  const first = path[0]!;
   const last = path[path.length - 1]!;
+  expect(Math.abs(first.y - source!.y)).toBeGreaterThan(40);
   expect(Math.abs(last.x - source!.x)).toBeLessThan(4);
   expect(Math.abs(last.y - source!.y)).toBeLessThan(4);
-  expect(last.width).toBeGreaterThan(source!.width - 2);
+  for (const at of path) {
+    expect(at.x).toBeGreaterThanOrEqual(grid!.x);
+    expect(at.y).toBeGreaterThanOrEqual(grid!.y);
+    expect(at.width).toBeGreaterThan(source!.width - 2);
+  }
   await expect(inColumn(page, 'Lead', c.id)).toHaveCount(1);
 });
 

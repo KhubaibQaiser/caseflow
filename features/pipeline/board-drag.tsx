@@ -37,7 +37,12 @@ export function BoardDrag({
         {enabled &&
           // In body, clear of the columns' overflow and stacking (dnd-kit #1649). Inert: a picture of the card, not a second one.
           createPortal(
-            <DragOverlay dropAnimation={dropAnimation}>
+            // Hidden unless dnd-kit is placing it: it strips the copy's position a moment before React removes the
+            // copy, which would otherwise draw it for a frame as a plain block at the end of the page.
+            <DragOverlay
+              dropAnimation={dropAnimation}
+              className="not-data-dnd-dragging:hidden"
+            >
               {(source: Draggable<CardData>) => (
                 <ul
                   inert
