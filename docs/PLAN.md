@@ -1064,10 +1064,10 @@ Done 2026-11-28 (PR #67). Khubaib approved the recommended options, and DECISION
     - The grid `div` becomes `<BoardDrag canMove={canMove} onMove={moveAndKeepFocus} className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 md:grid-cols-3">`.
     - Each `Column` becomes `DroppableColumn`.
 
-- [ ] **Step 1: Khubaib adds the dependencies.**
+- [x] **Step 1: Khubaib adds the dependencies.**
   - Run: `pnpm add -E @dnd-kit/react@0.5.3 @dnd-kit/dom@0.5.3`
   - Expected: `package.json` lists both as `"0.5.3"`.
-- [ ] **Step 2: Write the failing unit tests.**
+- [x] **Step 2: Write the failing unit tests.**
 
 ```ts
 // features/pipeline/use-board-drag.test.ts
@@ -1110,7 +1110,7 @@ test('a drop target column is marked, and other columns are not', () => {
 });
 ```
 
-- [ ] **Step 3: Write the failing e2e tests** in `tests/e2e/pipeline-drag.spec.ts` (desktop project at 1440px, seeded Admin, one `newContact` per test). Use one helper:
+- [x] **Step 3: Write the failing e2e tests** in `tests/e2e/pipeline-drag.spec.ts` (desktop project at 1440px, seeded Admin, one `newContact` per test). Use one helper:
 
 ```ts
 async function dragCard(page: Page, name: string, to: 'Lead' | 'Active' | 'Closed') {
@@ -1138,13 +1138,13 @@ async function dragCard(page: Page, name: string, to: 'Lead' | 'Active' | 'Close
   - "as a viewer, dragging a card does nothing" (`storage.viewer`).
   - "@mobile holding and moving a card doesn't move it" (mobile project).
 
-- [ ] **Step 4: Run** `pnpm test features/pipeline` and `pnpm e2e tests/e2e/pipeline-drag.spec.ts` on a seeded local stack (RUNBOOK: `supabase db reset`, `pnpm seed`). Expected: FAIL, because `dropStatus` and the drag behaviour don't exist yet.
-- [ ] **Step 5: Implement** the interfaces above, with the class lists approved in T18b.
-- [ ] **Step 6: Run** the same two commands, plus the existing `tests/e2e/pipeline.spec.ts`. Expected: PASS.
-- [ ] **Step 7: Run the gate:** `pnpm typecheck && pnpm lint && pnpm format:check && pnpm build && pnpm size`.
+- [x] **Step 4: Run** `pnpm test features/pipeline` and `pnpm e2e tests/e2e/pipeline-drag.spec.ts` on a seeded local stack (RUNBOOK: `supabase db reset`, `pnpm seed`). Expected: FAIL, because `dropStatus` and the drag behaviour don't exist yet.
+- [x] **Step 5: Implement** the interfaces above, with the class lists approved in T18b.
+- [x] **Step 6: Run** the same two commands, plus the existing `tests/e2e/pipeline.spec.ts`. Expected: PASS.
+- [x] **Step 7: Run the gate:** `pnpm typecheck && pnpm lint && pnpm format:check && pnpm build && pnpm size`.
   - `/pipeline` must be ≤ 250 kB. Record the new figure for the PR.
   - `pnpm lint` passes with no baseline increase.
-- [ ] **Step 8: Commit:** first the tests, then `"Drag pipeline cards between columns with a pointer"`.
+- [x] **Step 8: Commit:** first the tests, then `"Drag pipeline cards between columns with a pointer"`.
 
 ### Task 18d: Keyboard drag with announcements
 
@@ -1174,7 +1174,7 @@ async function dragCard(page: Page, name: string, to: 'Lead' | 'Active' | 'Close
   - **`DraggableCard`** passes `dragHandle={enabled ? <DragHandle name={row.fullName} handleRef={handleRef} /> : null}`.
   - **`BoardDrag`** keeps `const grid = useRef<HTMLDivElement>(null)` on its grid `div` and passes it to `useBoardDrag`.
 
-- [ ] **Step 1: Write the failing unit tests.**
+- [x] **Step 1: Write the failing unit tests.**
 
 ```ts
 // features/pipeline/drag-announcements.test.ts
@@ -1202,7 +1202,7 @@ test('the Drag button names the contact and is a real button', () => {
 });
 ```
 
-- [ ] **Step 2: Write the failing e2e tests** in `tests/e2e/pipeline-drag.spec.ts`. Focus the button with `page.getByRole('button', { name: `Drag ${name}` }).focus()`, then:
+- [x] **Step 2: Write the failing e2e tests** in `tests/e2e/pipeline-drag.spec.ts`. Focus the button with `page.getByRole('button', { name: `Drag ${name}` }).focus()`, then:
   - "Space, ArrowRight, Space moves a card to Active by keyboard"
     - The live region shows `Picked up ${name} from Lead.`, then `${name} is over Active.`.
     - The card ends in Active, and the toast reads `${name} moved to Active.`.
@@ -1211,12 +1211,25 @@ test('the Drag button names the contact and is a real button', () => {
   - "Escape and Tab cancel a keyboard drag" (Review Focus 5). The card stays in Lead, and the live region shows `${name} was not moved.`.
   - "the Drag button shows only on focus, and Viewers and phones have none". It is in the DOM but not visible before focus, and visible after. With `storage.viewer`, there's no Drag button. The `@mobile` case has none either.
   - "axe passes while a card is picked up". Run the spec's `axe(page)` between Space and Escape.
-- [ ] **Step 3: Run** `pnpm test features/pipeline` and `pnpm e2e tests/e2e/pipeline-drag.spec.ts`. Expected: FAIL.
-- [ ] **Step 4: Implement** the interfaces above.
-- [ ] **Step 5: Run** the same commands, the whole `tests/e2e/pipeline.spec.ts` and the gate from T18c Step 7. Expected: PASS, `/pipeline` ≤ 250 kB, and no baseline increase.
-- [ ] **Step 6: Commit:** first the tests, then `"Drag pipeline cards by keyboard with announcements"`.
+- [x] **Step 3: Run** `pnpm test features/pipeline` and `pnpm e2e tests/e2e/pipeline-drag.spec.ts`. Expected: FAIL.
+- [x] **Step 4: Implement** the interfaces above.
+- [x] **Step 5: Run** the same commands, the whole `tests/e2e/pipeline.spec.ts` and the gate from T18c Step 7. Expected: PASS, `/pipeline` ≤ 250 kB, and no baseline increase.
+- [x] **Step 6: Commit:** first the tests, then `"Drag pipeline cards by keyboard with announcements"`.
 
 ### Task 18e: Ship drag and drop
+
+Split in two by Khubaib on 2026-11-28. Part 1 shipped the feature with its docs and a fresh review: PR #68, merged on 2026-11-29 after his review and approval. Part 2 is open: the manual pass and the screenshots (Steps 2 and 4), which need the app running locally.
+
+**As built (T18c and T18d).** The code differs from the interfaces above in five places. The first four are in PR #68's description, the fifth in PR #73's, and all are in DECISIONS row 41:
+- `DraggableCard` renders the plain `PipelineCard` unless dragging is on, and a new `DragCard` holds `useDraggable`. There is no `disabled: !enabled`: dnd-kit's Accessibility plugin marks every registered card as a button, disabled ones too.
+- `WIDE_BOARD` is `(min-width: 48rem)`, Tailwind's `md`, not `768px`.
+- `PointerSensor` gets `preventActivation: (event) => blocksDrag(event.target)`, because dnd-kit won't start a drag on a link and the card's name link covers the card.
+- `dragAnnouncer()` in `drag-announcements.ts` skips the first report of the card over its own column, so "Picked up…" is read. `useBoardDrag` owns the grid ref and returns it.
+- A card's dnd-kit id is `dragId(row)`, `{status}:{id}`, not the contact id, and a drop moves `source.data.row.id` (PR #73). After a keyboard drop dnd-kit focuses whatever is registered under the dragged id. With the contact id that was the moved card's Drag button, so focus hopped a second time.
+
+Two follow-up fixes after PR #68, both found by CI on later PRs:
+- **PR #72:** the e2e tests search by a letters-only token (`searchToken` in `tests/e2e/data.ts`). A hex token's digits also matched other contacts' phone numbers, so exact counts failed at random.
+- **PR #73:** the per-column drag id above. The focus tests now wait out the drop before they check focus.
 
 **Files:**
 - Modify:
@@ -1226,7 +1239,7 @@ test('the Drag button names the contact and is a real button', () => {
   - `docs/SPEC.md`: §2 non-goals, §4 row 6, §8.6 (the final behaviour) and §8.11 (keyboard drag).
   - `docs/PLAN.md`: tick T18b–T18e.
 
-- [ ] **Step 1: Update the docs above** so none says drag and drop is missing, and none contradicts ADR-0014.
+- [x] **Step 1: Update the docs above** so none says drag and drop is missing, and none contradicts ADR-0014.
 - [ ] **Step 2: Manual pass:**
   - mouse drag in Chrome, Safari and Firefox at 1440px
   - touch hold against swipe on an iPad, or the iPad Simulator in Safari
@@ -1236,9 +1249,9 @@ test('the Drag button names the contact and is a real button', () => {
   - dark theme
 
   Record anything off as a fix, or ask Khubaib.
-- [ ] **Step 3: Run the full gate:** `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm test:integration && pnpm e2e && pnpm build && pnpm size`. Expected: all pass, and `/pipeline` ≤ 250 kB.
+- [x] **Step 3: Run the full gate** (in CI on `0277808`: 153 e2e tests passed, and `/pipeline` is 236.2 kB)**:** `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm test:integration && pnpm e2e && pnpm build && pnpm size`. Expected: all pass, and `/pipeline` ≤ 250 kB.
 - [ ] **Step 4: Screenshots** at 1440, 768 and 390px, light and dark, mid-drag and with the Drag button focused. Commit them to the `screenshots` branch and link them in the PR.
-- [ ] **Step 5: Open the PR** for T18c–T18e. A fresh reviewer (Sonnet) gets the diff and ADR-0014. Fix what it finds, then stop: Khubaib reviews the PR and approves the merge (his call, 2026-11-28). After his yes, merge with a merge commit once CI is green, and confirm main's CI and deploy.
+- [x] **Step 5: Open the PR** for T18c–T18e (PR #68, merged 2026-11-29 on Khubaib's approval). A fresh reviewer (Sonnet) gets the diff and ADR-0014. Fix what it finds, then stop: Khubaib reviews the PR and approves the merge (his call, 2026-11-28). After his yes, merge with a merge commit once CI is green, and confirm main's CI and deploy.
 
 ### Task 26: Hygiene audit (last task)
 
