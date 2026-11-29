@@ -6,7 +6,7 @@ Use a "Move to…" menu for pipeline moves, with no drag and drop, and order eac
 
 ## Status
 
-`accepted` (Khubaib, 2026-11-17)
+`accepted` (Khubaib, 2026-11-17), drag and drop amended by [ADR-0014](0014-pipeline-drag-and-drop.md) (2026-11-28)
 
 ## Date
 
