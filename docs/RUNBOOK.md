@@ -144,7 +144,7 @@ What `deploy.yml` does, in order:
   - **Code:** `BoardDrag` holds the dnd-kit provider and `use-board-drag.ts` its settings. `DraggableCard` renders the plain card unless dragging is on, because dnd-kit's Accessibility plugin marks every card it knows as a button, even a disabled one.
 - **Why paging uses page numbers:** the RPC pages by number, so offsets must sit on 50-row boundaries. Moves shift the server's pages, so each load also fetches the page before and the client merges by id and urgency order; nothing is skipped or shown twice. After a move the board keeps its own state: the server refresh that follows the action doesn't replace rows the user has paged in. A new filter set remounts it.
 - **States:** a three-column `loading.tsx` (one column and the tabs' place on a phone); "No Lead contacts." per empty column; the list's first-run and filtered empty states; `error.tsx` in the list's pattern with the filters kept.
-- **Budget:** about 235 kB gzipped first-load JS, of which dnd-kit is about 35 kB. Date labels (open and Closed) are worked out on the server for every row, so a move can relabel a card without date-fns in the browser; the Move menu's Radix code loads on first use.
+- **Budget:** about 236 kB gzipped first-load JS, of which dnd-kit is about 36 kB. Date labels (open and Closed) are worked out on the server for every row, so a move can relabel a card without date-fns in the browser; the Move menu's Radix code loads on first use.
 - **Not here:** Undo. Tab choice on a phone isn't in the URL.
 
 ## RBAC in the UI

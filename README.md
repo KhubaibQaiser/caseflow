@@ -53,7 +53,7 @@ A client-intake CRM for a law firm. Each prospective client is a **contact** wit
 
 ## Trade-offs
 
-**Drag and drop on top of a Move menu.** Dragging alone fails WCAG 2.2 (2.5.7) and is impossible by keyboard, so every card keeps a keyboard-accessible **Move to…** menu. From 768px a card also drags to another column: by mouse, pen or touch, or by keyboard from a Drag button that shows on focus, with screen-reader announcements ([ADR-0014](docs/adr/0014-pipeline-drag-and-drop.md)). Cards are ordered by urgency, so a drop changes the status, not a position. The cost is about 35 kB more JavaScript on the pipeline.
+**Drag and drop on top of a Move menu.** Dragging alone fails WCAG 2.2 (2.5.7) and is impossible by keyboard, so every card keeps a keyboard-accessible **Move to…** menu. From 768px a card also drags to another column: by mouse, pen or touch, or by keyboard from a Drag button that shows on focus, with screen-reader announcements ([ADR-0014](docs/adr/0014-pipeline-drag-and-drop.md)). Cards are ordered by urgency, so a drop changes the status, not a position. The cost is about 36 kB more JavaScript on the pipeline.
 
 **No live updates on the pipeline yet.** A shared board should show other people's changes as they happen. Given the deadline, data refreshes on load and after each action. The production design ([ADR-0011](docs/adr/0011-concurrent-edits-and-change-feed.md)) streams changes since a cursor over SSE, and one client function merges each one: it removes the card, re-inserts it at its sorted position and takes counts from the server. Cards stay correct even in columns paged past the first 50, and the same function can sit behind a plain poll first.
 
