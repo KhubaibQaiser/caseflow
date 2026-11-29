@@ -79,12 +79,15 @@ async function pickUp(
 
 type Box = { x: number; y: number; width: number; height: number };
 
-/** Records where the dragged copy is on every frame from now on, until it is gone. Read it with `copyPath`. */
+/**
+ * Records where the dragged copy is, now and on every frame from now on, until it is gone. Read it with
+ * `copyPath`. The first entry is where the copy was when tracking began, so start it just before the drop.
+ */
 async function trackCopy(page: Page) {
   await page.evaluate(() => {
     const path: Box[] = [];
     Object.assign(window, { copyPath: path });
-    const frame = () => {
+    const sample = () => {
       const el = document.querySelector('[data-drag-copy]');
       // Only while it is drawn. dnd-kit hides its overlay once the drag is over, a moment before React removes
       // the copy, and a hidden element has no boxes: it would read as 0 by 0 at the corner.
@@ -92,8 +95,12 @@ async function trackCopy(page: Page) {
         const { x, y, width, height } = el.getBoundingClientRect();
         path.push({ x, y, width, height });
       }
+    };
+    const frame = () => {
+      sample();
       requestAnimationFrame(frame);
     };
+    sample();
     requestAnimationFrame(frame);
   });
 }
@@ -145,6 +152,7 @@ test('after a drop on another column the copy goes away where it is, never to th
 
   // The source card has left Lead, so there is nothing to fly back to. The copy stays where it was dropped
   // until it is gone: it never heads for the window's top-left corner, and never shrinks.
+  // After a move the copy is hidden within a frame, so the path may hold little more than where it was dropped.
   const path = await copyPath(page);
   expect(path.length).toBeGreaterThan(0);
   const dropped = path[0]!;
