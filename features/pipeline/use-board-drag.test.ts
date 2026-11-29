@@ -1,3 +1,4 @@
+import { Feedback } from '@dnd-kit/dom';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -86,6 +87,54 @@ describe('useBoardDrag', () => {
       undefined as unknown as Parameters<DragEnd>[1],
     );
     expect(onMove).toHaveBeenCalledExactlyOnceWith('a', 'active');
+  });
+});
+
+describe('the drop animation', () => {
+  // dnd-kit flies the copy back to the source card. After a move that card has left its column, and a removed
+  // element measures 0 by 0 at the window's top-left corner, so the copy must not fly anywhere.
+  function drop(target: string | null, canceled = false, reduced = false) {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: reduced && query.includes('reduced-motion'),
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    const { result } = renderHook(() =>
+      useBoardDrag({ canMove: true, onMove: vi.fn() }),
+    );
+    type DragEnd = NonNullable<typeof result.current.providerProps.onDragEnd>;
+    const feedback: Feedback = Object.create(Feedback.prototype);
+    result.current.providerProps.onDragEnd?.(
+      {
+        operation: {
+          source: { id: 'lead:a', data: { row: pipelineRow('a', 'lead') } },
+          target: target === null ? null : { id: target },
+        },
+        canceled,
+      } as unknown as Parameters<DragEnd>[0],
+      { plugins: [feedback] } as unknown as Parameters<DragEnd>[1],
+    );
+    return { animation: feedback.dropAnimation, hook: result.current };
+  }
+
+  it('is off after a move to another column', () => {
+    expect(drop('active').animation).toBeNull();
+  });
+
+  it('flies the copy back in 150ms when the card stays', () => {
+    const back = { duration: 150, easing: 'ease-out' };
+    expect(drop('lead').animation).toEqual(back);
+    expect(drop(null).animation).toEqual(back);
+    expect(drop('active', true).animation).toEqual(back);
+  });
+
+  it('is off under reduced motion, and the overlay starts from the same setting', () => {
+    expect(drop('lead', false, true).animation).toBeNull();
+    expect(drop('lead', false, true).hook.dropAnimation).toBeNull();
+    expect(drop('lead').hook.dropAnimation).toEqual({
+      duration: 150,
+      easing: 'ease-out',
+    });
   });
 });
 
