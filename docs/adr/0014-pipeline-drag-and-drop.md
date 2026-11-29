@@ -86,7 +86,7 @@ Option 1, chosen by Khubaib on 2026-11-28. It is the only option that drags by t
   - "{name} was not moved." on cancel, and "{name} stays in {From}." on a drop back.
   - A completed drop announces nothing itself, because the move toast says "{name} moved to {To}.".
 - **Drop.** On another column, the move is the menu's optimistic move (`useBoardMoves`): the counts update, the toast shows, a failure rolls back with Retry, and focus goes where a menu move sends it. Dropping on the card's own column, outside the board, or cancelling does nothing and sends no request.
-- **Motion.** The drop animation is 150ms ease-out, and there is none under `prefers-reduced-motion`.
+- **Motion.** The drop animation is 150ms ease-out, and there is none under `prefers-reduced-motion`. *(Amended by Khubaib on 2026-11-29, DECISIONS row 42: the animation is the copy flying back to its card, so it plays only when the card stays where it was. A drop that moves the card has none.)*
 - **Loading.** dnd-kit loads with the page and must fit the 250 kB budget.
 
 ## Consequences

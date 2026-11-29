@@ -317,6 +317,7 @@ Each one calls `requirePermission(...)` first (contacts.write or notes.write; Po
   - **Keyboard:** a Drag button after Move to… shows on focus. Space or Enter picks up and drops, Left and Right move one column, and Escape or Tab cancels.
   - **While dragging:** the card stays as a dashed slot, an inert copy follows, and the target column shows a dashed outline. The card's own column never does.
   - **A drop** is the same move as the menu. On the card's own column or outside the board it changes nothing.
+  - **After a drop:** when the card moves, the copy goes away where it is, with no animation, because the card is already in its new place. When the card stays, the copy flies back to it in 150ms, or not at all under reduced motion.
   - The menu stays on every card. Below 768px and for Viewers, cards don't drag.
 
 ### 8.7 Dates and time zones
