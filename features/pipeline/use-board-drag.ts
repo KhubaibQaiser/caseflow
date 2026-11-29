@@ -37,7 +37,7 @@ export type CardData = { row: PipelineRow };
  * dragged id. With the contact id alone that is the moved card's Drag button in its new column, a moment after
  * the board has sent focus to the next card. A moved card is a new draggable, so the board's focus stands.
  */
-export const dragId = (row: PipelineRow) => row.id;
+export const dragId = (row: PipelineRow) => `${row.status}:${row.id}`;
 
 /** A media query's live answer. The server can't know, so it says no and cards render undraggable until hydration. */
 export function useMedia(query: string): boolean {
