@@ -24,7 +24,7 @@ export function BoardDrag({
   className?: string;
   children: ReactNode;
 }) {
-  const { enabled, reducedMotion, grid, providerProps } = useBoardDrag({
+  const { enabled, grid, dropAnimation, providerProps } = useBoardDrag({
     canMove,
     onMove,
   });
@@ -37,11 +37,7 @@ export function BoardDrag({
         {enabled &&
           // In body, clear of the columns' overflow and stacking (dnd-kit #1649). Inert: a picture of the card, not a second one.
           createPortal(
-            <DragOverlay
-              dropAnimation={
-                reducedMotion ? null : { duration: 150, easing: 'ease-out' }
-              }
-            >
+            <DragOverlay dropAnimation={dropAnimation}>
               {(source: Draggable<CardData>) => (
                 <ul
                   inert

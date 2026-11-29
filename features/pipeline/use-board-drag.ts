@@ -85,6 +85,9 @@ export function columnPitch(lefts: number[]): number {
 
 type ProviderProps = ComponentProps<typeof DragDropProvider<CardData>>;
 
+/** The copy flies back to its card's slot. One object, so the overlay never sees a new setting on a re-render. */
+const DROP_BACK = { duration: 150, easing: 'ease-out' } as const;
+
 // A mouse or pen drags after 5px, so a click still opens the contact. Touch waits for a 250ms hold, so a swipe still scrolls.
 // The whole card stays the pointer target although the keyboard starts from the Drag button (the handle).
 const pointer = PointerSensor.configure({
@@ -144,6 +147,8 @@ export function useBoardDrag({
   reducedMotion: boolean;
   /** The grid the columns sit in; one Left or Right arrow moves a card by its column pitch. */
   grid: RefObject<HTMLDivElement | null>;
+  /** The overlay's drop animation: the 150ms fly-back, or none under reduced motion. */
+  dropAnimation: typeof DROP_BACK | null;
   providerProps: Pick<ProviderProps, 'sensors' | 'plugins' | 'onDragEnd'>;
 } {
   const wide = useMedia(WIDE_BOARD);
@@ -193,6 +198,7 @@ export function useBoardDrag({
     enabled,
     reducedMotion,
     grid,
+    dropAnimation: reducedMotion ? null : DROP_BACK,
     providerProps: {
       sensors,
       plugins: (defaults) => [
