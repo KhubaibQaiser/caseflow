@@ -1,5 +1,6 @@
 'use client';
 
+import { formatCount } from '@/utils/format-count';
 import { Suspense, lazy, useRef } from 'react';
 import type { ReactNode } from 'react';
 
@@ -86,8 +87,7 @@ function Results({
         )}
       </Headroom>
       <p role="status" className="sr-only">
-        {matching.toLocaleString('en-US')}{' '}
-        {matching === 1 ? 'contact' : 'contacts'}
+        {formatCount(matching)} {matching === 1 ? 'contact' : 'contacts'}
       </p>
       {total === 0 ? (
         <FirstRun />

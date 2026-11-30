@@ -1,5 +1,6 @@
 'use client';
 
+import { formatCount } from '@/utils/format-count';
 import Inbox from 'lucide-react/icons/inbox';
 import { useEffect, useRef, useState } from 'react';
 
@@ -44,8 +45,6 @@ export type ColumnProps = {
   /** A card from another column is over this one. */
   dropTarget?: boolean;
 };
-
-const fmt = (n: number) => n.toLocaleString('en-US');
 
 export function Column({
   status,
@@ -128,7 +127,7 @@ export function Column({
         >
           {label}{' '}
           <span className="text-ink-2 tnum font-normal">
-            {fmt(matching)}
+            {formatCount(matching)}
             <span className="sr-only"> contacts</span>
           </span>
         </h2>
@@ -194,7 +193,7 @@ export function Column({
             className="border-lead-border text-ink-2 tnum h-8 shrink-0 border-dashed bg-transparent max-md:h-9 max-md:flex-1"
           >
             {failed ? 'Retry' : `Show ${Math.min(PAGE_SIZE, left)} more`} ·{' '}
-            {fmt(left)} left
+            {formatCount(left)} left
           </Button>
         </div>
       )}

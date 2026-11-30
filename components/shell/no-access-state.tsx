@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/error-state';
+import { PageState } from '@/components/ui/page-state';
 
 /**
  * Signed in, but no profile row (NoProfileError). Never sends the user to /login:
@@ -13,7 +14,7 @@ export function NoAccessState({
   signOut: () => Promise<void> | void;
 }): ReactNode {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+    <PageState>
       <title>No access · Caseflow</title>
       <ErrorState
         page
@@ -27,6 +28,6 @@ export function NoAccessState({
           </form>
         }
       />
-    </div>
+    </PageState>
   );
 }

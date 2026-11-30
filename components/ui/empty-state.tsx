@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react/types';
 
-import { cn } from '@/utils/cn';
-
-import { PageHeading } from './page-heading';
+import { StateShell } from './state-shell';
 
 type EmptyStateProps = {
   icon: LucideIcon;
@@ -15,42 +13,22 @@ type EmptyStateProps = {
 };
 
 export function EmptyState({
-  icon: Icon,
+  icon,
   title,
   description,
   action,
-  page = false,
+  page,
 }: EmptyStateProps) {
   return (
-    <div
-      className={cn(
-        'flex flex-col items-center px-2 py-5 text-center',
-        page ? 'gap-2 text-sm' : 'text-13 gap-1.5',
-      )}
+    <StateShell
+      icon={icon}
+      title={title}
+      description={description}
+      // anywhere: user text (a 100-character search) must wrap rather than widen the page.
+      descriptionClassName="wrap-anywhere"
+      page={page}
     >
-      <Icon
-        aria-hidden
-        className={cn('text-ink-2', page ? 'size-6.5' : 'size-5.5')}
-      />
-      {page ? (
-        <PageHeading className="text-ink m-0 text-xl font-semibold text-balance">
-          {title}
-        </PageHeading>
-      ) : (
-        <p className="text-ink m-0 font-semibold">{title}</p>
-      )}
-      {description && (
-        // anywhere: user text (a 100-character search) must wrap rather than widen the page.
-        <p
-          className={cn(
-            'text-ink-2 m-0 mb-1.5 [overflow-wrap:anywhere]',
-            page && 'mb-3 max-w-[46ch]',
-          )}
-        >
-          {description}
-        </p>
-      )}
       {action}
-    </div>
+    </StateShell>
   );
 }

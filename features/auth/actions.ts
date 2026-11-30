@@ -5,13 +5,13 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { SignInSchema } from '@/lib/contracts/auth';
 import { fail, ok, zodFieldErrors, type Result } from '@/lib/contracts/result';
+import { ONE_YEAR, TZ_COOKIE } from '@/lib/cookie';
 import { resolveTimeZone } from '@/lib/dates/date-only';
 import { logger } from '@/lib/logger';
 import { createSignInClient } from '@/lib/supabase/admin';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { safeNext } from './safe-next';
 
-const YEAR = 31_536_000;
 // supabase-js does not expose Retry-After, so a 429 always reports this default (seconds).
 const DEFAULT_RETRY_SECONDS = 300;
 
@@ -78,11 +78,11 @@ export async function signInAction(
 
   const tz = formData.get('tz');
   (await cookies()).set(
-    'tz',
+    TZ_COOKIE,
     resolveTimeZone(typeof tz === 'string' ? tz : null),
     {
       path: '/',
-      maxAge: YEAR,
+      maxAge: ONE_YEAR,
       sameSite: 'lax',
     },
   );

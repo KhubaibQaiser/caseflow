@@ -1,3 +1,4 @@
+import { formatCount } from '@/utils/format-count';
 import { cn } from '@/utils/cn';
 
 import { optionMark, optionRow } from '@/components/ui/checkbox';
@@ -34,9 +35,7 @@ export function FollowUp({
       />
       {label}{' '}
       {count !== undefined && (
-        <span className="tnum text-ink-2 ml-auto">
-          {count.toLocaleString('en-US')}
-        </span>
+        <span className="tnum text-ink-2 ml-auto">{formatCount(count)}</span>
       )}
     </label>
   );

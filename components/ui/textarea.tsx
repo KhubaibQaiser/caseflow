@@ -1,5 +1,6 @@
 'use client';
 
+import { formatCount } from '@/utils/format-count';
 import { useId, useState } from 'react';
 import type { ComponentProps } from 'react';
 
@@ -60,7 +61,7 @@ export function Textarea({
             length >= maxLength ? 'text-ink font-semibold' : 'text-ink-2',
           )}
         >
-          {length.toLocaleString('en-US')} / {maxLength.toLocaleString('en-US')}
+          {formatCount(length)} / {formatCount(maxLength)}
         </p>
       )}
     </>

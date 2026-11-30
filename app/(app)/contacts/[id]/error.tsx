@@ -4,11 +4,11 @@ import { useTransition } from 'react';
 
 import { ButtonLink } from '@/components/ui/button-link';
 import { ErrorState } from '@/components/ui/error-state';
+import { PageState } from '@/components/ui/page-state';
 
-import type { ReasonClass } from '../../../error-content';
 import { useErrorReason } from '../../../use-error-reason';
 
-const REASON: Record<ReasonClass, string> = {
+const REASON: Record<ReturnType<typeof useErrorReason>, string> = {
   network: 'Check your connection and retry.',
   server: "The server didn't respond. Retry in a moment.",
   unexpected: 'Something went wrong showing it.',
@@ -25,7 +25,7 @@ export default function ContactError({
   const reason = useErrorReason(error, 'render contact');
   const [retrying, startTransition] = useTransition();
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+    <PageState>
       <title>Contact didn&apos;t load · Caseflow</title>
       <ErrorState
         page
@@ -40,6 +40,6 @@ export default function ContactError({
           </ButtonLink>
         }
       />
-    </div>
+    </PageState>
   );
 }

@@ -2,10 +2,10 @@ import { useLayoutEffect, useRef } from 'react';
 
 import { useStableCallback } from '@/components/use-stable-callback';
 import type { ContactRow } from '@/lib/contracts/contact';
-import { STATUSES } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
 
+import { columnOf } from './rows';
 import type { Columns } from './rows';
 
 /**
@@ -26,7 +26,7 @@ export function useMoveKeepingFocus(
     el.focus();
   });
   return useStableCallback(async (id: string, to: Status) => {
-    const from = STATUSES.find((s) => columns[s].rows.some((r) => r.id === id));
+    const from = columnOf(columns, id);
     const rows = from ? columns[from].rows : [];
     const i = rows.findIndex((r) => r.id === id);
     const next = rows[i + 1] ?? rows[i - 1];

@@ -1,6 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
-import { STATUSES } from '@/lib/contracts/enums';
+import { StatusSchema } from '@/lib/contracts/status-schema';
 
 // A contact as the database returns it. The single source of the snake_case shape.
 export const DbContactSchema = z.object({
@@ -10,7 +10,7 @@ export const DbContactSchema = z.object({
   phone: z.string().nullable(),
   matter_type: z.string(),
   referral_source: z.string().nullable(),
-  status: z.enum(STATUSES),
+  status: StatusSchema,
   follow_up_on: z.string().nullable(),
   created_at: z.string(),
   updated_at: z.string(),

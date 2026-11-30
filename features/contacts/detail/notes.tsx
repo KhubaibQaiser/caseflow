@@ -1,5 +1,6 @@
 'use client';
 
+import { formatCount } from '@/utils/format-count';
 import dynamic from 'next/dynamic';
 
 import { Button } from '@/components/ui/button';
@@ -94,8 +95,7 @@ export function Notes({
                         : 'tnum ms-2'
                     }
                   >
-                    {length.toLocaleString('en-US')} /{' '}
-                    {NOTE_MAX_CHARS.toLocaleString('en-US')}
+                    {formatCount(length)} / {formatCount(NOTE_MAX_CHARS)}
                   </span>
                 )}
               </span>

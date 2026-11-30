@@ -5,6 +5,7 @@ import { useSyncExternalStore, useTransition } from 'react';
 
 import { ButtonLink } from '@/components/ui/button-link';
 import { ErrorState } from '@/components/ui/error-state';
+import { PageState } from '@/components/ui/page-state';
 import { useLogError } from '@/components/use-log-error';
 import { digestOf } from '@/lib/digest-of';
 
@@ -61,7 +62,7 @@ export function ErrorContent({
   const offline = useOffline();
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+    <PageState>
       <title>Something broke · Caseflow</title>
       <meta name="robots" content="noindex" />
       <ErrorState
@@ -94,6 +95,6 @@ export function ErrorContent({
           </ButtonLink>
         }
       />
-    </div>
+    </PageState>
   );
 }

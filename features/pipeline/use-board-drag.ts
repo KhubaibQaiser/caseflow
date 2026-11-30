@@ -12,7 +12,7 @@ import type { ComponentProps, RefObject } from 'react';
 import { MEDIA_REDUCED_MOTION, MEDIA_WIDE } from '@/components/media';
 import { useMediaQuery } from '@/components/use-media-query';
 import type { ContactRow } from '@/lib/contracts/contact';
-import { STATUSES } from '@/lib/contracts/enums';
+import { asStatus } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
 
@@ -28,9 +28,6 @@ export type CardData = { row: PipelineRow };
  * the board has sent focus to the next card. A moved card is a new draggable, so the board's focus stands.
  */
 export const dragId = (row: PipelineRow) => `${row.status}:${row.id}`;
-
-export const asStatus = (id: string | number | null | undefined) =>
-  STATUSES.find((s) => s === id) ?? null;
 
 /** The column a drop moves the card to, or null when it changes nothing. */
 export function dropStatus(

@@ -24,5 +24,3 @@ export function ConflictBanner({
     </Banner>
   );
 }
-
-export { SaveFailedBanner } from './save-failed-banner';

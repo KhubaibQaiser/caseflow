@@ -1,5 +1,6 @@
 'use client';
 
+import { formatCount } from '@/utils/format-count';
 import type { ChangeEvent, FocusEvent } from 'react';
 
 import { cn } from '@/utils/cn';
@@ -84,7 +85,7 @@ export function Segmented({
             {option.label}
             {option.count !== undefined && (
               <span className="tnum text-ink-2 forced-colors:text-inherit">
-                {option.count.toLocaleString('en-US')}
+                {formatCount(option.count)}
               </span>
             )}
           </label>
