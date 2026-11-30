@@ -42,4 +42,31 @@ describe('useMedia', () => {
     expect(renderToString(<Probe server={false} />)).toBe('false');
     expect(renderToString(<Probe server />)).toBe('true');
   });
+
+  it('keeps one listener across re-renders and swaps it when the query changes', () => {
+    const add = vi.fn();
+    const remove = vi.fn();
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      media: query,
+      matches: false,
+      addEventListener: add,
+      removeEventListener: remove,
+    }));
+    const { rerender, unmount } = renderHook(
+      ({ query }) => useMediaQuery(query, false),
+      { initialProps: { query: '(min-width: 48rem)' } },
+    );
+    rerender({ query: '(min-width: 48rem)' });
+    rerender({ query: '(min-width: 48rem)' });
+    rerender({ query: '(min-width: 48rem)' });
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(remove).not.toHaveBeenCalled();
+
+    rerender({ query: '(min-width: 64rem)' });
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(add).toHaveBeenCalledTimes(2);
+
+    unmount();
+    expect(remove).toHaveBeenCalledTimes(2);
+  });
 });
