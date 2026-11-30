@@ -19,6 +19,7 @@ import {
   type ListQuery,
 } from '@/lib/contracts/list-query';
 import { docFromText, safeParseRichDoc } from '@/lib/contracts/rich-text';
+import { contactFields, DbContactSchema } from './contact-row';
 import { todayIn } from '@/lib/dates/date-only';
 import { urgencyOf } from '@/lib/dates/urgency';
 import { getRequestTimeZone } from '@/lib/dates/server';
@@ -34,22 +35,18 @@ const fail = (what: string, cause?: unknown): never => {
   throw new DataError(`${what} failed`, { cause });
 };
 
-type Raw = Record<string, unknown>;
+const ListRowSchema = DbContactSchema.extend({
+  urgency: ContactRowSchema.shape.urgency,
+  days_overdue: ContactRowSchema.shape.daysOverdue,
+});
 
-export function mapContactRow(raw: Raw): ContactRow {
+export function mapContactRow(raw: unknown): ContactRow {
+  const d = ListRowSchema.safeParse(raw);
+  if (!d.success) return fail('Invalid contact row', d.error.issues);
   const r = ContactRowSchema.safeParse({
-    id: raw.id,
-    fullName: raw.full_name,
-    email: raw.email,
-    phone: raw.phone,
-    matterType: raw.matter_type,
-    referralSource: raw.referral_source,
-    status: raw.status,
-    followUpOn: raw.follow_up_on,
-    createdAt: raw.created_at,
-    updatedAt: raw.updated_at,
-    urgency: raw.urgency,
-    daysOverdue: raw.days_overdue,
+    ...contactFields(d.data),
+    urgency: d.data.urgency,
+    daysOverdue: d.data.days_overdue,
   });
   return r.success ? r.data : fail('Invalid contact row', r.error.issues);
 }
@@ -133,18 +130,8 @@ export async function getPipelineColumn(
   };
 }
 
-const DetailRaw = z.object({
-  id: z.string(),
-  full_name: z.string(),
-  email: z.string().nullable(),
-  phone: z.string().nullable(),
-  matter_type: z.string(),
-  referral_source: z.string().nullable(),
-  status: z.string(),
-  follow_up_on: z.string().nullable(),
+const DetailRaw = DbContactSchema.extend({
   summary: z.string().nullable(),
-  created_at: z.string(),
-  updated_at: z.string(),
   notes: z.array(
     z.object({
       id: z.string(),
@@ -197,12 +184,12 @@ export async function getContact(id: string): Promise<ContactDetail | null> {
   const c = p.data;
 
   const { urgency, daysOverdue } = urgencyOf(
-    c.status as Status,
+    c.status,
     c.follow_up_on,
     todayIn(tz),
   );
   const parsed = ContactDetailSchema.safeParse({
-    ...mapContactRowFields(c),
+    ...contactFields(c),
     urgency,
     daysOverdue,
     summary: c.summary,
@@ -228,19 +215,4 @@ export async function getContact(id: string): Promise<ContactDetail | null> {
   return parsed.success
     ? parsed.data
     : fail('getContact response', parsed.error.issues);
-}
-
-function mapContactRowFields(c: z.infer<typeof DetailRaw>) {
-  return {
-    id: c.id,
-    fullName: c.full_name,
-    email: c.email,
-    phone: c.phone,
-    matterType: c.matter_type,
-    referralSource: c.referral_source,
-    status: c.status,
-    followUpOn: c.follow_up_on,
-    createdAt: c.created_at,
-    updatedAt: c.updated_at,
-  };
 }

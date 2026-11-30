@@ -10,9 +10,17 @@ import {
 import type { Status } from '@/lib/contracts/enums';
 import type { RichDoc } from '@/lib/contracts/rich-text';
 import type { Role } from '@/lib/contracts/permissions';
-import { fail, ok, type Result } from '@/lib/contracts/result';
+import {
+  fail,
+  FORBIDDEN_MESSAGE,
+  NOT_FOUND_MESSAGE,
+  ok,
+  SERVER_ERROR_MESSAGE,
+  type Result,
+} from '@/lib/contracts/result';
 import { urgencyOf } from '@/lib/dates/urgency';
 import type { Database } from '@/lib/supabase/database.types';
+import { contactFields, type DbContact } from './contact-row';
 
 type Db = SupabaseClient<Database>;
 type PgError = { code?: string };
@@ -21,52 +29,27 @@ type PgError = { code?: string };
 function mapError(e: PgError): Result<never> {
   switch (e.code) {
     case '42501':
-      return fail('forbidden', 'You do not have permission to do that.');
+      return fail('forbidden', FORBIDDEN_MESSAGE);
     case '23514':
       return fail('validation', 'Check the values and try again.');
     case 'PGRST301': // JWT expired
       return fail('unauthorized', 'Sign in again to continue.');
     case '22P02': // malformed uuid
-      return fail('not_found', 'That contact no longer exists.');
+      return fail('not_found', NOT_FOUND_MESSAGE);
     default:
-      return fail('server', 'Something went wrong. Try again.');
+      return fail('server', SERVER_ERROR_MESSAGE);
   }
 }
 
 const COLS =
   'id, full_name, email, phone, matter_type, referral_source, status, follow_up_on, created_at, updated_at';
 
-function toRow(
-  r: {
-    id: string;
-    full_name: string;
-    email: string | null;
-    phone: string | null;
-    matter_type: string;
-    referral_source: string | null;
-    status: Status;
-    follow_up_on: string | null;
-    created_at: string;
-    updated_at: string;
-  },
-  today: string,
-): Result<ContactRow> {
+function toRow(r: DbContact, today: string): Result<ContactRow> {
   const p = ContactRowSchema.safeParse({
-    id: r.id,
-    fullName: r.full_name,
-    email: r.email,
-    phone: r.phone,
-    matterType: r.matter_type,
-    referralSource: r.referral_source,
-    status: r.status,
-    followUpOn: r.follow_up_on,
-    createdAt: r.created_at,
-    updatedAt: r.updated_at,
+    ...contactFields(r),
     ...urgencyOf(r.status, r.follow_up_on, today),
   });
-  return p.success
-    ? ok(p.data)
-    : fail('server', 'Something went wrong. Try again.');
+  return p.success ? ok(p.data) : fail('server', SERVER_ERROR_MESSAGE);
 }
 
 const toColumns = (i: ContactInput) => ({
@@ -92,26 +75,39 @@ export async function insertContact(
   return error ? mapError(error) : ok({ id: data.id });
 }
 
+// The columns the single-value reads need. Selecting a fixed list keeps the query typed.
+type LiveContact = Pick<
+  Database['public']['Tables']['contacts']['Row'],
+  'follow_up_on' | 'phone' | 'updated_at'
+>;
+
+// One live contact; a missing or deleted row is not_found.
+async function readLive(db: Db, id: string): Promise<Result<LiveContact>> {
+  const { data, error } = await db
+    .from('contacts')
+    .select('follow_up_on, phone, updated_at')
+    .eq('id', id)
+    .is('deleted_at', null)
+    .maybeSingle();
+  if (error) return mapError(error);
+  return data ? ok(data) : fail('not_found', NOT_FOUND_MESSAGE);
+}
+
 // 0 rows: the row is missing, the viewer may not write, or someone changed it first.
 async function explainEmptyUpdate(
   db: Db,
   id: string,
   expectedUpdatedAt?: string,
 ): Promise<Result<never>> {
-  const { data, error } = await db
-    .from('contacts')
-    .select('updated_at')
-    .eq('id', id)
-    .is('deleted_at', null)
-    .maybeSingle();
-  if (error) return mapError(error);
-  if (!data) return fail('not_found', 'That contact no longer exists.');
+  const r = await readLive(db, id);
+  if (!r.ok) return r;
+  const data = r.data;
   if (
     expectedUpdatedAt !== undefined &&
     Date.parse(data.updated_at) !== Date.parse(expectedUpdatedAt)
   )
     return fail('conflict', 'This contact was changed since you opened it.');
-  return fail('forbidden', 'You do not have permission to do that.');
+  return fail('forbidden', FORBIDDEN_MESSAGE);
 }
 
 async function patch(
@@ -156,16 +152,8 @@ export async function getFollowUpOn(
   db: Db,
   id: string,
 ): Promise<Result<string | null>> {
-  const { data, error } = await db
-    .from('contacts')
-    .select('follow_up_on')
-    .eq('id', id)
-    .is('deleted_at', null)
-    .maybeSingle();
-  if (error) return mapError(error);
-  return data
-    ? ok(data.follow_up_on)
-    : fail('not_found', 'That contact no longer exists.');
+  const r = await readLive(db, id);
+  return r.ok ? ok(r.data.follow_up_on) : r;
 }
 
 export async function insertNote(
@@ -187,7 +175,7 @@ export async function insertNote(
   if (error)
     // 23503: the contact id does not exist
     return error.code === '23503'
-      ? fail('not_found', 'That contact no longer exists.')
+      ? fail('not_found', NOT_FOUND_MESSAGE)
       : mapError(error);
   const p = NoteSchema.safeParse({
     id: data.id,
@@ -196,23 +184,13 @@ export async function insertNote(
     createdAt: data.created_at,
     author: { name: author.displayName, role: author.role },
   });
-  return p.success
-    ? ok(p.data)
-    : fail('server', 'Something went wrong. Try again.');
+  return p.success ? ok(p.data) : fail('server', SERVER_ERROR_MESSAGE);
 }
 
 export async function getPhone(
   db: Db,
   id: string,
 ): Promise<Result<string | null>> {
-  const { data, error } = await db
-    .from('contacts')
-    .select('phone')
-    .eq('id', id)
-    .is('deleted_at', null)
-    .maybeSingle();
-  if (error) return mapError(error);
-  return data
-    ? ok(data.phone)
-    : fail('not_found', 'That contact no longer exists.');
+  const r = await readLive(db, id);
+  return r.ok ? ok(r.data.phone) : r;
 }

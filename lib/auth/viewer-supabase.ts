@@ -2,7 +2,12 @@ import 'server-only';
 import { cache } from 'react';
 import { forbidden, redirect } from 'next/navigation';
 import { z } from 'zod';
-import { fail, ok, type Result } from '@/lib/contracts/result';
+import {
+  fail,
+  FORBIDDEN_MESSAGE,
+  ok,
+  type Result,
+} from '@/lib/contracts/result';
 import {
   ROLE_PERMISSIONS,
   ROLES,
@@ -72,7 +77,6 @@ export async function assertPermission(p: Permission): Promise<Result<Viewer>> {
     throw e;
   }
   if (!v) return fail('unauthorized', 'Sign in again to continue.');
-  if (!v.permissions.includes(p))
-    return fail('forbidden', 'You do not have permission to do that.');
+  if (!v.permissions.includes(p)) return fail('forbidden', FORBIDDEN_MESSAGE);
   return ok(v);
 }
