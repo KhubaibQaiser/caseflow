@@ -37,7 +37,7 @@ export function DetailsList({
   const { phone, email, matterType, referralSource, summary } = contact;
   return (
     <Panel title="Details">
-      <dl className="text-13 m-0 grid grid-cols-[92px_1fr] gap-x-3 gap-y-2 sm:grid-cols-[140px_1fr] sm:gap-x-4">
+      <dl className="text-13 grid-cols-label sm:grid-cols-label-wide m-0 grid gap-x-3 gap-y-2 sm:gap-x-4">
         <Row label="Phone">
           {phone ? (
             <a href={telHref(phone)} className={`${link} tnum`}>
@@ -64,7 +64,7 @@ export function DetailsList({
         </Row>
         <Row label="Matter summary">
           {summary ? (
-            <p className="m-0 max-w-[68ch] leading-relaxed wrap-anywhere whitespace-pre-wrap">
+            <p className="max-w-copy m-0 leading-relaxed wrap-anywhere whitespace-pre-wrap">
               {summary}
             </p>
           ) : (

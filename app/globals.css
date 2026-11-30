@@ -159,6 +159,7 @@
   --shadow-raised: var(--raised);
   --shadow-overlay: var(--overlay);
   --shadow-lifted: var(--lifted);
+  --shadow-invalid: 0 0 0 1px var(--overdue);
   --radius-ctl: var(--r-ctl);
   --radius-surface: var(--r-surface);
   --radius-pill: var(--r-pill);
@@ -169,8 +170,81 @@
   --text-base: 16px;
   --text-xl: 20px;
   --text-2xl: 24px;
+  /* Line lengths for max-w-*: the breadcrumb's current page, and a contact's matter summary. */
+  --container-breadcrumb: 40ch;
+  --container-copy: 68ch;
   /* The measure of a state's description. */
   --container-state-description: 46ch;
+  /* System colours for forced-colors mode: selected (Highlight and its text) and disabled (GrayText). */
+  --color-forced-selected: Highlight;
+  --color-forced-on-selected: HighlightText;
+  --color-forced-disabled: GrayText;
+}
+
+/* Utilities for values that need a function, a keyword or several declarations: no theme token fits. */
+/* Table columns: the fluid column cannot push past its track. */
+@utility grid-cols-fluid-auto {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+/* Contact detail: main column plus a 340px aside. */
+@utility grid-cols-detail {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+/* The contact detail's label and value columns, and the same for the dev gallery's rows. */
+@utility grid-cols-label {
+  grid-template-columns: 92px 1fr;
+}
+@utility grid-cols-label-wide {
+  grid-template-columns: 140px 1fr;
+}
+@utility grid-cols-gallery-label {
+  grid-template-columns: 120px 1fr;
+}
+
+/* Overlays keep 16px (8px for the tooltip) from the viewport edge. */
+@utility max-h-dialog {
+  max-height: calc(100dvh - 32px);
+}
+@utility w-dialog {
+  width: min(400px, calc(100vw - 32px));
+}
+@utility max-w-tooltip {
+  max-width: min(280px, calc(100vw - 16px));
+}
+/* Fills the viewport below the 34px top bar. */
+@utility h-below-topbar {
+  height: calc(100dvh - 34px);
+}
+/* Clear of the home indicator; the sheet footer never drops below 12px. */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pb-safe-3 {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+/* The footer bar sits above the tab bar: its height (--tabbar), its 1px border and the inset. */
+@utility bottom-above-tabbar {
+  bottom: calc(var(--tabbar) + 1px + env(safe-area-inset-bottom));
+}
+/* Headroom: slides up by --reveal, and animates the slide and its shadow together. */
+@utility headroom-hidden {
+  transform: translateY(calc(var(--reveal) * -1));
+}
+@utility transition-lift {
+  transition-property: transform, box-shadow;
+  transition-timing-function: var(
+    --tw-ease,
+    var(--default-transition-timing-function)
+  );
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+/* Inherit the row's cursor; a one-line flex shorthand for the pipeline card title. */
+@utility cursor-inherit {
+  cursor: inherit;
+}
+@utility flex-title {
+  flex: 1 1 6rem;
 }
 
 @theme {

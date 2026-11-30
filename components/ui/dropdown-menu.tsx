@@ -48,7 +48,7 @@ export function DropdownMenuItem({
     <RadixMenu.Item
       className={cn(
         'text-13 text-ink data-highlighted:bg-canvas focus-visible:outline-accent rounded-ctl flex min-h-8 cursor-pointer items-center gap-2 px-2 outline-none select-none focus-visible:shadow-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid data-disabled:cursor-not-allowed data-disabled:opacity-45',
-        'forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] forced-colors:data-highlighted:forced-color-adjust-none',
+        'forced-colors:data-highlighted:bg-forced-selected forced-colors:data-highlighted:text-forced-on-selected forced-colors:data-highlighted:forced-color-adjust-none',
         className,
       )}
       {...props}
@@ -80,7 +80,7 @@ export function DropdownMenuRadioItem({
     <RadixMenu.RadioItem
       className={cn(
         'text-13 text-ink data-highlighted:bg-canvas focus-visible:outline-accent rounded-ctl flex min-h-8 cursor-pointer items-center gap-2 pr-2 pl-7 outline-none select-none focus-visible:shadow-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid data-[state=checked]:font-semibold',
-        'forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] forced-colors:data-highlighted:forced-color-adjust-none',
+        'forced-colors:data-highlighted:bg-forced-selected forced-colors:data-highlighted:text-forced-on-selected forced-colors:data-highlighted:forced-color-adjust-none',
         'relative',
         className,
       )}

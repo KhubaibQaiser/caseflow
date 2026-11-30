@@ -152,7 +152,7 @@ export function DatePicker({
               'group-data-today:font-bold group-data-today:underline group-data-today:decoration-2 group-data-today:underline-offset-5',
               'group-data-selected:bg-accent group-data-selected:text-on-accent group-data-selected:hover:bg-accent-hover',
               'disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent',
-              'forced-colors:group-data-selected:bg-[Highlight] forced-colors:group-data-selected:text-[HighlightText] forced-colors:group-data-selected:forced-color-adjust-none',
+              'forced-colors:group-data-selected:bg-forced-selected forced-colors:group-data-selected:text-forced-on-selected forced-colors:group-data-selected:forced-color-adjust-none',
             ),
             hidden: 'invisible',
           }}
