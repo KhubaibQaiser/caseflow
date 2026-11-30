@@ -7,15 +7,14 @@ import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
 import { PageHeading } from '@/components/ui/page-heading';
 import { StatusPill } from '@/components/ui/pill';
-import { usePermission } from '@/lib/auth/permissions-context';
 import type { ContactRow } from '@/lib/contracts/contact';
 import { MATTER_TYPE_LABEL, type Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
-import { formatEnquired, waitingLabel } from '@/lib/dates/labels';
 
 import { VIEWER_EDIT_REASON } from '../reasons';
 import { telHref } from '@/utils/tel-href';
 import { MoveMenu } from './move-menu';
+import { useContactHeader } from './use-contact-header';
 
 type ContactHeaderProps = {
   contact: Pick<
@@ -36,9 +35,8 @@ export function ContactHeader({
   tz,
   onMove,
 }: ContactHeaderProps) {
-  const canWrite = usePermission('contacts.write');
-  const { id, fullName, status, matterType, phone, createdAt } = contact;
-  const waiting = waitingLabel(createdAt, today, tz);
+  const { id, fullName, status, matterType, phone } = contact;
+  const { canWrite, enquired, waiting } = useContactHeader(contact, today, tz);
   return (
     <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-4">
       <div className="min-w-0">
@@ -53,10 +51,9 @@ export function ContactHeader({
           <StatusPill status={status} />
           <span>{MATTER_TYPE_LABEL[matterType]}</span>
           {/* The dot belongs to this span, so a wrap never leaves it dangling at a line end. */}
-          <span className="tnum before:mr-2 before:content-['·']">
-            Enquired {formatEnquired(createdAt, today, tz)}
-            {status !== 'closed' &&
-              ` · waiting ${waiting === 'Today' ? 'today' : waiting}`}
+          <span className="tnum dot-before before:mr-2">
+            Enquired {enquired}
+            {waiting !== null && ` · waiting ${waiting}`}
           </span>
         </div>
       </div>

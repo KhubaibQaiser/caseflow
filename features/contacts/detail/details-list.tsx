@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import type { ContactDetail } from '@/lib/contracts/contact';
 import {
   MATTER_TYPE_LABEL,
@@ -8,18 +6,10 @@ import {
 
 import { telHref } from '@/utils/tel-href';
 
+import { DetailsRow } from './details-row';
 import { Panel } from './panel';
 
 const link = 'text-accent underline-offset-3 hover:underline wrap-anywhere';
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <>
-      <dt className="text-ink-2">{label}</dt>
-      <dd className="m-0 min-w-0">{children}</dd>
-    </>
-  );
-}
 
 const missing = <span className="text-ink-2">Not provided</span>;
 
@@ -38,7 +28,7 @@ export function DetailsList({
   return (
     <Panel title="Details">
       <dl className="text-13 grid-cols-label sm:grid-cols-label-wide m-0 grid gap-x-3 gap-y-2 sm:gap-x-4">
-        <Row label="Phone">
+        <DetailsRow label="Phone">
           {phone ? (
             <a href={telHref(phone)} className={`${link} tnum`}>
               {phoneText ?? phone}
@@ -46,8 +36,8 @@ export function DetailsList({
           ) : (
             missing
           )}
-        </Row>
-        <Row label="Email">
+        </DetailsRow>
+        <DetailsRow label="Email">
           {email ? (
             <a href={`mailto:${email}`} className={link}>
               {email.slice(0, email.indexOf('@') + 1)}
@@ -57,12 +47,14 @@ export function DetailsList({
           ) : (
             missing
           )}
-        </Row>
-        <Row label="Matter type">{MATTER_TYPE_LABEL[matterType]}</Row>
-        <Row label="Referral source">
+        </DetailsRow>
+        <DetailsRow label="Matter type">
+          {MATTER_TYPE_LABEL[matterType]}
+        </DetailsRow>
+        <DetailsRow label="Referral source">
           {referralSource ? REFERRAL_SOURCE_LABEL[referralSource] : missing}
-        </Row>
-        <Row label="Matter summary">
+        </DetailsRow>
+        <DetailsRow label="Matter summary">
           {summary ? (
             <p className="max-w-copy m-0 leading-relaxed wrap-anywhere whitespace-pre-wrap">
               {summary}
@@ -70,7 +62,7 @@ export function DetailsList({
           ) : (
             missing
           )}
-        </Row>
+        </DetailsRow>
       </dl>
     </Panel>
   );
