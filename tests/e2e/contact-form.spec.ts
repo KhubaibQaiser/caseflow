@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { editBehindBack, newContact } from './data';
+import { editBehindBack, newContact, searchToken } from './data';
 import { axe, storage } from './helpers';
 
 test('an empty submit lists every error and focuses the summary', async ({
@@ -22,7 +22,7 @@ test('an empty submit lists every error and focuses the summary', async ({
 test('fill and save lands on the new contact with the toast', async ({
   page,
 }) => {
-  const name = `E2E Created ${Math.random().toString(36).slice(2, 8)}`;
+  const name = `E2E Created ${searchToken('')}`;
   await page.goto('/contacts/new');
   await page.waitForLoadState('networkidle');
   await page.getByRole('textbox', { name: /Full name/ }).fill(name);
@@ -145,7 +145,7 @@ async function fillBasics(page: import('@playwright/test').Page, name: string) {
 test('a UK number is chosen from the picker, saved as E.164 and shown internationally', async ({
   page,
 }) => {
-  const name = `E2E Phone ${Math.random().toString(36).slice(2, 8)}`;
+  const name = `E2E Phone ${searchToken('')}`;
   await fillBasics(page, name);
   await page.getByRole('button', { name: /^Country code/ }).click();
   await page
@@ -166,7 +166,7 @@ test('a UK number is chosen from the picker, saved as E.164 and shown internatio
 test('a pasted international number switches the country; a US number shows nationally', async ({
   page,
 }) => {
-  const name = `E2E Phone ${Math.random().toString(36).slice(2, 8)}`;
+  const name = `E2E Phone ${searchToken('')}`;
   await fillBasics(page, name);
   await page.getByRole('textbox', { name: 'Phone' }).fill('+1 512 555 0148');
   await expect(page.getByRole('button', { name: /^Country code/ })).toHaveText(
