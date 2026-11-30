@@ -6,8 +6,8 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/utils/cn';
 
-import { useFieldControl } from './field';
 import { controlClass } from './input';
+import { useFieldControl } from './use-field-control';
 
 /**
  * Shows an `n / max` counter once the length reaches `counterFrom`
