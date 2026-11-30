@@ -47,7 +47,7 @@ export default function ContactLoading() {
           <Skeleton className="rounded-ctl h-8.5 w-20 max-md:h-11" />
         </div>
       </div>
-      <div className="grid items-start gap-3.5 xl:grid-cols-detail">
+      <div className="xl:grid-cols-detail grid items-start gap-3.5">
         <div className="flex min-w-0 flex-col gap-3.5">
           <section className={panel}>
             <Line bar="h-3 w-20" className="mb-2.5" />

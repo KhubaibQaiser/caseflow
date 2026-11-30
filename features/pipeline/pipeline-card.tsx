@@ -49,7 +49,7 @@ export const PipelineCard = memo(function PipelineCard({
           prefetch={false}
           data-card-link
           title={row.fullName}
-          className="text-ink min-w-0 flex-title truncate text-sm leading-6 font-semibold no-underline after:absolute after:inset-0 focus-visible:shadow-none focus-visible:-outline-offset-2"
+          className="text-ink flex-title min-w-0 truncate text-sm leading-6 font-semibold no-underline after:absolute after:inset-0 focus-visible:shadow-none focus-visible:-outline-offset-2"
         >
           {row.fullName}
         </Link>

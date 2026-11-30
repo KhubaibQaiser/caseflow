@@ -29,7 +29,7 @@ export function TabBar({ signOut }: { signOut: SignOut }) {
   return (
     <div
       data-tab-bar
-      className="border-line bg-surface sticky bottom-0 z-30 border-t pb-safe md:hidden"
+      className="border-line bg-surface pb-safe sticky bottom-0 z-30 border-t md:hidden"
     >
       <nav aria-label="Main" className="flex h-(--tabbar)">
         {NAV.map(({ href, label, icon: Icon }) => (
