@@ -6,7 +6,12 @@
  *
  * Privacy: never log names, emails, phone numbers, note text, passwords, tokens or cookies.
  * Ids and error codes are fine. For a database error log `code` and `message`, never `details`
- * or `hint`, which can hold row values. For a sign-in failure log the error `code` and `status`.
+ * or `hint`, which can hold row values (the code alone for a data exception, class 22, whose message
+ * echoes the value). For a sign-in failure log the error `code` and `status`.
+ *
+ * The `cause` is often a raw thrown error whose message can carry text the code did not choose (a
+ * development-mode Server Action error, a parser quoting its input). The console sink prints it as is;
+ * a sink that sends logs off the machine must scrub or drop `cause.message` first.
  */
 
 export type LogContext = Record<
