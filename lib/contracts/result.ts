@@ -8,6 +8,11 @@ type ErrorCode =
   | 'rate_limited'
   | 'server';
 
+export const CONTACT_GONE_MESSAGE = 'That contact no longer exists.';
+export const UNAUTHORIZED_MESSAGE = 'Sign in again to continue.';
+export const SERVER_ERROR_MESSAGE = 'Something went wrong. Try again.';
+export const FORBIDDEN_MESSAGE = 'You do not have permission to do that.';
+
 export type Result<T> =
   | { ok: true; data: T }
   | {

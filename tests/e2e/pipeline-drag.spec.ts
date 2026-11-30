@@ -1,30 +1,19 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page, Request } from '@playwright/test';
 
 import { inDays, newContact, searchToken } from './data';
-import { settleAnimations, storage } from './helpers';
+import { axe, column, count, main, storage } from './helpers';
 
 // Drag and drop on the pipeline (ADR-0014). Runs as the seeded Admin; each test makes its own contacts and
 // filters the board to them with ?q=, so columns hold only this test's cards and the counts are exact.
 
 type Col = 'Lead' | 'Active' | 'Closed';
 
-const main = (page: Page) => page.getByRole('main');
-const column = (page: Page, status: Col) =>
-  main(page).getByRole('region', { name: new RegExp(`^${status}`) });
 // In main: the dragged copy is the same card again, in body, until its drop animation ends.
 const card = (page: Page, id: string) =>
   main(page).locator(`[data-card="${id}"]`);
 const inColumn = (page: Page, status: Col, id: string) =>
   column(page, status).locator(`[data-card="${id}"]`);
-const count = async (page: Page, status: Col) =>
-  Number(
-    (await column(page, status).getByRole('heading').innerText()).replace(
-      /\D/g,
-      '',
-    ),
-  );
 const copy = (page: Page) => page.locator('[data-drag-copy]');
 
 const token = () => searchToken('Drg');
@@ -481,13 +470,6 @@ test('@mobile holding and moving a card doesn’t move it', async ({ page }) => 
 });
 
 // Keyboard drag (T18d): the Drag button after Move to… picks the card up with Space; Left and Right choose a column.
-
-const axe = async (page: Page) => {
-  await settleAnimations(page);
-  return new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-};
 
 /**
  * Waits out the end of a drop. After a keyboard drop dnd-kit moves focus itself, one frame after its 150ms drop

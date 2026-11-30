@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ok } from '@/lib/contracts/result';
 import { FACETS, wrapper } from '@/features/contacts/list/test-utils';
+import { stubMedia } from '@/tests/stub-media';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -69,11 +70,7 @@ describe.each([
 ])('Board card renders (%s)', (_name, wide) => {
   beforeEach(() => {
     renders.clear();
-    vi.stubGlobal('matchMedia', () => ({
-      matches: wide,
-      addEventListener() {},
-      removeEventListener() {},
-    }));
+    stubMedia(wide);
   });
 
   it('re-renders no card when the board renders again with the same columns', () => {
