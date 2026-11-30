@@ -10,12 +10,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LazyTooltip } from '@/components/ui/lazy-tooltip';
-import { useViewer } from '@/lib/auth/permissions-context';
-import { ROLE_LABEL } from '@/lib/contracts/permissions';
 
 import { AccountTrigger } from './account-trigger';
-import { roleLine } from './account-block';
 import type { SignOut } from './account-block';
+import { useAccountViewer } from './use-account-viewer';
 
 /** Radix menu + floating-ui: loaded lazily by AccountBlock, so it stays out of every page's first load. */
 export default function AccountMenu({
@@ -26,11 +24,11 @@ export default function AccountMenu({
   /** Set when the stand-in was clicked while this code was loading. */
   defaultOpen?: boolean;
 }) {
-  const { displayName, role } = useViewer();
+  const { displayName, isViewer, roleLabel, roleLine } = useAccountViewer();
   return (
     <DropdownMenu defaultOpen={defaultOpen}>
       <LazyTooltip
-        content={`${displayName} · ${ROLE_LABEL[role]}`}
+        content={`${displayName} · ${roleLabel}`}
         side="right"
         contentClassName="lg:hidden"
       >
@@ -42,8 +40,8 @@ export default function AccountMenu({
         <div className="flex flex-col gap-0.5 px-2 pt-1 pb-1.5">
           <span className="text-13 text-ink font-semibold">{displayName}</span>
           <span className="text-ink-2 inline-flex items-center gap-1 text-xs">
-            {role === 'viewer' && <Lock aria-hidden className="size-3" />}
-            {roleLine(role)}
+            {isViewer && <Lock aria-hidden className="size-3" />}
+            {roleLine}
           </span>
         </div>
         <div role="separator" className="bg-line my-1 h-px" />
