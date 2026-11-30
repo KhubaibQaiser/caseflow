@@ -4,13 +4,11 @@ import { formatCount } from '@/utils/format-count';
 import ChevronDown from 'lucide-react/icons/chevron-down';
 import ChevronLeft from 'lucide-react/icons/chevron-left';
 import ChevronRight from 'lucide-react/icons/chevron-right';
-import type { MouseEvent } from 'react';
 
-import { MEDIA_WIDE } from '@/components/media';
-import { PAGE_SIZES, serializeListQuery } from '@/lib/contracts/list-query';
+import { PAGE_SIZES } from '@/lib/contracts/list-query';
 import { cn } from '@/utils/cn';
 
-import { useListQuery } from '../url-state';
+import { usePagination } from './use-pagination';
 
 /** Seven slots at most, so the pager keeps its width: 1 … 5 6 7 … 12. */
 export function pageItems(page: number, last: number): (number | '…')[] {
@@ -22,46 +20,8 @@ export function pageItems(page: number, last: number): (number | '…')[] {
   return [1, '…', page - 1, page, page + 1, '…', last];
 }
 
-/** Back to the top of the new page, with focus on the table caption (or the card list on mobile). */
-function revealResults() {
-  for (const el of document.querySelectorAll<HTMLElement>(
-    '[data-results-scroll]',
-  ))
-    el.scrollTop = 0;
-  for (const el of document.querySelectorAll<HTMLElement>(
-    '[data-results-focus]',
-  )) {
-    // A hidden (display: none) candidate can't take focus; try the next one.
-    el.focus({ preventScroll: true });
-    if (document.activeElement !== el) continue;
-    if (!el.closest('[data-results-scroll]')) {
-      // Phone: the cards scroll with the page, so back to the very top, under the subheader.
-      // md in rem, like the layout's max-md, so script and layout agree whatever the browser's default font size.
-      if (window.matchMedia(MEDIA_WIDE).matches)
-        el.scrollIntoView?.({ block: 'start' });
-      else window.scrollTo({ top: 0 });
-    }
-    return;
-  }
-}
-
 const item =
   'grid h-7 min-w-7 place-items-center rounded-ctl px-1 text-ink no-underline transition-colors duration-150';
-
-/** Real links, so a new tab or no JS still works; a plain click stays in the transition. */
-export function usePageLink() {
-  const [query, setQuery] = useListQuery();
-  return (target: number) => ({
-    href: serializeListQuery('/contacts', { ...query, page: target }),
-    onClick(event: MouseEvent<HTMLAnchorElement>) {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-        return;
-      event.preventDefault();
-      setQuery({ page: target });
-      revealResults();
-    },
-  });
-}
 
 export function Pagination({
   page,
@@ -72,11 +32,11 @@ export function Pagination({
   pageSize: number;
   matching: number;
 }) {
-  const [, setQuery] = useListQuery();
-  const link = usePageLink();
-  const last = Math.max(1, Math.ceil(matching / pageSize));
-  const from = Math.min((page - 1) * pageSize + 1, matching);
-  const to = Math.min(page * pageSize, matching);
+  const { link, last, from, to, selectSize } = usePagination(
+    page,
+    pageSize,
+    matching,
+  );
   const step = (target: number, label: string, Icon: typeof ChevronLeft) =>
     target < 1 || target > last ? (
       // A link with nowhere to go: still announced, not focusable.
@@ -107,10 +67,7 @@ export function Pagination({
         <span className="sr-only">Rows per page</span>
         <select
           value={pageSize}
-          onChange={(e) => {
-            const size = PAGE_SIZES.find((n) => String(n) === e.target.value);
-            if (size) setQuery({ size });
-          }}
+          onChange={(e) => selectSize(e.target.value)}
           className="border-line bg-surface text-ink rounded-ctl hover:border-lead-border h-7 cursor-pointer appearance-none border pr-7 pl-2 transition-colors duration-150"
         >
           {PAGE_SIZES.map((n) => (

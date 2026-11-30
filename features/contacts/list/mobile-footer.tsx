@@ -9,7 +9,7 @@ import { useLazyMenu } from '@/components/use-lazy-menu';
 import { cn } from '@/utils/cn';
 
 import { CountButton } from './count-button';
-import { usePageLink } from './pagination';
+import { usePageLink } from './use-page-link';
 
 const loadMenu = () => import('./page-size-menu');
 const PageSizeMenu = lazy(() =>
