@@ -106,8 +106,8 @@ GitHub Actions: CI on PR · migrate+deploy on main · seed (manual) · keep-aliv
   - `lib/data/`: server-only data access (Supabase clients, RPC wrappers, mappers).
   - `lib/auth/`: session helpers, `getViewer()` (user plus profile plus permissions, wrapped in `cache()`), `requirePermission()`, and the client `PermissionsProvider`, `usePermission` and `<Can>`.
   - `lib/dates/`: time-zone helpers.
-  - `supabase/migrations/`, `supabase/seed/`: schema, RLS, triggers, RPCs, seed function.
-  - `e2e/`, `tests/integration/`, and co-located `*.test.ts` unit tests.
+  - `supabase/migrations/`: schema, RLS, triggers, RPCs, seed function.
+  - `tests/e2e/`, `tests/integration/`, and co-located `*.test.ts` unit tests.
 - **Secrets:** the Supabase secret key and the seeded account passwords (`SEED_ADMIN_PASSWORD`, `SEED_VIEWER_PASSWORD`, used only by the seed script) exist only in a `server-only` module or the seed script, and in Vercel and GitHub encrypted environment variables. Gitleaks runs in CI. `.env.example` lists names only.
 
 ## 6. Data model
@@ -151,7 +151,7 @@ GitHub Actions: CI on PR · migrate+deploy on main · seed (manual) · keep-aliv
 - `id`, `contact_id`, `actor_id → profiles`, `type activity_type` (created, updated, status_changed, follow_up_changed, note_added, deleted, restored; the last two are guard-only and unreachable in v1), `payload jsonb` (for example `{from, to}` or `{fields: [...]}`), `created_at`
 - **Written only by triggers**, on contacts insert/update and notes insert, with `actor_id = auth.uid()`. The client never writes activities: RLS allows select only, with `contacts.read`.
 
-**Seeding** (`supabase/seed/` plus `scripts/seed.ts`, idempotent)
+**Seeding** (`supabase/migrations/` plus `scripts/seed.ts`, idempotent)
 - **Accounts:** the script creates or updates two Auth users with the admin API (`email_confirm: true`): `admin@caseflow.test` (Alex Morgan, admin) and `viewer@caseflow.test` (Sam Patel, viewer). Passwords come from environment variables. It then upserts their `profiles` rows.
 - **Data:** the SQL function `seed_firm(n int default 2500)`:
   - Truncates the firm data, then generates realistic, diverse names, the matter/source/status mix, follow-ups spread relative to `current_date` (about 2% overdue, about 1% due today), notes, and activities with the seeded admin as actor.
@@ -367,7 +367,7 @@ Each one calls `requirePermission(...)` first (contacts.write or notes.write; Po
 - **In-context write actions are visible but disabled, with the reason.** This covers Edit, Move to…, the pipeline card menus and Reschedule. They use `aria-disabled="true"` (so they stay focusable) and show a tooltip on hover or focus: "Viewers can't edit contacts. Ask an admin."
 - **Entry points that would only lead to a forbidden page are hidden:** the "New contact" buttons, including the one beside the mobile page title. The empty state's "New contact" call to action is replaced with "No contacts yet. An admin can add them."
 - **The notes composer is replaced** for Viewers with "Viewers can read notes but can't add them."
-- **The forbidden page** (`app/forbidden.tsx`, or the pinned Next 16 equivalent, otherwise a shared component) is rendered when `requirePermission` fails on a page.
+- **The forbidden page** (`app/(app)/forbidden.tsx`, or the pinned Next 16 equivalent, otherwise a shared component) is rendered when `requirePermission` fails on a page.
 - **A server `forbidden` result** gives a toast naming the action ("You don't have permission to move contacts.") and rolls back any optimistic change.
 - **Search, filters, sort, pagination and quick views are fully available to Viewers.**
 
@@ -461,7 +461,7 @@ Not in v1: screens show other people's changes on the next navigation or action.
 
 Contracts are frozen in **M0**. After that, three tracks run in parallel, each in its own git worktree and branch, merged through PRs.
 
-- **Track FE:** the design system, then the screens. It uses **fixture data** shaped by `lib/contracts` (`lib/data/fixtures.ts`), so screens can be built before the backend exists. M4 swaps the fixtures for the real `lib/data` calls behind the same function signatures.
+- **Track FE:** the design system, then the screens. It uses **fixture data** shaped by `lib/contracts`, so screens can be built before the backend exists. M4 swaps the fixtures for the real `lib/data` calls behind the same function signatures.
 - **Track BE:** migrations, RBAC tables and RLS, triggers, the seed, the RPCs, `getViewer`/`requirePermission`, sign-in and the Server Actions, all against a local Supabase.
 - **Track OPS:** the CI workflows, the Vercel and Supabase projects, secrets, the deploy pipeline and the keep-alive job.
 

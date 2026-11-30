@@ -33,7 +33,7 @@ Read `docs/SPEC.md`, `docs/PLAN.md` and `docs/adr/README.md`. Before writing rou
 Use Node 26 and pnpm 10.
 
 - `pnpm dev` / `pnpm build` / `pnpm start`
-- `pnpm typecheck`, `pnpm lint` (eslint + colour-literal check)
+- `pnpm typecheck`, `pnpm lint` (eslint, colour-literal check and front-end structure check)
 - `pnpm test` (unit), `pnpm test:integration`, `pnpm e2e`
 - `pnpm format`, `pnpm format:check`
 - `pnpm seed`, `pnpm db:types`
