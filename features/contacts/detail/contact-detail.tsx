@@ -77,7 +77,7 @@ export function ContactDetailView({
   return (
     <>
       <ContactHeader contact={live} today={today} tz={tz} onMove={move} />
-      <div className="grid items-start gap-3.5 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-start gap-3.5 xl:grid-cols-detail">
         <div className="flex min-w-0 flex-col gap-3.5">
           <FollowUpCard
             contact={live}

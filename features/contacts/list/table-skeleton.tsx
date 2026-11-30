@@ -89,7 +89,7 @@ export function CardsSkeleton({
       {Array.from({ length: rows }, (_, i) => (
         <li
           key={i}
-          className="grid h-18 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.75 px-3 py-2.5"
+          className="grid h-18 grid-cols-fluid-auto items-center gap-x-3 gap-y-0.75 px-3 py-2.5"
         >
           <Skeleton className="h-4 w-36" />
           <Skeleton className="h-5 w-16" />
