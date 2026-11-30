@@ -1,7 +1,7 @@
 import '@/lib/contracts/zod-config';
 import { z } from 'zod';
 
-import { STATUSES } from '@/lib/contracts/enums';
+import { StatusSchema } from '@/lib/contracts/status-schema';
 
 // What survives a session expiry in history.state: the typed values plus the stamp they were made against.
 export const DraftSchema = z.object({
@@ -13,7 +13,7 @@ export const DraftSchema = z.object({
     phone: z.string(),
     matterType: z.string(),
     referralSource: z.string(),
-    status: z.enum(STATUSES),
+    status: StatusSchema,
     followUpOn: z.string().nullable(),
     summary: z.string(),
   }),
