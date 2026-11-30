@@ -16,7 +16,7 @@ const TAB =
 /** Below 768px. Sticky, clear of the home indicator. Account opens a sheet: the role must be visible here too. */
 export function TabBar({ signOut }: { signOut: SignOut }) {
   const items = useNavItems();
-  const account = useAccountTab();
+  const { open, tab, show, hide } = useAccountTab();
   return (
     <div
       data-tab-bar
@@ -36,18 +36,16 @@ export function TabBar({ signOut }: { signOut: SignOut }) {
         ))}
         <button
           type="button"
-          ref={account.tab}
+          ref={tab}
           aria-haspopup="dialog"
-          onClick={account.show}
+          onClick={show}
           className={TAB}
         >
           <UserRound aria-hidden className="size-5" />
           Account
         </button>
       </nav>
-      {account.open && (
-        <AccountSheet signOut={signOut} onClose={account.hide} />
-      )}
+      {open && <AccountSheet signOut={signOut} onClose={hide} />}
     </div>
   );
 }
