@@ -1,11 +1,12 @@
 'use client';
 
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy } from 'react';
 
 import LogOut from 'lucide-react/icons/log-out';
 import Lock from 'lucide-react/icons/lock';
 
 import { Button } from '@/components/ui/button';
+import { useLazyMenu } from '@/components/use-lazy-menu';
 import { useViewer } from '@/lib/auth/permissions-context';
 import { ROLE_LABEL } from '@/lib/contracts/permissions';
 
@@ -50,7 +51,7 @@ export function SignOutForm({
 }
 
 /** Radix menu + floating-ui load on first hover, focus or click; the stand-in trigger shows until then. */
-export const preloadAccountMenu = () => import('./account-menu');
+const preloadAccountMenu = () => import('./account-menu');
 const AccountMenu = lazy(preloadAccountMenu);
 
 /**
@@ -58,16 +59,15 @@ const AccountMenu = lazy(preloadAccountMenu);
  * a 32px initials avatar whose corner badge (shield or lock) carries the role by shape.
  */
 export function AccountBlock({ signOut }: { signOut: SignOut }) {
-  // A click on the stand-in, before the menu code arrives, opens the menu as soon as it mounts.
-  const [wantOpen, setWantOpen] = useState(false);
+  const { wantOpen, preload, request } = useLazyMenu(preloadAccountMenu);
   return (
     <div className="border-line mt-auto border-t pt-3 max-lg:flex max-lg:justify-center">
       <Suspense
         fallback={
           <AccountTrigger
-            onPointerEnter={() => void preloadAccountMenu()}
-            onFocus={() => void preloadAccountMenu()}
-            onClick={() => setWantOpen(true)}
+            onPointerEnter={preload}
+            onFocus={preload}
+            onClick={request}
           />
         }
       >

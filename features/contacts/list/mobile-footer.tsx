@@ -2,9 +2,10 @@
 
 import ChevronLeft from 'lucide-react/icons/chevron-left';
 import ChevronRight from 'lucide-react/icons/chevron-right';
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy } from 'react';
 
 import { footerBar } from '@/components/shell/footer-bar';
+import { useLazyMenu } from '@/components/use-lazy-menu';
 import { cn } from '@/utils/cn';
 
 import { CountButton } from './count-button';
@@ -29,8 +30,7 @@ export function MobileFooter({
   matching: number;
 }) {
   const link = usePageLink();
-  // A tap on the stand-in, before the menu code arrives, opens the menu as soon as it mounts.
-  const [wantOpen, setWantOpen] = useState(false);
+  const { wantOpen, preload, request } = useLazyMenu(loadMenu);
   const last = Math.max(1, Math.ceil(matching / pageSize));
   const from = Math.min((page - 1) * pageSize + 1, matching);
   const to = Math.min(page * pageSize, matching);
@@ -62,9 +62,9 @@ export function MobileFooter({
             from={from}
             to={to}
             matching={matching}
-            onPointerDown={() => void loadMenu()}
-            onFocus={() => void loadMenu()}
-            onClick={() => setWantOpen(true)}
+            onPointerDown={preload}
+            onFocus={preload}
+            onClick={request}
           />
         }
       >
