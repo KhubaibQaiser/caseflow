@@ -1,39 +1,21 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { inDays, newContact, searchToken } from './data';
-import { settleAnimations, storage } from './helpers';
+import { axe, column, count, main, storage } from './helpers';
 
 // Runs signed in as the seeded Admin (global setup) on real data: moves, notes and paging are real round trips.
 // A test that moves a card makes its own contact, so other specs' counts and rows are not disturbed.
-const axe = async (page: Page) => {
-  await settleAnimations(page);
-  return new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-};
-
 // Taps before hydration do nothing (the menu and tabs are client code), so wait for the page to settle.
 async function board(page: Page, url: string) {
   await page.goto(url);
   await page.waitForLoadState('networkidle');
 }
 
-const main = (page: Page) => page.getByRole('main');
-const column = (page: Page, status: string) =>
-  main(page).getByRole('region', { name: new RegExp(`^${status}`) });
 const cards = (page: Page, status: string) =>
   column(page, status)
     .getByRole('list', { name: `${status} contacts` })
     .getByRole('listitem');
-const count = async (page: Page, status: string) =>
-  Number(
-    (await column(page, status).getByRole('heading').innerText()).replace(
-      /\D/g,
-      '',
-    ),
-  );
 
 // A Lead another spec creates meanwhile shifts the server's pages, so a second page can bring 100 or 101 cards.
 const secondPage = async (page: Page) => {

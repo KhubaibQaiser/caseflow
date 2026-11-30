@@ -11,11 +11,16 @@ import {
 import { STATUSES, type Status } from '@/lib/contracts/enums';
 import type { Permission } from '@/lib/contracts/permissions';
 import { parseRichNote } from '@/lib/contracts/rich-text';
-import { fail, ok, zodFieldErrors, type Result } from '@/lib/contracts/result';
+import {
+  CONTACT_GONE_MESSAGE,
+  fail,
+  ok,
+  zodFieldErrors,
+  type Result,
+} from '@/lib/contracts/result';
 import { assertPermission } from '@/lib/auth/viewer-supabase';
 import {
-  getFollowUpOn,
-  getPhone,
+  getLiveContact,
   insertContact,
   insertNote,
   setFollowUp,
@@ -28,7 +33,7 @@ import { createServerSupabase } from '@/lib/supabase/server';
 
 const Id = z.uuid();
 const Stamp = z.iso.datetime({ offset: true });
-const gone = () => fail('not_found', 'That contact no longer exists.');
+const gone = () => fail('not_found', CONTACT_GONE_MESSAGE);
 const invalid = (fieldErrors: Record<string, string>) =>
   fail('validation', 'Fix the highlighted fields.', { fieldErrors });
 
@@ -75,16 +80,12 @@ export async function updateContactAction(
   if (!Id.safeParse(id).success) return gone();
   if (!Stamp.safeParse(expectedUpdatedAt).success)
     return fail('validation', 'Reload the contact and try again.');
-  const [prev, prevPhone] = await Promise.all([
-    getFollowUpOn(c.data.db, id),
-    getPhone(c.data.db, id),
-  ]);
+  const prev = await getLiveContact(c.data.db, id);
   if (!prev.ok) return prev;
-  if (!prevPhone.ok) return prevPhone;
   const p = makeContactInputSchema({
     today: c.data.today,
-    previousFollowUpOn: prev.data,
-    previousPhone: prevPhone.data,
+    previousFollowUpOn: prev.data.follow_up_on,
+    previousPhone: prev.data.phone,
   }).safeParse(raw);
   if (!p.success) return invalid(zodFieldErrors(p.error));
   const input: ContactInput = p.data;

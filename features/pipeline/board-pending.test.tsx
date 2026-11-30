@@ -1,6 +1,8 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMedia } from '@/tests/stub-media';
+
 import { FACETS, wrapper } from '@/features/contacts/list/test-utils';
 
 // The adapter's transitions settle at once, so hold the board pending by hand.
@@ -29,11 +31,7 @@ import { board } from './test-utils';
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.stubGlobal('matchMedia', () => ({
-    matches: true,
-    addEventListener() {},
-    removeEventListener() {},
-  }));
+  stubMedia(true);
 });
 afterEach(() => {
   cleanup();

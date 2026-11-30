@@ -4,19 +4,15 @@ import type { ReactElement, ReactNode } from 'react';
 import { PermissionsProvider } from '@/lib/auth/permissions-context';
 import type { ContactDetail, Note } from '@/lib/contracts/contact';
 import { docFromText } from '@/lib/contracts/rich-text';
-import { ROLE_PERMISSIONS, type Role } from '@/lib/contracts/permissions';
+import type { Role } from '@/lib/contracts/permissions';
+
+import { ADMIN, VIEWER } from '../list/test-utils';
 
 // A wrapper (not a nested element) so rerender() keeps the provider.
 export function renderAs(role: Role, ui: ReactElement) {
   return render(ui, {
     wrapper: ({ children }: { children: ReactNode }) => (
-      <PermissionsProvider
-        viewer={{
-          displayName: role === 'admin' ? 'Alex Morgan' : 'Sam Patel',
-          role,
-          permissions: [...ROLE_PERMISSIONS[role]],
-        }}
-      >
+      <PermissionsProvider viewer={role === 'admin' ? ADMIN : VIEWER}>
         {children}
       </PermissionsProvider>
     ),
