@@ -2,12 +2,11 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import UserRound from 'lucide-react/icons/user-round';
-import { useEffect, useRef, useState } from 'react';
 
 import type { SignOut } from './account-block';
-import { NAV, isCurrent } from './nav';
+import { useAccountTab } from './use-account-tab';
+import { useNavItems } from './use-nav-items';
 
 const AccountSheet = dynamic(() => import('./account-sheet'), { ssr: false });
 
@@ -16,27 +15,19 @@ const TAB =
 
 /** Below 768px. Sticky, clear of the home indicator. Account opens a sheet: the role must be visible here too. */
 export function TabBar({ signOut }: { signOut: SignOut }) {
-  const pathname = usePathname();
-  const [accountOpen, setAccountOpen] = useState(false);
-  const accountTab = useRef<HTMLButtonElement>(null);
-  const wasOpen = useRef(false);
-  useEffect(() => {
-    // The unmounting dialog restores focus on a 0ms timer; queue ours after it so the tab wins.
-    if (wasOpen.current && !accountOpen)
-      setTimeout(() => accountTab.current?.focus(), 0);
-    wasOpen.current = accountOpen;
-  }, [accountOpen]);
+  const items = useNavItems();
+  const account = useAccountTab();
   return (
     <div
       data-tab-bar
       className="border-line bg-surface pb-safe sticky bottom-0 z-30 border-t md:hidden"
     >
       <nav aria-label="Main" className="flex h-(--tabbar)">
-        {NAV.map(({ href, label, icon: Icon }) => (
+        {items.map(({ href, label, icon: Icon, current }) => (
           <Link
             key={href}
             href={href}
-            aria-current={isCurrent(pathname, href) ? 'page' : undefined}
+            aria-current={current ? 'page' : undefined}
             className={TAB}
           >
             <Icon aria-hidden className="size-5" />
@@ -45,17 +36,17 @@ export function TabBar({ signOut }: { signOut: SignOut }) {
         ))}
         <button
           type="button"
-          ref={accountTab}
+          ref={account.tab}
           aria-haspopup="dialog"
-          onClick={() => setAccountOpen(true)}
+          onClick={account.show}
           className={TAB}
         >
           <UserRound aria-hidden className="size-5" />
           Account
         </button>
       </nav>
-      {accountOpen && (
-        <AccountSheet signOut={signOut} onClose={() => setAccountOpen(false)} />
+      {account.open && (
+        <AccountSheet signOut={signOut} onClose={account.hide} />
       )}
     </div>
   );
