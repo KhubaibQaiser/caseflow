@@ -17,8 +17,25 @@ export const DbContactSchema = z.object({
 });
 export type DbContact = z.infer<typeof DbContactSchema>;
 
-// The one place a database row becomes camelCase. Callers validate the result.
-export const contactFields = (c: DbContact) => ({
+type DbContactKey = keyof DbContact;
+type Row = Record<DbContactKey, unknown> | Record<string, unknown>;
+
+type ContactFields<T extends Row> = {
+  id: T['id'];
+  fullName: T['full_name'];
+  email: T['email'];
+  phone: T['phone'];
+  matterType: T['matter_type'];
+  referralSource: T['referral_source'];
+  status: T['status'];
+  followUpOn: T['follow_up_on'];
+  createdAt: T['created_at'];
+  updatedAt: T['updated_at'];
+};
+
+// The one place a database row becomes camelCase. Generic so an untyped record (an RPC row) maps
+// as unknown and a typed row keeps its field types. Callers validate the result.
+export const contactFields = <T extends Row>(c: T): ContactFields<T> => ({
   id: c.id,
   fullName: c.full_name,
   email: c.email,

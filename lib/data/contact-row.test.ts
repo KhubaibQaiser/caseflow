@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { contactFields, DbContactSchema } from './contact-row';
 
 const db = {
@@ -27,23 +27,29 @@ const camel = {
 };
 
 describe('contactFields', () => {
-  it('maps a list row (RPC columns beyond the contact are ignored)', () => {
-    const listRow = DbContactSchema.parse({
+  it('maps an untyped list row; fields stay unknown for the caller to validate', () => {
+    const listRow: Record<string, unknown> = {
       ...db,
       urgency: 'overdue',
       days_overdue: 7,
-    });
-    expect(contactFields(listRow)).toEqual(camel);
+    };
+    const out = contactFields(listRow);
+    expect(out).toEqual(camel);
+    expectTypeOf(out.status).toBeUnknown();
   });
 
-  it('maps a detail row (notes and activities are ignored)', () => {
+  it('maps a typed detail row and keeps its field types', () => {
     const detailRow = DbContactSchema.parse({
       ...db,
       summary: 's',
       notes: [],
       activities: [],
     });
-    expect(contactFields(detailRow)).toEqual(camel);
+    const out = contactFields(detailRow);
+    expect(out).toEqual(camel);
+    expectTypeOf(out.fullName).toBeString();
+    expectTypeOf(out.status).toEqualTypeOf<'lead' | 'active' | 'closed'>();
+    expectTypeOf(out.email).toEqualTypeOf<string | null>();
   });
 
   it('rejects a status outside the enum', () => {

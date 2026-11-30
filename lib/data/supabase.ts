@@ -35,18 +35,13 @@ const fail = (what: string, cause?: unknown): never => {
   throw new DataError(`${what} failed`, { cause });
 };
 
-const ListRowSchema = DbContactSchema.extend({
-  urgency: ContactRowSchema.shape.urgency,
-  days_overdue: ContactRowSchema.shape.daysOverdue,
-});
+type Raw = Record<string, unknown>;
 
-export function mapContactRow(raw: unknown): ContactRow {
-  const d = ListRowSchema.safeParse(raw);
-  if (!d.success) return fail('Invalid contact row', d.error.issues);
+export function mapContactRow(raw: Raw): ContactRow {
   const r = ContactRowSchema.safeParse({
-    ...contactFields(d.data),
-    urgency: d.data.urgency,
-    daysOverdue: d.data.days_overdue,
+    ...contactFields(raw),
+    urgency: raw.urgency,
+    daysOverdue: raw.days_overdue,
   });
   return r.success ? r.data : fail('Invalid contact row', r.error.issues);
 }
