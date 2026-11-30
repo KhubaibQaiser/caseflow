@@ -4,20 +4,17 @@ import { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { format, max, min as earliestOf } from 'date-fns';
 import { DayPicker } from 'react-day-picker';
-import type { ChevronProps } from 'react-day-picker';
 import CalendarDays from 'lucide-react/icons/calendar-days';
-import ChevronDown from 'lucide-react/icons/chevron-down';
-import ChevronLeft from 'lucide-react/icons/chevron-left';
-import ChevronRight from 'lucide-react/icons/chevron-right';
 
 import { parseDateOnly, toDateOnly } from '@/lib/dates/date-only';
 import { formatDateShort } from '@/lib/dates/labels';
 import { cn } from '@/utils/cn';
 
 import { Button } from './button';
-import { useFieldControl } from './field';
+import { DatePickerChevron } from './date-picker-chevron';
 import { controlClass } from './input';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import { useFieldControl } from './use-field-control';
 
 type DatePickerProps = {
   value: string | null;
@@ -34,16 +31,6 @@ type DatePickerProps = {
 
 const navButton =
   'grid size-8 cursor-pointer place-items-center rounded-ctl text-ink-2 transition-colors duration-150 hover:bg-track hover:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-45 aria-disabled:hover:bg-transparent';
-
-function Chevron({ orientation }: ChevronProps) {
-  const Icon =
-    orientation === 'left'
-      ? ChevronLeft
-      : orientation === 'down'
-        ? ChevronDown
-        : ChevronRight;
-  return <Icon aria-hidden className="size-4" />;
-}
 
 /** A month calendar in a popover, opened by a field (default) or your own button. Values are date-only strings, never ISO timestamps. */
 export function DatePicker({
@@ -125,7 +112,7 @@ export function DatePicker({
           endMonth={endMonth}
           disabled={minDate && { before: minDate }}
           onSelect={(date: Date) => commit(toDateOnly(date))}
-          components={{ Chevron }}
+          components={{ Chevron: DatePickerChevron }}
           labels={{
             // No ordinals ("November 1, 2026"): the visible "1" must appear in the name (WCAG 2.5.3).
             labelDayButton: (date, modifiers) =>
