@@ -1,24 +1,13 @@
 'use client';
 
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import { useCallback, useState } from 'react';
 import type { RefObject } from 'react';
 
-// Tailwind's lg in rem, like the max-lg:hidden that hides the side panel, so script and layout agree
-// whatever the browser's default font size.
-const DESKTOP = '(min-width: 64rem)';
+import { MEDIA_DESKTOP } from '@/components/media';
+import { useMediaQuery } from '@/components/use-media-query';
 
 /** Wide enough for the side panel. The server can't know, so it assumes yes and CSS hides the panel on narrow screens. */
-export function useIsDesktop() {
-  return useSyncExternalStore(
-    (notify) => {
-      const mq = window.matchMedia(DESKTOP);
-      mq.addEventListener('change', notify);
-      return () => mq.removeEventListener('change', notify);
-    },
-    () => window.matchMedia(DESKTOP).matches,
-    () => true,
-  );
-}
+export const useIsDesktop = () => useMediaQuery(MEDIA_DESKTOP, true);
 
 const FILTERS_OPEN_COOKIE = 'filters_open';
 const remember = (open: boolean) => {
