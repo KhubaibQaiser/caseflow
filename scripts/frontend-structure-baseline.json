@@ -1,16 +1,5 @@
 {
   "arbitrary": {},
-  "multipleComponents": {
-    "components/shell/account-block.tsx": 2
-  },
-  "componentHooks": {
-    "components/shell/account-block.tsx": 1,
-    "components/shell/account-menu.tsx": 1,
-    "components/shell/account-trigger.tsx": 1,
-    "components/shell/headroom.tsx": 1,
-    "components/shell/sidebar.tsx": 1,
-    "components/shell/tab-bar.tsx": 2,
-    "components/shell/theme-toggle.tsx": 2,
-    "components/shell/timezone-sync.tsx": 2
-  }
+  "multipleComponents": {},
+  "componentHooks": {}
 }
