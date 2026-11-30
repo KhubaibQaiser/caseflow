@@ -3,7 +3,7 @@
 import ListFilter from 'lucide-react/icons/list-filter';
 import Search from 'lucide-react/icons/search';
 import X from 'lucide-react/icons/x';
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy } from 'react';
 import type { RefObject } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -12,11 +12,11 @@ import type { ContactFacets } from '@/lib/contracts/facets';
 import { countActiveFilterGroups, toFilters } from '@/lib/contracts/list-query';
 
 import type { FiltersPanelState } from '../filters/use-filters-panel';
-import { useListQuery } from '../url-state';
 import { FilterChips } from './filter-chips';
 import { QuickViews } from './quick-views';
 import { sortLabel } from './columns';
 import { SortButton } from './sort-button';
+import { useToolbarSearch } from './use-toolbar-search';
 
 // Radix menu + floating-ui (~25 kB gzipped) aren't needed for first paint, and only on mobile.
 const SortMenu = lazy(() =>
@@ -42,29 +42,8 @@ export function Toolbar({
   /** The board is always in urgency order, so a sort control would do nothing there. */
   hideSort?: boolean;
 }) {
-  const [query, setQuery] = useListQuery();
-  // The box is local; the URL gets one write, 250ms after the last key. nuqs's own debounce times each key
-  // separately, so q and the page reset could land apart (an extra server render with a stale page).
-  const [text, setText] = useState(query.q ?? '');
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const searchBox = useRef<HTMLInputElement>(null);
-  // What this box last wrote (or started from): a q that differs came from outside the box.
-  const lastSent = useRef(query.q ?? '');
-  useEffect(() => () => clearTimeout(timer.current), []);
-  useEffect(() => {
-    if ((query.q ?? '') === lastSent.current) return; // our own write echoing back
-    // Chip, Clear filters, back/forward: drop any keystroke still waiting and show the URL's q.
-    clearTimeout(timer.current);
-    lastSent.current = query.q ?? '';
-    setText(query.q ?? '');
-  }, [query.q]);
-  const commit = (q: string) => {
-    clearTimeout(timer.current);
-    // Whitespace alone never takes: the box mirrors the URL, so it empties.
-    if (!q.trim()) setText('');
-    lastSent.current = q.trim() ? q : '';
-    setQuery({ q: q.trim() ? q : null, page: null }, { history: 'replace' });
-  };
+  const { query, text, searchBox, onChange, onKeyDown, clear } =
+    useToolbarSearch();
   const applied = countActiveFilterGroups(toFilters(query));
 
   return (
@@ -86,29 +65,15 @@ export function Toolbar({
           maxLength={100}
           placeholder="Search name, email, phone…"
           value={text}
-          onChange={(e) => {
-            const next = e.target.value;
-            setText(next);
-            clearTimeout(timer.current);
-            timer.current = setTimeout(() => commit(next), 250);
-          }}
-          onKeyDown={(e) => {
-            if (e.key !== 'Escape' || !text) return;
-            e.preventDefault();
-            setText('');
-            commit('');
-          }}
+          onChange={onChange}
+          onKeyDown={onKeyDown}
           className={`h-10 pl-8 md:h-8.5 [&::-webkit-search-cancel-button]:appearance-none ${text ? 'pr-9' : 'pr-2.5'}`}
         />
         {text && (
           <button
             type="button"
             aria-label="Clear search"
-            onClick={() => {
-              setText('');
-              commit('');
-              searchBox.current?.focus();
-            }}
+            onClick={clear}
             className="text-ink-2 hover:bg-track hover:text-ink absolute top-1/2 right-1.5 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-full transition-colors duration-150"
           >
             <X aria-hidden className="size-3.5" />

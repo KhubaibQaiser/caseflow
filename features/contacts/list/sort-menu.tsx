@@ -9,15 +9,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-import { useListQuery } from '../url-state';
-import { SORT_OPTIONS, sortLabel } from './columns';
+import { SORT_OPTIONS } from './columns';
 import { SortButton } from './sort-button';
+import { useSortMenu } from './use-sort-menu';
 
 /** Below 768px, standing in for the clickable column headers. Loaded lazily by the toolbar. */
 export function SortMenu({ className }: { className?: string }) {
-  const [query, setQuery] = useListQuery();
-  const value = `${query.sort}:${query.dir}`;
-  const label = sortLabel(query.sort, query.dir);
+  const { value, label, select } = useSortMenu();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -25,17 +23,7 @@ export function SortMenu({ className }: { className?: string }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          value={value}
-          onValueChange={(v) => {
-            const option = SORT_OPTIONS.find((o) => v.startsWith(`${o.key}:`));
-            if (option)
-              setQuery({
-                sort: option.key,
-                dir: v.endsWith(':desc') ? 'desc' : 'asc',
-              });
-          }}
-        >
+        <DropdownMenuRadioGroup value={value} onValueChange={select}>
           {SORT_OPTIONS.flatMap((o) =>
             (['asc', 'desc'] as const).map((dir) => (
               <DropdownMenuRadioItem
