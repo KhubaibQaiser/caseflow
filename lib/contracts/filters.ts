@@ -1,7 +1,8 @@
 import './zod-config';
 import { z } from 'zod';
 
-import { MATTER_TYPES, REFERRAL_SOURCES, STATUSES } from './enums';
+import { MATTER_TYPES, REFERRAL_SOURCES } from './enums';
+import { StatusSchema } from './status-schema';
 import { FOLLOW_UP_VALUES } from './list-query';
 
 // The RPC-side filter contract (spec 7.4). Kept apart from list-query so zod stays off the client.
@@ -10,7 +11,7 @@ const date = z.iso.date();
 export const FiltersSchema = z
   .object({
     q: z.string().trim().max(100).optional(),
-    status: z.array(z.enum(STATUSES)).optional(),
+    status: z.array(StatusSchema).optional(),
     matterType: z.array(z.enum(MATTER_TYPES)).optional(),
     referralSource: z.array(z.enum(REFERRAL_SOURCES)).optional(),
     followUp: z.enum(FOLLOW_UP_VALUES).optional(),

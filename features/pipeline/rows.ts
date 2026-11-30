@@ -52,7 +52,7 @@ function before(a: PipelineRow, b: PipelineRow, sort: PipelineSort): boolean {
 }
 
 /** Where a column has this id, if anywhere. */
-const columnOf = (c: Columns, id: string): Status | undefined =>
+export const columnOf = (c: Columns, id: string): Status | undefined =>
   STATUSES.find((s) => c[s].rows.some((r) => r.id === id));
 
 /**

@@ -6,7 +6,6 @@ import { stubMedia } from '@/tests/stub-media';
 
 import {
   WIDE_BOARD,
-  asStatus,
   blocksDrag,
   columnPitch,
   dragId,
@@ -27,15 +26,6 @@ describe('dropStatus', () => {
     expect(dropStatus('lead', null, false)).toBeNull();
     expect(dropStatus('lead', 'board', false)).toBeNull();
     expect(dropStatus('lead', 'active', true)).toBeNull();
-  });
-});
-
-describe('asStatus', () => {
-  it('accepts only a column id', () => {
-    expect(asStatus('closed')).toBe('closed');
-    expect(asStatus('board')).toBeNull();
-    expect(asStatus(undefined)).toBeNull();
-    expect(asStatus(3)).toBeNull();
   });
 });
 

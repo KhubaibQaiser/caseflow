@@ -16,7 +16,7 @@ import {
 import type { ComponentProps, RefObject } from 'react';
 
 import type { ContactRow } from '@/lib/contracts/contact';
-import { STATUSES } from '@/lib/contracts/enums';
+import { asStatus } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
 
@@ -52,9 +52,6 @@ export function useMedia(query: string): boolean {
     () => false,
   );
 }
-
-export const asStatus = (id: string | number | null | undefined) =>
-  STATUSES.find((s) => s === id) ?? null;
 
 /** The column a drop moves the card to, or null when it changes nothing. */
 export function dropStatus(

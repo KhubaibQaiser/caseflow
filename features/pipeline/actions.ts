@@ -3,11 +3,11 @@
 import { z } from 'zod';
 
 import { assertPermission } from '@/lib/auth/viewer-supabase';
-import { STATUSES } from '@/lib/contracts/enums';
 import { FiltersSchema } from '@/lib/contracts/filters';
 import { PipelineSortSchema } from '@/lib/contracts/pipeline-sort-schema';
 import { fail, ok } from '@/lib/contracts/result';
 import type { Result } from '@/lib/contracts/result';
+import { StatusSchema } from '@/lib/contracts/status-schema';
 import { getPipelineColumn } from '@/lib/data';
 import { todayIn } from '@/lib/dates/date-only';
 import { getRequestTimeZone } from '@/lib/dates/server';
@@ -17,7 +17,7 @@ import type { ColumnData } from './rows';
 import { toPipelineRows } from './to-rows';
 
 const Input = z.object({
-  status: z.enum(STATUSES),
+  status: StatusSchema,
   filters: FiltersSchema,
   sort: PipelineSortSchema,
   /** The page to add (the first, page 0, comes with the board). */

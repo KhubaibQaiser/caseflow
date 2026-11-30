@@ -1,6 +1,10 @@
 export const STATUSES = ['lead', 'active', 'closed'] as const;
 export type Status = (typeof STATUSES)[number];
 
+/** The status a value names, or null for anything else. */
+export const asStatus = (v: unknown): Status | null =>
+  STATUSES.find((s) => s === v) ?? null;
+
 export const MATTER_TYPES = [
   'personal_injury',
   'family',

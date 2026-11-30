@@ -8,7 +8,8 @@ import {
   type ContactRow,
   type Note,
 } from '@/lib/contracts/contact';
-import { STATUSES, type Status } from '@/lib/contracts/enums';
+import { type Status } from '@/lib/contracts/enums';
+import { StatusSchema } from '@/lib/contracts/status-schema';
 import type { Permission } from '@/lib/contracts/permissions';
 import { parseRichNote } from '@/lib/contracts/rich-text';
 import {
@@ -102,7 +103,7 @@ export async function moveContactAction(
   const c = await start('contacts.write');
   if (!c.ok) return c;
   if (!Id.safeParse(id).success) return gone();
-  const s = z.enum(STATUSES).safeParse(status);
+  const s = StatusSchema.safeParse(status);
   if (!s.success) return invalid({ status: 'Choose Lead, Active or Closed.' });
   return done(await setStatus(c.data.db, id, s.data, c.data.today), id);
 }

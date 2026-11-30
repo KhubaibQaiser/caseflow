@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 import type { Activity } from '@/lib/contracts/contact';
-import { STATUSES, STATUS_LABEL } from '@/lib/contracts/enums';
+import { STATUS_LABEL } from '@/lib/contracts/enums';
+import { StatusSchema } from '@/lib/contracts/status-schema';
 import {
   formatDateShort,
   formatTimestamp,
@@ -11,7 +12,7 @@ import { cn } from '@/utils/cn';
 
 import { Panel } from './panel';
 
-const STATUS_PAYLOAD = z.object({ to: z.enum(STATUSES) });
+const STATUS_PAYLOAD = z.object({ to: StatusSchema });
 const FOLLOW_UP_PAYLOAD = z.object({ to: z.iso.date().nullable() });
 const FIELDS_PAYLOAD = z.object({ fields: z.array(z.string()).min(1) });
 
