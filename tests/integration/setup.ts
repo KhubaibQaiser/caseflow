@@ -96,14 +96,7 @@ async function signedIn(
     .upsert({ user_id: userId, display_name: name, role });
   if (prof.error) throw new Error(prof.error.message);
 
-  const c = config();
-  const client = createClient(c.url, c.anon, opts);
-  const { error } = await client.auth.signInWithPassword({
-    email,
-    password: PASSWORD,
-  });
-  if (error) throw new Error(error.message);
-  return { client, userId };
+  return { client: await anonSignedIn(email), userId };
 }
 
 export const adminClient = () =>
