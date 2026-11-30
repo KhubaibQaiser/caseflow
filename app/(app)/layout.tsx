@@ -7,6 +7,7 @@ import { TabBar } from '@/components/shell/tab-bar';
 import { TimezoneSync } from '@/components/shell/timezone-sync';
 import { NoAccessState } from '@/components/shell/no-access-state';
 import { signOutAction as signOut } from '@/features/auth/actions';
+import { expiredSignInUrl } from '@/lib/auth/sign-in-url';
 import { PermissionsProvider } from '@/lib/auth/permissions-context';
 import { getViewer, NoProfileError } from '@/lib/auth/viewer';
 
@@ -25,7 +26,7 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
     throw e;
   }
   // The proxy normally catches this first; this covers AUTH_ENFORCED=false and races.
-  if (!viewer) redirect('/login?reason=expired');
+  if (!viewer) redirect(expiredSignInUrl());
   return (
     <PermissionsProvider
       viewer={{
