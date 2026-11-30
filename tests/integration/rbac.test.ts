@@ -5,9 +5,8 @@ import {
   adminClient,
   anonClient,
   anonSignedIn,
-  PASSWORD,
-  serviceClient,
   assertLocalUrl,
+  ensureNoProfileUser,
   resetData,
   seedContact,
   viewerClient,
@@ -195,19 +194,7 @@ describe('RBAC and RLS', () => {
       expect(await ask(a.client, p)).toBe(true);
       expect(await ask(v.client, p)).toBe(p === 'contacts.read');
     }
-    const svc = serviceClient();
-    const email = 'it-noprofile@caseflow.test';
-    const created = await svc.auth.admin.createUser({
-      email,
-      password: PASSWORD,
-      email_confirm: true,
-    });
-    const id = created.data.user?.id;
-    if (!id) {
-      // already exists from a previous run
-      const list = await svc.auth.admin.listUsers({ perPage: 1000 });
-      expect(list.data.users.some((u) => u.email === email)).toBe(true);
-    }
+    const email = await ensureNoProfileUser();
     const np = await anonSignedIn(email);
     expect(await ask(np, 'contacts.read')).toBe(false);
   });
