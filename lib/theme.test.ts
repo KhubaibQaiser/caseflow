@@ -1,13 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import {
-  parseTheme,
-  readThemeCookie,
-  themeAttr,
-  themeCookie,
-  themeLabel,
-} from './theme';
+import { parseTheme, themeAttr, themeCookie, themeLabel } from './theme';
 import { THEME_COLOR_DARK, THEME_COLOR_LIGHT } from './theme-colors';
 
 describe('theme cookie', () => {
@@ -17,12 +11,6 @@ describe('theme cookie', () => {
     expect(parseTheme('system')).toBe('system');
     expect(parseTheme('purple')).toBe('system');
     expect(parseTheme(undefined)).toBe('system');
-  });
-
-  it('reads from a document.cookie string', () => {
-    expect(readThemeCookie('a=1; theme=dark; b=2')).toBe('dark');
-    expect(readThemeCookie('theme=nope')).toBe('system');
-    expect(readThemeCookie('')).toBe('system');
   });
 
   it('sets a one-year, Lax cookie, Secure only in production, never HttpOnly', () => {

@@ -3,6 +3,8 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import type { RefObject } from 'react';
 
+import { FILTERS_OPEN_COOKIE, cookieString } from '@/lib/cookie';
+
 // Tailwind's lg in rem, like the max-lg:hidden that hides the side panel, so script and layout agree
 // whatever the browser's default font size.
 const DESKTOP = '(min-width: 64rem)';
@@ -20,9 +22,8 @@ export function useIsDesktop() {
   );
 }
 
-const FILTERS_OPEN_COOKIE = 'filters_open';
 const remember = (open: boolean) => {
-  document.cookie = `${FILTERS_OPEN_COOKIE}=${open ? 1 : 0}; path=/; max-age=31536000; samesite=lax`;
+  document.cookie = cookieString(FILTERS_OPEN_COOKIE, open ? 1 : 0);
 };
 
 /**

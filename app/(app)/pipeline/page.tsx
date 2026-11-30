@@ -16,6 +16,7 @@ import {
 } from '@/lib/contracts/list-query';
 import { PIPELINE_PAGE_SIZE } from '@/lib/contracts/pipeline-sort';
 import { parsePipelineSorts } from '@/lib/contracts/pipeline-sort-schema';
+import { FILTERS_OPEN_COOKIE } from '@/lib/cookie';
 import { getContactFacets, getPipelineColumn } from '@/lib/data';
 import { todayIn } from '@/lib/dates/date-only';
 import { getRequestTimeZone } from '@/lib/dates/server';
@@ -65,7 +66,7 @@ export default async function PipelinePage({
         filters={filters}
         sorts={sorts}
         facets={facets}
-        filtersOpen={jar.get('filters_open')?.value === '1'}
+        filtersOpen={jar.get(FILTERS_OPEN_COOKIE)?.value === '1'}
         onMove={moveContactAction}
         onLoadMore={loadMoreColumnAction}
       />
