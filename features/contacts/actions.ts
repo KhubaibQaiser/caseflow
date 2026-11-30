@@ -14,8 +14,7 @@ import { parseRichNote } from '@/lib/contracts/rich-text';
 import { fail, ok, zodFieldErrors, type Result } from '@/lib/contracts/result';
 import { assertPermission } from '@/lib/auth/viewer-supabase';
 import {
-  getFollowUpOn,
-  getPhone,
+  getLiveContact,
   insertContact,
   insertNote,
   setFollowUp,
@@ -75,16 +74,12 @@ export async function updateContactAction(
   if (!Id.safeParse(id).success) return gone();
   if (!Stamp.safeParse(expectedUpdatedAt).success)
     return fail('validation', 'Reload the contact and try again.');
-  const [prev, prevPhone] = await Promise.all([
-    getFollowUpOn(c.data.db, id),
-    getPhone(c.data.db, id),
-  ]);
+  const prev = await getLiveContact(c.data.db, id);
   if (!prev.ok) return prev;
-  if (!prevPhone.ok) return prevPhone;
   const p = makeContactInputSchema({
     today: c.data.today,
-    previousFollowUpOn: prev.data,
-    previousPhone: prevPhone.data,
+    previousFollowUpOn: prev.data.follow_up_on,
+    previousPhone: prev.data.phone,
   }).safeParse(raw);
   if (!p.success) return invalid(zodFieldErrors(p.error));
   const input: ContactInput = p.data;

@@ -75,14 +75,17 @@ export async function insertContact(
   return error ? mapError(error) : ok({ id: data.id });
 }
 
-// The columns the single-value reads need. Selecting a fixed list keeps the query typed.
+// The columns the edit paths need. A fixed list keeps the query typed.
 type LiveContact = Pick<
   Database['public']['Tables']['contacts']['Row'],
   'follow_up_on' | 'phone' | 'updated_at'
 >;
 
 // One live contact; a missing or deleted row is not_found.
-async function readLive(db: Db, id: string): Promise<Result<LiveContact>> {
+export async function getLiveContact(
+  db: Db,
+  id: string,
+): Promise<Result<LiveContact>> {
   const { data, error } = await db
     .from('contacts')
     .select('follow_up_on, phone, updated_at')
@@ -99,7 +102,7 @@ async function explainEmptyUpdate(
   id: string,
   expectedUpdatedAt?: string,
 ): Promise<Result<never>> {
-  const r = await readLive(db, id);
+  const r = await getLiveContact(db, id);
   if (!r.ok) return r;
   const data = r.data;
   if (
@@ -148,14 +151,6 @@ export const setFollowUp = (
   today: string,
 ) => patch(db, id, { follow_up_on: followUpOn }, today);
 
-export async function getFollowUpOn(
-  db: Db,
-  id: string,
-): Promise<Result<string | null>> {
-  const r = await readLive(db, id);
-  return r.ok ? ok(r.data.follow_up_on) : r;
-}
-
 export async function insertNote(
   db: Db,
   contactId: string,
@@ -185,12 +180,4 @@ export async function insertNote(
     author: { name: author.displayName, role: author.role },
   });
   return p.success ? ok(p.data) : fail('server', SERVER_ERROR_MESSAGE);
-}
-
-export async function getPhone(
-  db: Db,
-  id: string,
-): Promise<Result<string | null>> {
-  const r = await readLive(db, id);
-  return r.ok ? ok(r.data.phone) : r;
 }
