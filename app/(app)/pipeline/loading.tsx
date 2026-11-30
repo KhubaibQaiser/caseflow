@@ -23,7 +23,7 @@ export default function PipelineLoading() {
             <Skeleton className="rounded-ctl size-10.5" />
           </div>
           {/* The "sorted by" line. */}
-          <div className="mt-2 flex h-[19.5px] items-center">
+          <div className="text-13 mt-2 flex h-lh items-center">
             <Skeleton className="h-3 w-44" />
           </div>
         </div>

@@ -8,17 +8,11 @@ import {
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMedia } from '@/tests/stub-media';
+
 import { FACETS, wrapper } from '../list/test-utils';
 import { FiltersPanel } from './filters-panel';
 
-function stubViewport(desktop: boolean) {
-  vi.stubGlobal('matchMedia', (media: string) => ({
-    matches: desktop,
-    media,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
-}
 afterEach(() => {
   cleanup(); // unmount before the stubbed matchMedia goes away
   vi.unstubAllGlobals();
@@ -42,7 +36,7 @@ function setup({
   facets?: typeof FACETS;
   focusOnOpen?: boolean;
 } = {}) {
-  stubViewport(desktop);
+  stubMedia(desktop);
   const onUrlUpdate = vi.fn();
   const onOpenChange = vi.fn();
   const ui = (isOpen: boolean) => (

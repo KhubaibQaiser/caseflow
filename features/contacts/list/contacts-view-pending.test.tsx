@@ -1,6 +1,8 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMedia } from '@/tests/stub-media';
+
 // The adapter's transitions settle at once, so hold the list pending by hand.
 let pending = true;
 vi.mock('../url-state', async (orig) => {
@@ -19,12 +21,7 @@ import { FACETS, rows, wrapper } from './test-utils';
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.stubGlobal('matchMedia', (media: string) => ({
-    matches: true,
-    media,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
+  stubMedia(true);
 });
 afterEach(() => {
   cleanup();

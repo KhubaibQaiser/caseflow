@@ -11,6 +11,8 @@ import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMedia } from '@/tests/stub-media';
+
 import { useFiltersPanel } from '../filters/use-filters-panel';
 import { ListTransition, useListQuery } from '../url-state';
 import { FACETS, VIEWER, wrapper } from './test-utils';
@@ -34,12 +36,7 @@ function renderToolbar(
   extra?: ReactNode,
 ) {
   // matchMedia is absent in jsdom; the panel hook reads it.
-  vi.stubGlobal('matchMedia', (media: string) => ({
-    matches: true,
-    media,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
+  stubMedia(true);
   return render(
     <ListTransition>
       <WithPanel />
@@ -295,12 +292,7 @@ describe('Toolbar filters', () => {
 describe('Toolbar without a panel (error screen)', () => {
   it('keeps the Filters button but says why it cannot open yet', async () => {
     const user = userEvent.setup();
-    vi.stubGlobal('matchMedia', (media: string) => ({
-      matches: true,
-      media,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
+    stubMedia(true);
     function Bare() {
       const ref = useRef<HTMLButtonElement>(null);
       return <Toolbar filtersButton={ref} />;

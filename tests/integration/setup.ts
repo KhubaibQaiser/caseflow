@@ -96,14 +96,19 @@ async function signedIn(
     .upsert({ user_id: userId, display_name: name, role });
   if (prof.error) throw new Error(prof.error.message);
 
-  const c = config();
-  const client = createClient(c.url, c.anon, opts);
-  const { error } = await client.auth.signInWithPassword({
-    email,
+  return { client: await anonSignedIn(email), userId };
+}
+
+// Signed-in user with no profile row. A second run finds it already there, which is fine.
+const NO_PROFILE_EMAIL = 'it-noprofile@caseflow.test';
+export async function ensureNoProfileUser(): Promise<string> {
+  const made = await serviceClient().auth.admin.createUser({
+    email: NO_PROFILE_EMAIL,
     password: PASSWORD,
+    email_confirm: true,
   });
-  if (error) throw new Error(error.message);
-  return { client, userId };
+  if (made.error && !/already/i.test(made.error.message)) throw made.error;
+  return NO_PROFILE_EMAIL;
 }
 
 export const adminClient = () =>

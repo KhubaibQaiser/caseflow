@@ -1,6 +1,8 @@
 import { act, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { mediaQueryList, stubMedia } from '@/tests/stub-media';
+
 import { Headroom } from './headroom';
 import { headroomStep } from './use-headroom';
 import type { HeadroomState } from './use-headroom';
@@ -58,12 +60,7 @@ describe('Headroom', () => {
     vi.stubGlobal('matchMedia', (q: string) =>
       q.includes('min-width')
         ? wideMq
-        : {
-            matches: reduced && q.includes('reduce'),
-            media: q,
-            addEventListener() {},
-            removeEventListener() {},
-          },
+        : mediaQueryList(q, reduced && q.includes('reduce')),
     );
     vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
       cb(0);
@@ -126,14 +123,9 @@ describe('Headroom', () => {
 
   it('asks for md in rem, so it agrees with the layout at any default font size', () => {
     const queries: string[] = [];
-    vi.stubGlobal('matchMedia', (q: string) => {
+    stubMedia((q) => {
       queries.push(q);
-      return {
-        matches: false,
-        media: q,
-        addEventListener() {},
-        removeEventListener() {},
-      };
+      return false;
     });
     render(
       <Headroom title={<h1>Contacts</h1>}>
