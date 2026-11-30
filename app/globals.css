@@ -198,6 +198,13 @@
 @utility grid-cols-gallery-label {
   grid-template-columns: 120px 1fr;
 }
+/* A middle dot ahead of the element, for a wrap-safe separator. */
+@utility dot-before {
+  &::before {
+    --tw-content: '·';
+    content: var(--tw-content);
+  }
+}
 
 /* Overlays keep 16px (8px for the tooltip) from the viewport edge. */
 @utility max-h-dialog {
