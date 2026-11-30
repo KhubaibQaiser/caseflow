@@ -2,13 +2,20 @@ import 'server-only';
 import { cache } from 'react';
 import { forbidden, redirect } from 'next/navigation';
 import { z } from 'zod';
-import { fail, ok, type Result } from '@/lib/contracts/result';
+import {
+  fail,
+  FORBIDDEN_MESSAGE,
+  ok,
+  UNAUTHORIZED_MESSAGE,
+  type Result,
+} from '@/lib/contracts/result';
 import {
   ROLE_PERMISSIONS,
   ROLES,
   type Permission,
   type Viewer,
 } from '@/lib/contracts/permissions';
+import { expiredSignInUrl } from '@/lib/auth/sign-in-url';
 import { createServerSupabase } from '@/lib/supabase/server';
 
 // Signed in, but no profiles row. The (app) layout renders the No access state
@@ -53,9 +60,7 @@ export async function requirePermission(
 ): Promise<Viewer> {
   const v = await getViewer();
   if (!v) {
-    const qs = new URLSearchParams(next ? { next } : {});
-    qs.set('reason', 'expired');
-    redirect(`/login?${qs}`);
+    redirect(expiredSignInUrl(next));
   }
   // forbidden() renders app/(app)/forbidden.tsx (experimental.authInterrupts).
   if (!v.permissions.includes(p)) forbidden();
@@ -71,8 +76,7 @@ export async function assertPermission(p: Permission): Promise<Result<Viewer>> {
       return fail('forbidden', "Your account isn't set up yet. Ask an admin.");
     throw e;
   }
-  if (!v) return fail('unauthorized', 'Sign in again to continue.');
-  if (!v.permissions.includes(p))
-    return fail('forbidden', 'You do not have permission to do that.');
+  if (!v) return fail('unauthorized', UNAUTHORIZED_MESSAGE);
+  if (!v.permissions.includes(p)) return fail('forbidden', FORBIDDEN_MESSAGE);
   return ok(v);
 }

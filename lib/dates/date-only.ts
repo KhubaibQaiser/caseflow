@@ -12,6 +12,7 @@ export function resolveTimeZone(raw?: string | null): string {
     new Intl.DateTimeFormat('en', { timeZone: raw });
     return raw;
   } catch {
+    // The zone comes from a cookie the browser controls, so an unknown one is expected input; UTC is the documented fallback (ADR-0010).
     return 'UTC';
   }
 }

@@ -2,7 +2,11 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 
+import { captureLogs } from '@/tests/log-sink';
+
 import { MoveMenu } from './move-menu';
+
+const logs = captureLogs();
 
 // Counts evaluations of the popup chunk; it fails while `down` (offline, stale deploy).
 const chunk = vi.hoisted(() => ({ loads: 0, down: false }));
@@ -43,6 +47,11 @@ it('keeps the trigger when the menu chunk fails, and a later click retries', asy
   expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   expect(trigger()).not.toHaveAttribute('aria-busy');
 
+  expect(logs.warn).toHaveBeenCalledWith(
+    'preload move menu',
+    expect.any(Error),
+    undefined,
+  );
   chunk.down = false;
   await user.click(trigger());
   expect(await screen.findByRole('menuitem', { name: 'Active' })).toBeVisible();

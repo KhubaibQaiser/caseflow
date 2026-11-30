@@ -19,6 +19,7 @@ import {
   type ListQuery,
 } from '@/lib/contracts/list-query';
 import { docFromText, safeParseRichDoc } from '@/lib/contracts/rich-text';
+import { contactFields, DbContactSchema } from './contact-row';
 import { todayIn } from '@/lib/dates/date-only';
 import { urgencyOf } from '@/lib/dates/urgency';
 import { getRequestTimeZone } from '@/lib/dates/server';
@@ -38,16 +39,7 @@ type Raw = Record<string, unknown>;
 
 export function mapContactRow(raw: Raw): ContactRow {
   const r = ContactRowSchema.safeParse({
-    id: raw.id,
-    fullName: raw.full_name,
-    email: raw.email,
-    phone: raw.phone,
-    matterType: raw.matter_type,
-    referralSource: raw.referral_source,
-    status: raw.status,
-    followUpOn: raw.follow_up_on,
-    createdAt: raw.created_at,
-    updatedAt: raw.updated_at,
+    ...contactFields(raw),
     urgency: raw.urgency,
     daysOverdue: raw.days_overdue,
   });
@@ -133,18 +125,8 @@ export async function getPipelineColumn(
   };
 }
 
-const DetailRaw = z.object({
-  id: z.string(),
-  full_name: z.string(),
-  email: z.string().nullable(),
-  phone: z.string().nullable(),
-  matter_type: z.string(),
-  referral_source: z.string().nullable(),
-  status: z.string(),
-  follow_up_on: z.string().nullable(),
+const DetailRaw = DbContactSchema.extend({
   summary: z.string().nullable(),
-  created_at: z.string(),
-  updated_at: z.string(),
   notes: z.array(
     z.object({
       id: z.string(),
@@ -197,12 +179,12 @@ export async function getContact(id: string): Promise<ContactDetail | null> {
   const c = p.data;
 
   const { urgency, daysOverdue } = urgencyOf(
-    c.status as Status,
+    c.status,
     c.follow_up_on,
     todayIn(tz),
   );
   const parsed = ContactDetailSchema.safeParse({
-    ...mapContactRowFields(c),
+    ...contactFields(c),
     urgency,
     daysOverdue,
     summary: c.summary,
@@ -228,19 +210,4 @@ export async function getContact(id: string): Promise<ContactDetail | null> {
   return parsed.success
     ? parsed.data
     : fail('getContact response', parsed.error.issues);
-}
-
-function mapContactRowFields(c: z.infer<typeof DetailRaw>) {
-  return {
-    id: c.id,
-    fullName: c.full_name,
-    email: c.email,
-    phone: c.phone,
-    matterType: c.matter_type,
-    referralSource: c.referral_source,
-    status: c.status,
-    followUpOn: c.follow_up_on,
-    createdAt: c.created_at,
-    updatedAt: c.updated_at,
-  };
 }

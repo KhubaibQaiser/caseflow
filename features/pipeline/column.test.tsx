@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { captureLogs } from '@/tests/log-sink';
+
 import { Column } from './column';
 import { pipelineRow } from './test-utils';
 
@@ -16,6 +18,8 @@ const props = {
   onMove: vi.fn(),
   onLoadMore: vi.fn(),
 };
+
+const logs = captureLogs();
 
 describe('Column', () => {
   it('shows the status, its count and what is left', () => {
@@ -59,6 +63,22 @@ describe('Column', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       "Couldn't load more.",
     );
+  });
+
+  it('logs a failed Show more once, with the column, and keeps Retry', async () => {
+    const cause = new TypeError('Failed to fetch');
+    const onLoadMore = vi.fn().mockRejectedValue(cause);
+    render(<Column {...props} onLoadMore={onLoadMore} />);
+    await userEvent.click(screen.getByRole('button', { name: /Show 50 more/ }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Couldn't load more.",
+    );
+    expect(logs.error).toHaveBeenCalledExactlyOnceWith(
+      'load more contacts',
+      cause,
+      { status: 'lead' },
+    );
+    expect(screen.getByRole('button', { name: /Retry/ })).toBeInTheDocument();
   });
 });
 

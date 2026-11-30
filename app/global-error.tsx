@@ -6,6 +6,7 @@ import './globals.css';
 
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/error-state';
+import { useLogError } from '@/components/use-log-error';
 
 const figtree = Figtree({
   variable: '--font-sans-face',
@@ -15,7 +16,13 @@ const figtree = Figtree({
 });
 
 // The root layout crashed: no router state worth keeping, so a full reload is the recovery.
-export default function GlobalError({}: { error: unknown; reset: () => void }) {
+export default function GlobalError({
+  error,
+}: {
+  error: unknown;
+  reset: () => void;
+}) {
+  useLogError(error, 'render app');
   return (
     <html lang="en" className={`${figtree.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">

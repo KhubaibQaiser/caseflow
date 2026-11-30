@@ -8,7 +8,9 @@ import {
   useTransition,
 } from 'react';
 
+import { reportFailure } from '@/components/report-failure';
 import { toast } from '@/components/ui/toaster';
+import { attempt } from '@/lib/attempt';
 import type { ContactRow } from '@/lib/contracts/contact';
 import { STATUSES, STATUS_LABEL } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
@@ -16,7 +18,6 @@ import type {
   PipelineSort,
   PipelineSorts,
 } from '@/lib/contracts/pipeline-sort';
-import { fail } from '@/lib/contracts/result';
 import type { Result } from '@/lib/contracts/result';
 
 import { appendRows, applyMove } from './rows';
@@ -68,12 +69,12 @@ export function useBoardMoves(
       startTransition(async () => {
         const at = new Date().toISOString();
         optimistic({ id, to, at });
-        let result: Result<ContactRow>;
-        try {
-          result = await onMove(id, to);
-        } catch {
-          result = fail('server', 'Move failed.');
-        }
+        const result = await attempt(
+          () => onMove(id, to),
+          'move contact',
+          'Move failed.',
+          { id, to },
+        );
         if (result.ok) {
           startTransition(() =>
             setBase((b) =>
@@ -88,25 +89,19 @@ export function useBoardMoves(
           );
           toast.success(`${name ?? 'Contact'} moved to ${STATUS_LABEL[to]}.`);
         } else
-          report(
-            result.error.code,
-            result.error.message,
+          reportFailure(
+            result.error,
+            {
+              noun: 'move contacts',
+              gone: result.error.message,
+              failed: 'Move failed. Retry.',
+            },
+            () => onExpired?.(),
             () => void move(id, to),
           );
         resolve(result);
       });
     });
-  }
-
-  function report(code: string, message: string, retry: () => void) {
-    if (code === 'forbidden')
-      toast.error("You don't have permission to move contacts.");
-    else if (code === 'unauthorized') onExpired?.();
-    else if (code === 'not_found') toast.error(message);
-    else
-      toast.error('Move failed. Retry.', {
-        action: { label: 'Retry', onClick: retry },
-      });
   }
 
   // The sorts as of the latest render: a page that comes back after its column changed sort belongs to the old order.

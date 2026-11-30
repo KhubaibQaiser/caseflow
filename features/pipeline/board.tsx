@@ -1,7 +1,7 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, lazy, useLayoutEffect, useRef, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Suspense, lazy, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import type { ContactRow } from '@/lib/contracts/contact';
@@ -21,6 +21,7 @@ import type {
 } from '@/lib/contracts/pipeline-sort';
 import type { Result } from '@/lib/contracts/result';
 import { Headroom } from '@/components/shell/headroom';
+import { useSessionExpired } from '@/components/use-session-expired';
 import { usePermission } from '@/lib/auth/permissions-context';
 
 import { useFiltersPanel } from '../contacts/filters/use-filters-panel';
@@ -35,6 +36,7 @@ import { emptyReason } from './empty-reason';
 import { hasMore } from './rows';
 import type { ColumnData, Columns } from './rows';
 import { useBoardMoves } from './use-board-moves';
+import { useMoveKeepingFocus } from './use-move-keeping-focus';
 
 // Same as the list: the panel's code waits for hover, focus or the first open.
 const loadPanel = () => import('../contacts/filters/filters-panel');
@@ -82,7 +84,6 @@ function Results({
   onMove,
   onLoadMore,
 }: BoardProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams()?.toString();
   const [query, setQuery, isPending] = useListQuery();
@@ -91,10 +92,9 @@ function Results({
   const canMove = usePermission('contacts.write');
   const [tab, setTab] = useState<Status>('lead');
 
-  const expire = () =>
-    router.push(
-      `/login?reason=expired&next=${encodeURIComponent(pathname + (search ? `?${search}` : ''))}`,
-    );
+  const signInAgain = useSessionExpired();
+  // The filters ride along, so signing in again lands on the same view.
+  const expire = () => signInAgain(pathname + (search ? `?${search}` : ''));
   const { columns, move, append } = useBoardMoves(
     initial,
     onMove,
@@ -107,37 +107,7 @@ function Results({
       [PIPELINE_SORT_PARAM[s]]: sort === DEFAULT_PIPELINE_SORT ? null : sort,
     });
 
-  // A card that leaves takes the keyboard's place with it: focus its neighbour (or the column's heading
-  // when it was the only card), or the card that came back. The target is dropped once used.
-  const focus = useRef<string | null>(null);
-  const tryFocus = () => {
-    if (!focus.current) return;
-    const el = document.querySelector<HTMLElement>(focus.current);
-    if (!el) return;
-    focus.current = null;
-    el.focus();
-  };
-  useLayoutEffect(tryFocus);
-  const moveAndKeepFocus = async (id: string, to: Status) => {
-    const from = STATUSES.find((s) => columns[s].rows.some((r) => r.id === id));
-    const rows = from ? columns[from].rows : [];
-    const i = rows.findIndex((r) => r.id === id);
-    const next = rows[i + 1] ?? rows[i - 1];
-    if (from)
-      focus.current = next
-        ? `[data-card="${CSS.escape(next.id)}"] [data-card-link]`
-        : `[data-column="${from}"]`;
-    const result = await move(id, to);
-    if (!result.ok)
-      // Back where it was: the rollback render is next, and its layout effect returns the keyboard to the card.
-      focus.current = `[data-card="${CSS.escape(id)}"] button`;
-    else
-      // Whatever is unused cannot appear (a card counted but not shown): don't hold it.
-      requestAnimationFrame(() => {
-        focus.current = null;
-      });
-    return result;
-  };
+  const moveAndKeepFocus = useMoveKeepingFocus(columns, move);
 
   const matching = STATUSES.reduce((n, s) => n + columns[s].matching, 0);
   const none = facets.total === 0;

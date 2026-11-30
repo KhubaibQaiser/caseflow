@@ -6,10 +6,12 @@ import type { Note } from '@/lib/contracts/contact';
 import { clearReturn, hasReturn } from '@/lib/auth/return-marker';
 import { fail, ok } from '@/lib/contracts/result';
 import { docFromText } from '@/lib/contracts/rich-text';
+import { captureLogs } from '@/tests/log-sink';
 
 import { Notes } from './notes';
 import { note, renderAs } from './test-utils';
 
+const logs = captureLogs();
 const push = vi.fn();
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
@@ -85,6 +87,11 @@ describe('Notes composer', () => {
       'Note not saved. Check your connection and save again.',
     );
     expect(box).toHaveTextContent('Called back');
+    expect(logs.error).toHaveBeenCalledExactlyOnceWith(
+      'save the note',
+      expect.objectContaining({ message: 'Failed to fetch' }),
+      undefined,
+    );
   });
 
   it('submits once on a double Cmd+Enter', async () => {

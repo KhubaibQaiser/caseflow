@@ -6,13 +6,14 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ErrorText } from '@/components/ui/error-text';
+import { useSessionExpired } from '@/components/use-session-expired';
 import { Can, usePermission } from '@/lib/auth/permissions-context';
 import type { Note } from '@/lib/contracts/contact';
 import type { Result } from '@/lib/contracts/result';
 import { NOTE_MAX_CHARS, type RichDoc } from '@/lib/contracts/rich-text-core';
 import { formatTimestamp, formatTimestampFull } from '@/lib/dates/labels';
 
-import { attempt, useSessionExpired } from './action-result';
+import { attemptWrite } from './action-result';
 import type { NoteDraft, NoteEditorHandle } from './note-editor';
 import { Panel } from './panel';
 import { RichText } from './rich-text';
@@ -107,7 +108,7 @@ export function Notes({
     setPending(true);
     setFailure(null);
     setAnnounce('');
-    const result = await attempt(() => onAdd(draft.doc), 'save the note');
+    const result = await attemptWrite(() => onAdd(draft.doc), 'save the note');
     inflight.current = false;
     setPending(false);
     if (result.ok) {
