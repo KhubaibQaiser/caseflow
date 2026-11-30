@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { StatusPill, UrgencyPill } from './pill';
+import { StatusPill } from './status-pill';
+import { UrgencyPill } from './urgency-pill';
 
 describe('pills', () => {
   it('outlines Lead and keeps a transparent border on the others', () => {

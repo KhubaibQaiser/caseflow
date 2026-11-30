@@ -2,7 +2,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Filtered, FirstRun, NewContactLink } from './empty-states';
+import { Filtered } from './filtered';
+import { FirstRun } from './first-run';
+import { NewContactLink } from './new-contact-link';
 import { VIEWER, wrapper } from './test-utils';
 
 describe('EmptyStates', () => {

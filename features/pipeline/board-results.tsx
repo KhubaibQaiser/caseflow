@@ -6,7 +6,8 @@ import { Suspense, lazy } from 'react';
 import { STATUSES } from '@/lib/contracts/enums';
 import { Headroom } from '@/components/shell/headroom';
 
-import { Filtered, FirstRun } from '../contacts/list/empty-states';
+import { Filtered } from '../contacts/list/filtered';
+import { FirstRun } from '../contacts/list/first-run';
 import { BusyRegion } from '../contacts/list/busy-region';
 import { Toolbar } from '../contacts/list/toolbar';
 import { BoardDrag } from './board-drag';

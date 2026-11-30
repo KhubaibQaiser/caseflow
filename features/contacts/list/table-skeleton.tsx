@@ -4,9 +4,6 @@ import { cn } from '@/utils/cn';
 import { COLUMN_WIDTH } from './columns';
 import { TableSkeletonRows } from './table-skeleton-rows';
 
-export { CardsSkeleton } from './cards-skeleton';
-export { TableSkeletonRows };
-
 const COLUMNS = Object.values(COLUMN_WIDTH);
 // Widths vary row to row so the skeleton reads as data, not a striped block.
 const HEADER = ['w-10', 'w-12', 'w-10', 'w-14', 'w-10', 'w-10', 'w-12', 'w-12'];

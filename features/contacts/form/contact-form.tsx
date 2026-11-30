@@ -5,7 +5,8 @@ import { Controller } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
-import { ErrorSummary, Field } from '@/components/ui/field';
+import { Field } from '@/components/ui/field';
+import { ErrorSummary } from '@/components/ui/error-summary';
 import { Input } from '@/components/ui/input';
 import { PhoneInput } from '@/components/ui/phone-input';
 import { Segmented } from '@/components/ui/segmented';

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, KeyboardEvent } from 'react';
 
-import { useListQuery } from '../url-state';
+import { useListQuery } from '../use-list-query';
 
 /** The search box: local text, one debounced write to the URL, and a way to mirror the URL back in. */
 export function useToolbarSearch() {

@@ -3,7 +3,7 @@
 import { Suspense, lazy, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { UrgencyPill } from '@/components/ui/pill';
+import { UrgencyPill } from '@/components/ui/urgency-pill';
 import type { ContactRow } from '@/lib/contracts/contact';
 import type { Result } from '@/lib/contracts/result';
 

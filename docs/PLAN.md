@@ -51,7 +51,7 @@ Updated 2026-11-30. The step boxes under each task were the working checklist wh
 | 18b to 18e | Pipeline drag and drop (ADR-0014) | #66 to #68, #71 to #73, #76 | done, except 18e Steps 2 and 4 (manual pass, real-app screenshots) |
 | After 18e | Breakpoints in rem, `.agent-notes` out of Prettier | #74, #75, #78 | done |
 | 26 | Hygiene audit | #33, then the audit of 2026-11-30 | findings presented, fixes in Task 27 |
-| 27 | Audit follow-ups | listed under the task | in progress |
+| 27 | Audit follow-ups | #79 to #98 | done |
 | Stretch S1 | Dark mode | #39 | done. Lighthouse CI is not built |
 | Stretch S2 | Attorney role, staging previews | none | not built |
 
@@ -1304,9 +1304,9 @@ Runs after T25 and every feature. **Recommend only.** Change nothing without Khu
   - security concerns
   - performance improvements
 - [x] **Step 2: Present every finding to Khubaib** with its file, the evidence and a recommendation.
-- [ ] **Step 3: Apply only the findings he approves**, one small commit each. Skip the rest.
+- [x] **Step 3: Apply only the findings he approves**, one small commit each. Skip the rest.
 
-Ran twice. The first pass shipped in PR #33. The second ran on 2026-11-30 against `main` at `a7f1b85`, with architecture, duplication, engineering practices and performance in focus. Task 27 holds the findings Khubaib chose to fix first, and Step 3 stays open until they merge.
+Ran twice. The first pass shipped in PR #33. The second ran on 2026-11-30 against `main` at `a7f1b85`, with architecture, duplication, engineering practices and performance in focus. Task 27 holds the findings Khubaib chose to fix first, and Step 3 is done with them.
 
 ### Task 27: Audit follow-ups (2026-11-30)
 
@@ -1319,7 +1319,7 @@ Khubaib chose these from the second audit (DECISIONS row 43). Each is its own sm
 - [x] **Logger and write failures.** One logger module in `lib/` is where failures are logged. It writes to the console today and can send to a tracker such as Sentry or PostHog later. Every catch that drops a cause logs it, every bare catch says why it is safe, and the session-expiry redirect and failure toasts that three screens repeat become shared hooks.
 - [x] **One media-query hook.** One hook and one file of breakpoint and motion queries in `components/`, in place of three subscriptions and three copies of `(min-width: 48rem)`.
 - [x] **Shared state shell and small repeats.** `EmptyState` and `ErrorState` share one shell with a page variant, the four lazy menus share one hook, and count formatting, the status schema, the forced-colours classes and the pipeline page size are each defined once.
-- [ ] **Structure baseline.** `filters-panel.tsx`, `contact-form.tsx` and `note-editor.tsx` are split into one component per file with their logic in hooks, the skeletons' pixel heights come from the scale, and `scripts/frontend-structure-baseline.json` shrinks to match. The README line about these rules says what the lint enforces.
+- [x] **Structure baseline.** `filters-panel.tsx`, `contact-form.tsx` and `note-editor.tsx` are split into one component per file with their logic in hooks, the skeletons' pixel heights come from the scale, and `scripts/frontend-structure-baseline.json` shrinks to match. The README line about these rules says what the lint enforces.
 
 **Baseline to zero (DECISIONS row 44).** On 2026-11-30 Khubaib widened the last item: every exception in `scripts/frontend-structure-baseline.json` goes, in every file, not only the three biggest. After the logger pull request (#87), 162 were left in 56 files: 55 bracket values, 37 extra components and 70 hook calls in component files. One pull request per area, each with a fresh review:
 
@@ -1329,7 +1329,7 @@ Khubaib chose these from the second audit (DECISIONS row 43). Each is its own sm
 - [x] **Contacts detail and form.** The same for the detail screen's parts, the notes, the conflict banner and the form skeleton.
 - [x] **Contacts list and URL state.** The same for the table, the view, the toolbar, the pagination, the quick views, the menus, the empty states, the mobile footer, the skeletons and `url-state.ts`.
 - [x] **Pipeline, sign-in, app screens and the dev gallery.** The same for the board and column, the login form, the error screens, the detail loading screen and `app/dev/components/gallery.tsx`.
-- [ ] **Empty baseline.** `scripts/frontend-structure-baseline.json` holds no entries, and the README line says the lint enforces the rules with no exceptions.
+- [x] **Empty baseline.** `scripts/frontend-structure-baseline.json` holds no entries, and the README line says the lint enforces the rules with no exceptions.
 
 ### Stretch
 

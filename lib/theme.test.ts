@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { parseTheme, themeAttr, themeCookie, themeLabel } from './theme';
+import { parseTheme, themeAttr, themeCookie } from './theme';
+import { themeLabel } from './theme-label';
 import { THEME_COLOR_DARK, THEME_COLOR_LIGHT } from './theme-colors';
 
 describe('theme cookie', () => {

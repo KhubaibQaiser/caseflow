@@ -1,6 +1,6 @@
 'use client';
 
-import { useListQuery } from '../url-state';
+import { useListQuery } from '../use-list-query';
 import { SORT_OPTIONS, sortLabel } from './columns';
 
 /** The sort menu's checked value and label, and how a picked value writes back to the URL. */

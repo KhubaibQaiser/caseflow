@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { wrapper } from './list/test-utils';
-import { useListQuery } from './url-state';
+import { useListQuery } from './use-list-query';
 
 describe('useListQuery', () => {
   it('parses the URL and keeps unrelated params when a setter runs', async () => {

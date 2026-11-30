@@ -1,7 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
-export { HeaderSkeleton } from './header-skeleton';
-
 /** Search, button and filters pill, at the toolbar's own sizes so nothing shifts when it lands. */
 export function ToolbarSkeleton() {
   return (

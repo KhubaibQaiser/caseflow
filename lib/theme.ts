@@ -4,7 +4,6 @@ import { THEME_COOKIE, cookieString } from './cookie';
 import type { Theme } from './theme-label';
 
 export const ThemeSchema = z.enum(['system', 'light', 'dark']);
-export type { Theme } from './theme-label';
 
 export { THEME_COOKIE };
 
@@ -22,5 +21,3 @@ export function themeCookie(theme: Theme, secure: boolean): string {
   const v = ThemeSchema.parse(theme);
   return cookieString(THEME_COOKIE, v, { secure });
 }
-
-export { themeLabel } from './theme-label';
