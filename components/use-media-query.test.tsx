@@ -10,7 +10,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('useMedia', () => {
+describe('useMediaQuery', () => {
   it('follows matchMedia changes', () => {
     let matches = false;
     let onChange = () => {};
