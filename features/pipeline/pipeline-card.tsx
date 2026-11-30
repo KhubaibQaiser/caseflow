@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { memo } from 'react';
 import type { ReactNode } from 'react';
 
 import { PhoneLink } from '@/components/ui/phone-link';
@@ -26,7 +27,7 @@ export type PipelineCardProps = {
 };
 
 /** Name link, urgency, "matter · phone" and the Move to… menu. The whole card opens the contact; the menu and phone sit above it. */
-export function PipelineCard({
+export const PipelineCard = memo(function PipelineCard({
   row,
   onMove,
   disabledReason,
@@ -73,4 +74,4 @@ export function PipelineCard({
       {dragHandle}
     </li>
   );
-}
+});
