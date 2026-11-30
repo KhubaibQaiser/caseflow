@@ -12,8 +12,3 @@ export function DropdownMenu({
 export const DropdownMenuTrigger = RadixMenu.Trigger;
 
 export const DropdownMenuRadioGroup = RadixMenu.RadioGroup;
-
-export { DropdownMenuContent } from './dropdown-menu-content';
-export { DropdownMenuItem } from './dropdown-menu-item';
-export { DropdownMenuLabel } from './dropdown-menu-label';
-export { DropdownMenuRadioItem } from './dropdown-menu-radio-item';

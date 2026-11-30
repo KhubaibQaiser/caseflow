@@ -2,12 +2,12 @@
 
 import {
   DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu-content';
+import { DropdownMenuLabel } from '@/components/ui/dropdown-menu-label';
+import { DropdownMenuRadioItem } from '@/components/ui/dropdown-menu-radio-item';
 
 import { SORT_OPTIONS } from './columns';
 import { SortButton } from './sort-button';

@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ErrorSummary, Field } from './field';
+import { Field } from './field';
+import { ErrorSummary } from './error-summary';
 import { Input } from './input';
 import { Textarea } from './textarea';
 

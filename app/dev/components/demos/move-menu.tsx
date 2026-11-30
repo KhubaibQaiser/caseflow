@@ -4,12 +4,12 @@ import ChevronDown from 'lucide-react/icons/chevron-down';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { StatusPill } from '@/components/ui/pill';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu-content';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu-item';
+import { DropdownMenuLabel } from '@/components/ui/dropdown-menu-label';
+import { StatusPill } from '@/components/ui/status-pill';
 import { toast } from '@/components/ui/toaster';
 import { STATUSES, STATUS_LABEL, type Status } from '@/lib/contracts/enums';
 

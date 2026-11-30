@@ -14,15 +14,16 @@ import { CheckboxGroup } from '@/components/ui/checkbox-group';
 import { Chip } from '@/components/ui/chip';
 import {
   DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu-content';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu-item';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { StatusPill, UrgencyPill } from '@/components/ui/pill';
+import { StatusPill } from '@/components/ui/status-pill';
+import { UrgencyPill } from '@/components/ui/urgency-pill';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';

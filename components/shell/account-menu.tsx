@@ -5,10 +5,10 @@ import LogOut from 'lucide-react/icons/log-out';
 
 import {
   DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu-content';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu-item';
 import { LazyTooltip } from '@/components/ui/lazy-tooltip';
 
 import { AccountTrigger } from './account-trigger';

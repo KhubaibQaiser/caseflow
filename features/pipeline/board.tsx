@@ -1,6 +1,6 @@
 'use client';
 
-import { ListTransition } from '../contacts/url-state';
+import { ListTransition } from '../contacts/list-transition';
 import { BoardResults } from './board-results';
 import type { BoardProps } from './board-props';
 

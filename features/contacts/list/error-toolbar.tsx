@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 
-import { ListTransition } from '../url-state';
+import { ListTransition } from '../list-transition';
 import { Toolbar } from './toolbar';
 
 /** The toolbar on the error screen: no counts (they didn't load), chips intact, Filters waits for the list. */

@@ -3,7 +3,8 @@ import type { FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ErrorText } from '@/components/ui/error-text';
-import { ErrorSummary, Field } from '@/components/ui/field';
+import { Field } from '@/components/ui/field';
+import { ErrorSummary } from '@/components/ui/error-summary';
 import { Input } from '@/components/ui/input';
 import { Segmented } from '@/components/ui/segmented';
 import { Textarea } from '@/components/ui/textarea';

@@ -2,10 +2,8 @@ import { headroomLayout } from '@/components/shell/headroom-layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CardSkeleton } from '@/features/pipeline/card-skeleton';
 import { listPageFrame } from '@/features/contacts/list/frame';
-import {
-  HeaderSkeleton,
-  ToolbarSkeleton,
-} from '@/features/contacts/list/toolbar-skeleton';
+import { ToolbarSkeleton } from '@/features/contacts/list/toolbar-skeleton';
+import { HeaderSkeleton } from '@/features/contacts/list/header-skeleton';
 
 /** Three columns of cards (one on a phone), in the board's own frame, so nothing shifts when it lands. */
 export default function PipelineLoading() {

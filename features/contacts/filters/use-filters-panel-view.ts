@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
-import { useListQuery } from '../url-state';
+import { useListQuery } from '../use-list-query';
 import { MESSAGES } from './filter-messages';
 import { pickDraft, useFilterDraft } from './use-filter-draft';
 import { useIsDesktop } from './use-filters-panel';

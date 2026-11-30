@@ -4,14 +4,15 @@ import Monitor from 'lucide-react/icons/monitor';
 
 import {
   DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu-content';
+import { DropdownMenuLabel } from '@/components/ui/dropdown-menu-label';
+import { DropdownMenuRadioItem } from '@/components/ui/dropdown-menu-radio-item';
 import { LazyTooltip } from '@/components/ui/lazy-tooltip';
-import { ThemeSchema, themeAttr, themeCookie, type Theme } from '@/lib/theme';
+import { ThemeSchema, themeAttr, themeCookie } from '@/lib/theme';
+import { type Theme } from '@/lib/theme-label';
 
 import { ThemeButton } from './theme-button';
 import { notify } from './theme-store';

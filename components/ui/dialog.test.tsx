@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { Button } from './button';
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from './dialog';
+import { Dialog, DialogClose, DialogTrigger } from './dialog';
+import { DialogContent } from './dialog-content';
 
 function DiscardDialog() {
   return (

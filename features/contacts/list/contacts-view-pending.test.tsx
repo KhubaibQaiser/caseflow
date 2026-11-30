@@ -5,8 +5,8 @@ import { stubMedia } from '@/tests/stub-media';
 
 // The adapter's transitions settle at once, so hold the list pending by hand.
 let pending = true;
-vi.mock('../url-state', async (orig) => {
-  const m = await orig<typeof import('../url-state')>();
+vi.mock('../use-list-query', async (orig) => {
+  const m = await orig<typeof import('../use-list-query')>();
   return {
     ...m,
     useListQuery: () => {

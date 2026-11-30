@@ -3,7 +3,7 @@
 import type { ComponentProps } from 'react';
 import ChevronDown from 'lucide-react/icons/chevron-down';
 
-import { useFieldControl } from '@/components/ui/field';
+import { useFieldControl } from '@/components/ui/use-field-control';
 import { controlClass } from '@/components/ui/input';
 import { cn } from '@/utils/cn';
 

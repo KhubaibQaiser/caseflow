@@ -4,7 +4,8 @@ import * as RadixDialog from '@radix-ui/react-dialog';
 import type { ReactNode } from 'react';
 import X from 'lucide-react/icons/x';
 
-import { DialogClose, DialogPortal, DialogScrim, DialogTitle } from './dialog';
+import { DialogClose, DialogPortal, DialogTitle } from './dialog';
+import { DialogScrim } from './dialog-scrim';
 
 type SheetProps = {
   side: 'right';

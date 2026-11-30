@@ -6,7 +6,7 @@ import {
 } from '@/lib/contracts/enums';
 import type { ListQuery } from '@/lib/contracts/list-query';
 
-import type { ListQueryPatch } from '../url-state';
+import type { ListQueryPatch } from '../use-list-query';
 
 type ActiveFilter = {
   key: string;

@@ -6,7 +6,7 @@ import { useDelayedFlag } from '@/components/use-delayed-flag';
 import { serializeListQuery } from '@/lib/contracts/list-query';
 
 import { useFiltersPanel } from '../filters/use-filters-panel';
-import { useListQuery } from '../url-state';
+import { useListQuery } from '../use-list-query';
 import { nextSort } from './columns';
 import type { SortKey } from './columns';
 import type { ListRow } from './list-rows';
