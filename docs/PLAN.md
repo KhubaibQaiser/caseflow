@@ -47,7 +47,7 @@ Updated 2026-11-30. The step boxes under each task were the working checklist wh
 | 24 | Hardening and design audit | #33 | done, except Step 4: no Lighthouse result is recorded |
 | 25 | README and submission | #34, #35 | done |
 | Between tasks | Docs syncs, mockups and small fixes | #6, #7, #9, #28, #30 | done |
-| After v1 | Theme toggle, column sort, phone formats, mobile scroll, skeletons, search clear, dependency updates and smaller fixes | #38 to #65 | done |
+| After v1 | Theme toggle, column sort, phone formats, mobile scroll, skeletons, search clear, dependency updates and smaller fixes | #38 to #65 (#58 was closed, replaced by #63) | done |
 | 18b to 18e | Pipeline drag and drop (ADR-0014) | #66 to #68, #71 to #73, #76 | done, except 18e Steps 2 and 4 (manual pass, real-app screenshots) |
 | After 18e | Breakpoints in rem, `.agent-notes` out of Prettier | #74, #75, #78 | done |
 | 26 | Hygiene audit | #33, then the audit of 2026-11-30 | findings presented, fixes in Task 27 |
