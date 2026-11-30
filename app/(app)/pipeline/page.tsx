@@ -14,6 +14,7 @@ import {
   serializeListQuery,
   toFilters,
 } from '@/lib/contracts/list-query';
+import { PIPELINE_PAGE_SIZE } from '@/lib/contracts/pipeline-sort';
 import { parsePipelineSorts } from '@/lib/contracts/pipeline-sort-schema';
 import { getContactFacets, getPipelineColumn } from '@/lib/data';
 import { todayIn } from '@/lib/dates/date-only';
@@ -32,9 +33,9 @@ export default async function PipelinePage({
   const filters = toFilters(query);
   const sorts = parsePipelineSorts(query);
   const [lead, active, closed, facets, tz, jar] = await Promise.all([
-    getPipelineColumn('lead', filters, 0, 50, sorts.lead),
-    getPipelineColumn('active', filters, 0, 50, sorts.active),
-    getPipelineColumn('closed', filters, 0, 50, sorts.closed),
+    getPipelineColumn('lead', filters, 0, PIPELINE_PAGE_SIZE, sorts.lead),
+    getPipelineColumn('active', filters, 0, PIPELINE_PAGE_SIZE, sorts.active),
+    getPipelineColumn('closed', filters, 0, PIPELINE_PAGE_SIZE, sorts.closed),
     getContactFacets(filters),
     getRequestTimeZone(),
     cookies(),

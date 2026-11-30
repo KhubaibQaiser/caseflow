@@ -1,10 +1,11 @@
 import type { ContactRow } from '@/lib/contracts/contact';
 import { STATUSES } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
+import { PIPELINE_PAGE_SIZE } from '@/lib/contracts/pipeline-sort';
 import type { PipelineSort } from '@/lib/contracts/pipeline-sort';
 import type { FollowUpTone } from '@/lib/dates/labels';
 
-export const PAGE_SIZE = 50;
+export const PAGE_SIZE = PIPELINE_PAGE_SIZE;
 
 /** A follow-up as the card shows it, with its place in the urgency order (0 overdue … 4 none). */
 export type FollowUpView = { tone: FollowUpTone; text: string; rank: number };
