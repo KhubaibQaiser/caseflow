@@ -356,12 +356,12 @@ function SheetDemo() {
         footer={
           <>
             <DialogClose asChild>
-              <Button variant="ghost" className="h-10 flex-1">
+              <Button variant="ghost" className="h-10 flex-5">
                 Cancel
               </Button>
             </DialogClose>
             <DialogClose asChild>
-              <Button variant="primary" className="h-10 flex-[1.4]">
+              <Button variant="primary" className="h-10 flex-7">
                 Apply
               </Button>
             </DialogClose>

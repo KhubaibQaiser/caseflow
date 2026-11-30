@@ -59,7 +59,7 @@ export function Segmented({
         {...groupErrorProps(groupId, error)}
         role="radiogroup"
         aria-labelledby={`${groupId}-label`}
-        className="bg-track inline-flex gap-0.5 self-start rounded-lg p-0.75 aria-invalid:shadow-[0_0_0_1px_var(--overdue)] forced-colors:aria-invalid:outline-2 forced-colors:aria-invalid:outline-solid"
+        className="bg-track inline-flex gap-0.5 self-start rounded-lg p-0.75 aria-invalid:shadow-invalid forced-colors:aria-invalid:outline-2 forced-colors:aria-invalid:outline-solid"
       >
         {options.map((option) => (
           <label

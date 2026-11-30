@@ -12,7 +12,7 @@ export const optionRow =
   'flex min-h-7 cursor-pointer items-center gap-2 text-13 text-ink has-disabled:cursor-not-allowed has-disabled:opacity-45';
 
 export const optionMark =
-  'shrink-0 cursor-[inherit] appearance-none border-2 border-control-border bg-surface transition-colors duration-150 checked:border-accent group-aria-invalid:not-checked:border-overdue';
+  'shrink-0 cursor-inherit appearance-none border-2 border-control-border bg-surface transition-colors duration-150 checked:border-accent group-aria-invalid:not-checked:border-overdue';
 
 /** Native checkbox; the whole row is the click target. */
 export function Checkbox({ label, count, className, ...props }: CheckboxProps) {

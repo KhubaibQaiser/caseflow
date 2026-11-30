@@ -159,6 +159,7 @@
   --shadow-raised: var(--raised);
   --shadow-overlay: var(--overlay);
   --shadow-lifted: var(--lifted);
+  --shadow-invalid: 0 0 0 1px var(--overdue);
   --radius-ctl: var(--r-ctl);
   --radius-surface: var(--r-surface);
   --radius-pill: var(--r-pill);
@@ -178,7 +179,7 @@
   --color-forced-disabled: GrayText;
 }
 
-/* Named values that need a function, a keyword or several declarations, so no theme token fits. */
+/* Utilities for values that need a function, a keyword or several declarations: no theme token fits. */
 /* Table columns: the fluid column cannot push past its track. */
 @utility grid-cols-fluid-auto {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -234,6 +235,14 @@
     var(--default-transition-timing-function)
   );
   transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+/* Inherit the row's cursor; a one-line flex shorthand for the pipeline card title. */
+@utility cursor-inherit {
+  cursor: inherit;
+}
+@utility flex-title {
+  flex: 1 1 6rem;
 }
 
 @theme {
