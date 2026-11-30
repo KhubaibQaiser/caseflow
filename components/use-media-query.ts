@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 export const subscribeMedia = (query: string) => (notify: () => void) => {
   const mq = window.matchMedia(query);
@@ -10,8 +10,10 @@ export const readMedia = (query: string) => window.matchMedia(query).matches;
 
 /** A media query's live answer. The server can't know, so `server` is what it renders until hydration. */
 export function useMediaQuery(query: string, server: boolean): boolean {
+  // One subscribe per query: a new function each render would make React drop and re-add the listener every time.
+  const subscribe = useMemo(() => subscribeMedia(query), [query]);
   return useSyncExternalStore(
-    subscribeMedia(query),
+    subscribe,
     () => readMedia(query),
     () => server,
   );
