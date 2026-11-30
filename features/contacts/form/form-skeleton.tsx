@@ -1,34 +1,13 @@
 import { stickyTop } from '@/components/shell/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
+import { FieldSkeleton } from './field-skeleton';
+
 const fieldset =
   'rounded-surface border-line bg-surface flex flex-col gap-3 border px-4 pb-4';
 
 // Stands in for the real legend, one line of text-13. It sits over the top border, as the legend does.
 const legend = <div className="text-13 -mt-px h-lh" />;
-
-// Label row (one line of text-13), 6px gap, then the control: the same 61.5px the real Field takes.
-function FieldSkeleton({
-  tall = false,
-  hint = false,
-  control,
-}: {
-  tall?: boolean;
-  hint?: boolean;
-  /** Replaces the full-width input block, e.g. the segmented control's 34px. */
-  control?: string;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="text-13 flex h-lh items-center">
-        <Skeleton className="h-3 w-24" />
-      </div>
-      <Skeleton className={control ?? (tall ? 'h-18 w-full' : 'h-9 w-full')} />
-      {tall && <Skeleton className="h-4.25 w-16" />}
-      {hint && <Skeleton className="h-4 w-24" />}
-    </div>
-  );
-}
 
 /**
  * Same footprint as the form, so nothing jumps when the contact arrives.
