@@ -15,7 +15,7 @@ import type { NoteDraft, NoteEditorHandle } from './use-note-editor';
 export type { NoteDraft, NoteEditorHandle };
 
 const toolClass =
-  'grid size-8 shrink-0 cursor-pointer max-md:size-10 place-items-center rounded-ctl text-ink-2 transition-colors duration-150 hover:bg-track hover:text-ink aria-pressed:bg-accent-soft aria-pressed:text-accent forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText] forced-colors:aria-pressed:forced-color-adjust-none';
+  'grid size-8 shrink-0 cursor-pointer max-md:size-10 place-items-center rounded-ctl text-ink-2 transition-colors duration-150 hover:bg-track hover:text-ink aria-pressed:bg-accent-soft aria-pressed:text-accent forced-colors:aria-pressed:bg-forced-selected forced-colors:aria-pressed:text-forced-on-selected forced-colors:aria-pressed:forced-color-adjust-none';
 
 type NoteEditorProps = {
   label: string;

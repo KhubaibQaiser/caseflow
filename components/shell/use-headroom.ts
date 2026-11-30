@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import type { RefObject } from 'react';
 
+import { MEDIA_REDUCED_MOTION, MEDIA_WIDE } from '../media';
+
 export type HeadroomState = { hidden: boolean; peak: number; lastY: number };
 
 const SLACK = 8;
@@ -42,7 +44,7 @@ export function useHeadroom(
   const [animated, setAnimated] = useState(true);
 
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mq = window.matchMedia(MEDIA_REDUCED_MOTION);
     const sync = () => setAnimated(!mq.matches);
     sync();
     mq.addEventListener('change', sync);
@@ -59,7 +61,7 @@ export function useHeadroom(
     };
     // Only a phone-width layout has a floating subheader; from md up nothing may hide.
     // md in rem, like the layout's max-md, so script and layout agree whatever the browser's default font size.
-    const wide = window.matchMedia('(min-width: 48rem)');
+    const wide = window.matchMedia(MEDIA_WIDE);
     let frame = 0;
     let keyboardUntil = 0;
     const update = () => {

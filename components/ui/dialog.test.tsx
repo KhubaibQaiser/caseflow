@@ -50,7 +50,7 @@ describe('DialogContent', () => {
     await user.click(screen.getByRole('button', { name: 'Cancel edit' }));
 
     expect(screen.getByRole('dialog')).toHaveClass(
-      'max-h-[calc(100dvh-32px)]',
+      'max-h-dialog',
       'overflow-y-auto',
     );
   });

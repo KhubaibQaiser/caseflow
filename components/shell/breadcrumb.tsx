@@ -37,7 +37,7 @@ export function Breadcrumb({
                   {c.label}
                 </Link>
               ) : (
-                <span aria-current="page" className="max-w-[40ch] truncate">
+                <span aria-current="page" className="max-w-breadcrumb truncate">
                   {c.label}
                 </span>
               )}
