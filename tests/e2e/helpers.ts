@@ -76,3 +76,14 @@ export async function axe(page: Page, within?: string) {
   if (within) builder.include(within);
   return builder.withTags(axeTags).analyze();
 }
+
+export const main = (page: Page) => page.getByRole('main');
+export const column = (page: Page, status: string) =>
+  main(page).getByRole('region', { name: new RegExp(`^${status}`) });
+export const count = async (page: Page, status: string) =>
+  Number(
+    (await column(page, status).getByRole('heading').innerText()).replace(
+      /\D/g,
+      '',
+    ),
+  );

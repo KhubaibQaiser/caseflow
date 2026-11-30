@@ -2,28 +2,18 @@ import { expect, test } from '@playwright/test';
 import type { Page, Request } from '@playwright/test';
 
 import { inDays, newContact, searchToken } from './data';
-import { axe, storage } from './helpers';
+import { axe, column, count, main, storage } from './helpers';
 
 // Drag and drop on the pipeline (ADR-0014). Runs as the seeded Admin; each test makes its own contacts and
 // filters the board to them with ?q=, so columns hold only this test's cards and the counts are exact.
 
 type Col = 'Lead' | 'Active' | 'Closed';
 
-const main = (page: Page) => page.getByRole('main');
-const column = (page: Page, status: Col) =>
-  main(page).getByRole('region', { name: new RegExp(`^${status}`) });
 // In main: the dragged copy is the same card again, in body, until its drop animation ends.
 const card = (page: Page, id: string) =>
   main(page).locator(`[data-card="${id}"]`);
 const inColumn = (page: Page, status: Col, id: string) =>
   column(page, status).locator(`[data-card="${id}"]`);
-const count = async (page: Page, status: Col) =>
-  Number(
-    (await column(page, status).getByRole('heading').innerText()).replace(
-      /\D/g,
-      '',
-    ),
-  );
 const copy = (page: Page) => page.locator('[data-drag-copy]');
 
 const token = () => searchToken('Drg');
