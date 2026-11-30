@@ -10,7 +10,9 @@ const Marker = z.object({ next: z.string(), at: z.number() });
 export function markReturn(next: string): void {
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ next, at: Date.now() }));
-  } catch {}
+  } catch {
+    // Storage can be blocked (private windows); the marker is a convenience, so skip it.
+  }
 }
 
 export function hasReturn(next: string | undefined): boolean {
@@ -22,6 +24,7 @@ export function hasReturn(next: string | undefined): boolean {
       m.success && m.data.next === next && Date.now() - m.data.at < MAX_AGE_MS
     );
   } catch {
+    // Storage can be blocked or hold junk; the marker is a convenience, so there is no return.
     return false;
   }
 }
@@ -29,5 +32,7 @@ export function hasReturn(next: string | undefined): boolean {
 export function clearReturn(): void {
   try {
     sessionStorage.removeItem(KEY);
-  } catch {}
+  } catch {
+    // Storage can be blocked (private windows); the marker is a convenience, so skip it.
+  }
 }

@@ -11,6 +11,7 @@ import { STATUS_LABEL } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
 import type { PipelineSort } from '@/lib/contracts/pipeline-sort';
 import type { Result } from '@/lib/contracts/result';
+import { logger } from '@/lib/logger';
 import { cn } from '@/utils/cn';
 
 import { useDelayedFlag } from '@/components/use-delayed-flag';
@@ -90,7 +91,10 @@ export function Column({
     setAnnounce('');
     const before = rows.length;
     focusFrom.current = before;
-    const loaded = await onLoadMore().catch(() => false);
+    const loaded = await onLoadMore().catch((e: unknown) => {
+      logger.error('load more contacts', e, { status });
+      return false;
+    });
     inflight.current = false;
     setLoading(false);
     if (loaded) setAnnounce(`More ${label} contacts loaded.`);

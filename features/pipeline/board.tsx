@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, lazy, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -21,6 +21,7 @@ import type {
 } from '@/lib/contracts/pipeline-sort';
 import type { Result } from '@/lib/contracts/result';
 import { Headroom } from '@/components/shell/headroom';
+import { useSessionExpired } from '@/components/use-session-expired';
 import { usePermission } from '@/lib/auth/permissions-context';
 
 import { useFiltersPanel } from '../contacts/filters/use-filters-panel';
@@ -83,7 +84,6 @@ function Results({
   onMove,
   onLoadMore,
 }: BoardProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams()?.toString();
   const [query, setQuery, isPending] = useListQuery();
@@ -92,10 +92,9 @@ function Results({
   const canMove = usePermission('contacts.write');
   const [tab, setTab] = useState<Status>('lead');
 
-  const expire = () =>
-    router.push(
-      `/login?reason=expired&next=${encodeURIComponent(pathname + (search ? `?${search}` : ''))}`,
-    );
+  const signInAgain = useSessionExpired();
+  // The filters ride along, so signing in again lands on the same view.
+  const expire = () => signInAgain(pathname + (search ? `?${search}` : ''));
   const { columns, move, append } = useBoardMoves(
     initial,
     onMove,

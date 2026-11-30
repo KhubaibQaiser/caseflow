@@ -39,8 +39,10 @@ import {
   STATUSES,
   type Status,
 } from '@/lib/contracts/enums';
+import { useSessionExpired } from '@/components/use-session-expired';
+import { attempt as attemptWrite } from '@/lib/attempt';
 import { markReturn } from '@/lib/auth/return-marker';
-import { fail, type Result } from '@/lib/contracts/result';
+import type { Result } from '@/lib/contracts/result';
 
 import { ConflictBanner, SaveFailedBanner } from './conflict-banner';
 import { NativeSelect } from './native-select';
@@ -132,6 +134,7 @@ const fieldset =
 export function ContactForm({ mode, initial, today, onSubmit }: Props) {
   const router = useRouter();
   const pathname = usePathname();
+  const expire = useSessionExpired();
   const [refreshing, startRefresh] = useTransition();
   const [banner, setBanner] = useState<Banner | null>(null);
   const [saving, setSaving] = useState(false);
@@ -204,12 +207,12 @@ export function ContactForm({ mode, initial, today, onSubmit }: Props) {
 
   const save = async (data: ContactInput) => {
     setBanner(null);
-    let result: Result<{ id: string }>;
-    try {
-      result = await onSubmit(data, stamp.current);
-    } catch {
-      result = fail('server', 'Network error.');
-    }
+    const result = await attemptWrite(
+      () => onSubmit(data, stamp.current),
+      'save contact',
+      'Network error.',
+      { mode, id: initial?.id },
+    );
     if (result.ok) {
       setLeaving(true);
       reset(form.getValues());
@@ -233,7 +236,7 @@ export function ContactForm({ mode, initial, today, onSubmit }: Props) {
         '',
       );
       markReturn(pathname); // tells /login that Back leads to this draft
-      router.push(`/login?reason=expired&next=${encodeURIComponent(pathname)}`);
+      expire();
     } else if (code === 'conflict') {
       setBanner({ kind: 'conflict' });
       startRefresh(() => router.refresh()); // fetch the newer copy for Reload and Overwrite

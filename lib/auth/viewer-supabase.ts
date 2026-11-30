@@ -15,6 +15,7 @@ import {
   type Permission,
   type Viewer,
 } from '@/lib/contracts/permissions';
+import { expiredSignInUrl } from '@/lib/auth/sign-in-url';
 import { createServerSupabase } from '@/lib/supabase/server';
 
 // Signed in, but no profiles row. The (app) layout renders the No access state
@@ -59,9 +60,7 @@ export async function requirePermission(
 ): Promise<Viewer> {
   const v = await getViewer();
   if (!v) {
-    const qs = new URLSearchParams(next ? { next } : {});
-    qs.set('reason', 'expired');
-    redirect(`/login?${qs}`);
+    redirect(expiredSignInUrl(next));
   }
   // forbidden() renders app/(app)/forbidden.tsx (experimental.authInterrupts).
   if (!v.permissions.includes(p)) forbidden();

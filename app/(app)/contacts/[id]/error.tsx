@@ -5,8 +5,8 @@ import { useTransition } from 'react';
 import { ButtonLink } from '@/components/ui/button-link';
 import { ErrorState } from '@/components/ui/error-state';
 
-import { reasonClass, useOffline } from '../../../error-content';
 import type { ReasonClass } from '../../../error-content';
+import { useErrorReason } from '../../../use-error-reason';
 
 const REASON: Record<ReasonClass, string> = {
   network: 'Check your connection and retry.',
@@ -22,7 +22,7 @@ export default function ContactError({
   error: unknown;
   retry: () => void;
 }) {
-  const offline = useOffline();
+  const reason = useErrorReason(error, 'render contact');
   const [retrying, startTransition] = useTransition();
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-4 py-10">
@@ -30,7 +30,7 @@ export default function ContactError({
       <ErrorState
         page
         title="This contact didn't load."
-        description={REASON[reasonClass(error, offline)]}
+        description={REASON[reason]}
         // retry() re-fetches the segment's server data; reset() would re-render the stale payload.
         onRetry={() => startTransition(() => retry())}
         retrying={retrying}
