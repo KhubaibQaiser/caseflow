@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { SignInSchema } from '@/lib/contracts/auth';
 import { fail, ok, zodFieldErrors, type Result } from '@/lib/contracts/result';
 import { resolveTimeZone } from '@/lib/dates/date-only';
+import { logger } from '@/lib/logger';
 import { createSignInClient } from '@/lib/supabase/admin';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { safeNext } from './safe-next';
@@ -49,6 +50,16 @@ export async function signInAction(
         { retryAfter: DEFAULT_RETRY_SECONDS },
       );
     }
+    // Code and status only: never the email.
+    logger.error(
+      'sign in',
+      error
+        ? (error.code ?? 'error without a code')
+        : 'no error and no session',
+      {
+        status: error?.status,
+      },
+    );
     return fail('server', 'Could not sign in. Try again.');
   }
 
@@ -58,7 +69,12 @@ export async function signInAction(
     access_token: data.session.access_token,
     refresh_token: data.session.refresh_token,
   });
-  if (sessionError) return fail('server', 'Could not sign in. Try again.');
+  if (sessionError) {
+    logger.error('store session', sessionError.code ?? 'unknown', {
+      status: sessionError.status,
+    });
+    return fail('server', 'Could not sign in. Try again.');
+  }
 
   const tz = formData.get('tz');
   (await cookies()).set(

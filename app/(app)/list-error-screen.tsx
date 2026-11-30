@@ -8,8 +8,8 @@ import { listFrame } from '@/features/contacts/list/frame';
 import { NewContactLink } from '@/features/contacts/list/new-contact-link';
 import { ResetOnNavigate } from '@/features/contacts/list/reset-on-navigate';
 
-import { reasonClass, useOffline } from '../error-content';
 import type { ReasonClass } from '../error-content';
+import { useErrorReason } from '../use-error-reason';
 
 // Lazy, so the route's first load doesn't carry a second copy of the toolbar for a screen that rarely shows.
 const ErrorToolbar = lazy(() =>
@@ -39,7 +39,7 @@ export function ListErrorScreen({
   reset,
   retry,
 }: ListErrorScreenProps) {
-  const offline = useOffline();
+  const kind = useErrorReason(error, `render ${title.toLowerCase()}`);
   const [retrying, startTransition] = useTransition();
   const reason: Record<ReasonClass, string> = {
     network: 'Check your connection and retry.',
@@ -60,7 +60,7 @@ export function ListErrorScreen({
       <div className={listFrame}>
         <ErrorState
           title={`${title} didn't load.`}
-          description={`${reason[reasonClass(error, offline)]} Your filters are kept.`}
+          description={`${reason[kind]} Your filters are kept.`}
           // retry() re-fetches the segment's server data, unlike reset() (spec 8.8, Next 16 error.js).
           onRetry={() => startTransition(() => retry())}
           retrying={retrying}

@@ -10,7 +10,7 @@ import type { Result } from '@/lib/contracts/result';
 import type { RichDoc } from '@/lib/contracts/rich-text-core';
 import { formatDateShort } from '@/lib/dates/labels';
 
-import { attempt, useReportFailure } from './action-result';
+import { attemptWrite, useReportFailure } from './action-result';
 import { ContactHeader } from './contact-header';
 import { DetailsList } from './details-list';
 import { FollowUpCard } from './follow-up-card';
@@ -52,7 +52,7 @@ export function ContactDetailView({
   };
 
   async function move(to: Status): Promise<Result<ContactRow>> {
-    const r = await attempt(() => onMove(to), 'move this contact');
+    const r = await attemptWrite(() => onMove(to), 'move this contact');
     if (r.ok) {
       setSaved({ from: contact.updatedAt, row: r.data });
       toast.success(`${contact.fullName} moved to ${STATUS_LABEL[to]}.`);
@@ -61,7 +61,10 @@ export function ContactDetailView({
   }
 
   async function reschedule(next: string | null): Promise<Result<ContactRow>> {
-    const r = await attempt(() => onReschedule(next), 'save the follow-up');
+    const r = await attemptWrite(
+      () => onReschedule(next),
+      'save the follow-up',
+    );
     if (r.ok) {
       setSaved({ from: contact.updatedAt, row: r.data });
       toast.success(

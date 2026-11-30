@@ -12,6 +12,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ContactDetail } from '@/lib/contracts/contact';
 import { fail, ok, type Result } from '@/lib/contracts/result';
+import { captureLogs } from '@/tests/log-sink';
 
 const push = vi.fn();
 const refresh = vi.fn();
@@ -25,6 +26,8 @@ vi.mock('@/components/ui/toaster', () => ({
 }));
 
 import { ContactForm } from './contact-form';
+
+const logs = captureLogs();
 
 const TODAY = '2026-11-17';
 const initial: ContactDetail = {
@@ -218,6 +221,11 @@ describe('ContactForm', () => {
     expect(await screen.findByText(/Save failed\./)).toBeVisible();
     expect(screen.getByRole('textbox', { name: /Full name/ })).toHaveValue(
       'Mari',
+    );
+    expect(logs.error).toHaveBeenCalledExactlyOnceWith(
+      'save contact',
+      expect.objectContaining({ message: 'offline' }),
+      { mode: 'edit', id: initial.id },
     );
   });
 

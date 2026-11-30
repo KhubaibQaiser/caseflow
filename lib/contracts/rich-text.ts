@@ -172,6 +172,7 @@ export function safeParseRichDoc(
     const p = RichDocSchema.safeParse(raw);
     return p.success ? { success: true, data: p.data } : { success: false };
   } catch {
+    // Hostile input can make the schema throw; it is rejected like any other invalid document.
     return { success: false };
   }
 }
@@ -198,6 +199,7 @@ export function parseRichNote(raw: unknown): RichNoteResult {
       };
     return { ok: true, doc: p.data, text };
   } catch {
+    // The document already passed the guarded parse; anything thrown past it is still rejected as input.
     return NOT_ALLOWED;
   }
 }

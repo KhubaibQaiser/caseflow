@@ -30,7 +30,15 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }));
 
+import { captureLogs } from '@/tests/log-sink';
+
 import { signInAction, signOutAction } from './actions';
+
+const logs = captureLogs();
+// What a tracker would receive, as one string: nothing the user typed may be in it.
+const logged = () => JSON.stringify(logs.error.mock.calls);
+const SECRETS = ['ana@firm.test', 'Ana@Firm.test', 'hunter2-secret'];
+const typed = { email: 'Ana@Firm.test', password: 'hunter2-secret' };
 
 const form = (o: Record<string, string>) => {
   const f = new FormData();
@@ -104,6 +112,64 @@ describe('signInAction', () => {
     });
     const r = await signInAction(null, form(good));
     expect(r).toMatchObject({ ok: false, error: { code: 'server' } });
+  });
+
+  it('logs a sign-in failure by code and status only, never the email or password', async () => {
+    m.signInWithPassword.mockResolvedValue({
+      data: { session: null },
+      // A real AuthError can carry the request in its message.
+      error: Object.assign(new Error(`bad request for ${typed.email}`), {
+        status: 500,
+        code: 'unexpected_failure',
+      }),
+    });
+    await signInAction(null, form(typed));
+    expect(logs.error).toHaveBeenCalledExactlyOnceWith(
+      'sign in',
+      'unexpected_failure',
+      { status: 500 },
+    );
+    for (const s of SECRETS) expect(logged()).not.toContain(s);
+  });
+
+  it('says which it was when the error has no code, or there is no error', async () => {
+    m.signInWithPassword.mockResolvedValueOnce({
+      data: { session: null },
+      error: Object.assign(new Error(typed.email), { status: 502 }),
+    });
+    await signInAction(null, form(typed));
+    m.signInWithPassword.mockResolvedValueOnce({
+      data: { session: null },
+      error: null,
+    });
+    await signInAction(null, form(typed));
+    expect(logs.error.mock.calls).toEqual([
+      ['sign in', 'error without a code', { status: 502 }],
+      ['sign in', 'no error and no session', { status: undefined }],
+    ]);
+    for (const s of SECRETS) expect(logged()).not.toContain(s);
+  });
+
+  it('logs a failed setSession by code and status only', async () => {
+    m.signInWithPassword.mockResolvedValue({
+      data: { session: { access_token: 'tok-a', refresh_token: 'tok-r' } },
+      error: null,
+    });
+    m.setSession.mockResolvedValue({
+      error: Object.assign(new Error(`cannot store for ${typed.email}`), {
+        status: 400,
+        code: 'session_not_found',
+      }),
+    });
+    const r = await signInAction(null, form(typed));
+    expect(r).toMatchObject({ ok: false, error: { code: 'server' } });
+    expect(logs.error).toHaveBeenCalledExactlyOnceWith(
+      'store session',
+      'session_not_found',
+      { status: 400 },
+    );
+    for (const s of [...SECRETS, 'tok-a', 'tok-r'])
+      expect(logged()).not.toContain(s);
   });
 
   it('forwards the rightmost x-forwarded-for entry and sends the normalised email', async () => {

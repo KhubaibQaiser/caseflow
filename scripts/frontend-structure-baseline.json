@@ -51,7 +51,7 @@
     "features/pipeline/board.tsx": 1
   },
   "componentHooks": {
-    "app/(app)/list-error-screen.tsx": 2,
+    "app/(app)/list-error-screen.tsx": 1,
     "app/error-content.tsx": 4,
     "components/shell/account-block.tsx": 1,
     "components/shell/account-menu.tsx": 1,
@@ -69,7 +69,7 @@
     "features/contacts/detail/contact-detail.tsx": 1,
     "features/contacts/detail/contact-header.tsx": 1,
     "features/contacts/detail/follow-up-card.tsx": 1,
-    "features/contacts/detail/notes.tsx": 4,
+    "features/contacts/detail/notes.tsx": 3,
     "features/contacts/form/conflict-banner.tsx": 1,
     "features/contacts/form/contact-form.tsx": 8,
     "features/contacts/list/contacts-table.tsx": 3,
@@ -82,7 +82,7 @@
     "features/contacts/list/sort-menu.tsx": 1,
     "features/contacts/list/toolbar.tsx": 3,
     "features/contacts/url-state.ts": 4,
-    "features/pipeline/board.tsx": 5,
+    "features/pipeline/board.tsx": 4,
     "features/pipeline/column.tsx": 1
   }
 }
