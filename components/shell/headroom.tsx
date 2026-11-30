@@ -1,12 +1,11 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/utils/cn';
 
 import { headroomLayout } from './headroom-layout';
-import { useHeadroom } from './use-headroom';
+import { useHeadroomBar } from './use-headroom-bar';
 
 /**
  * Below md: the page's subheader, stuck under the top bar. It slides up out of view on scroll down and back on
@@ -23,17 +22,7 @@ export function Headroom({
   children?: ReactNode;
   pin?: boolean;
 }) {
-  const root = useRef<HTMLDivElement>(null);
-  const measure = useCallback(
-    (el: HTMLElement) => {
-      const pinned = pin ? el.children[1] : null;
-      return pinned instanceof HTMLElement
-        ? pinned.offsetTop - parseFloat(getComputedStyle(el).paddingTop)
-        : el.offsetHeight;
-    },
-    [pin],
-  );
-  const { hidden, floating, animated } = useHeadroom(root, measure);
+  const { root, hidden, floating, animated } = useHeadroomBar(pin);
   // Pinned children stay reachable; only the title row is taken out of the tab order.
   const off = hidden ? ({ inert: true, 'aria-hidden': true } as const) : {};
   return (
