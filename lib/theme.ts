@@ -20,7 +20,7 @@ export const themeAttr = (t: Theme) => (t === 'system' ? undefined : t);
 /** The Set-Cookie-style string for document.cookie. Throws on a value outside the schema. */
 export function themeCookie(theme: Theme, secure: boolean): string {
   const v = ThemeSchema.parse(theme);
-  return cookieString(THEME_COOKIE, v, { secure, titled: true });
+  return cookieString(THEME_COOKIE, v, { secure });
 }
 
 export { themeLabel } from './theme-label';
