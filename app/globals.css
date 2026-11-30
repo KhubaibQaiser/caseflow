@@ -169,6 +169,9 @@
   --text-base: 16px;
   --text-xl: 20px;
   --text-2xl: 24px;
+  /* Line lengths for max-w-*: the breadcrumb's current page, and a contact's matter summary. */
+  --container-breadcrumb: 40ch;
+  --container-copy: 68ch;
   /* System colours for forced-colors mode: selected (Highlight and its text) and disabled (GrayText). */
   --color-forced-selected: Highlight;
   --color-forced-on-selected: HighlightText;

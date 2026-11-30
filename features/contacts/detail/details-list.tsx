@@ -64,7 +64,7 @@ export function DetailsList({
         </Row>
         <Row label="Matter summary">
           {summary ? (
-            <p className="m-0 max-w-[68ch] leading-relaxed wrap-anywhere whitespace-pre-wrap">
+            <p className="m-0 max-w-copy leading-relaxed wrap-anywhere whitespace-pre-wrap">
               {summary}
             </p>
           ) : (
