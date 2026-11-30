@@ -54,7 +54,7 @@ export function Sheet({
         <div className="flex-1 overflow-y-auto overscroll-contain p-4">
           {children}
         </div>
-        <footer className="border-line bg-surface flex gap-2 border-t px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <footer className="border-line bg-surface flex gap-2 border-t px-4 pt-3 pb-safe-3">
           {footer}
         </footer>
       </RadixDialog.Content>
