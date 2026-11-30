@@ -19,7 +19,7 @@ import {
   zodFieldErrors,
   type Result,
 } from '@/lib/contracts/result';
-import { assertPermission } from '@/lib/auth/viewer-supabase';
+import { assertPermission } from '@/lib/auth/viewer';
 import {
   getLiveContact,
   insertContact,

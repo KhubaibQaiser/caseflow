@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 
-import { assertPermission } from '@/lib/auth/viewer-supabase';
+import { assertPermission } from '@/lib/auth/viewer';
 import { FiltersSchema } from '@/lib/contracts/filters';
 import { PipelineSortSchema } from '@/lib/contracts/pipeline-sort-schema';
 import { fail, ok } from '@/lib/contracts/result';
