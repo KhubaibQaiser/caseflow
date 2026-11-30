@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMedia } from '@/tests/stub-media';
+
 import { BoardDrag } from './board-drag';
 import { DraggableCard } from './draggable-card';
 import { pipelineRow } from './test-utils';
@@ -10,12 +12,6 @@ const frames = () =>
   new Promise<void>((done) =>
     requestAnimationFrame(() => requestAnimationFrame(() => done())),
   );
-const screenIs = (wide: boolean) =>
-  vi.stubGlobal('matchMedia', () => ({
-    matches: wide,
-    addEventListener() {},
-    removeEventListener() {},
-  }));
 
 function board(canMove: boolean) {
   return render(
@@ -36,7 +32,7 @@ describe('DraggableCard', () => {
     ['a Viewer', false, true],
     ['a narrow screen', true, false],
   ])('for %s the card stays a plain list item', async (_who, canMove, wide) => {
-    screenIs(wide);
+    stubMedia(wide);
     board(canMove);
     await frames();
     const card = screen.getByRole('listitem');
@@ -46,7 +42,7 @@ describe('DraggableCard', () => {
   });
 
   it('where cards drag, the Drag button carries the drag semantics and the card stays a list item', async () => {
-    screenIs(true);
+    stubMedia(true);
     board(true);
     await frames();
     const card = screen.getByRole('listitem');
@@ -58,7 +54,7 @@ describe('DraggableCard', () => {
   });
 
   it('a card that stops dragging goes back to a plain list item', async () => {
-    screenIs(true);
+    stubMedia(true);
     const { rerender } = board(true);
     await frames();
     rerender(

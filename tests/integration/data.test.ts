@@ -40,8 +40,8 @@ import {
   adminClient,
   anonClient,
   anonSignedIn,
+  ensureNoProfileUser,
   localConfig,
-  PASSWORD,
   resetData,
   serviceClient,
   viewerClient,
@@ -292,14 +292,7 @@ describe('getViewer and permissions', () => {
 
 describe('viewer edge cases', () => {
   it('signed in without a profile throws NoProfileError and never redirects', async () => {
-    const svc = serviceClient();
-    const made = await svc.auth.admin.createUser({
-      email: 'it-noprofile@caseflow.test',
-      password: PASSWORD,
-      email_confirm: true,
-    });
-    if (made.error && !/already/i.test(made.error.message)) throw made.error;
-    current = await anonSignedIn('it-noprofile@caseflow.test');
+    current = await anonSignedIn(await ensureNoProfileUser());
     await expect(getViewer()).rejects.toBeInstanceOf(NoProfileError);
     await expect(requirePermission('contacts.read')).rejects.toBeInstanceOf(
       NoProfileError,

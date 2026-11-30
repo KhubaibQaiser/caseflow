@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { settleAnimations } from './helpers';
+import { axeTags, settleAnimations } from './helpers';
 
 const scrollTo = (page: Page, y: number) =>
   page.evaluate((top) => window.scrollTo(0, top), y);
@@ -111,7 +111,7 @@ test.describe('mobile scroll behaviour', () => {
         expect(await overflow()).toBe(false);
         // A card half under a stuck bar reads as "obscured" to target-size at any offset; the content scrolls.
         const { violations } = await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .withTags(axeTags)
           .disableRules(['target-size'])
           .analyze();
         expect(

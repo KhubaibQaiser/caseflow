@@ -2,6 +2,8 @@ import { Feedback } from '@dnd-kit/dom';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMedia } from '@/tests/stub-media';
+
 import {
   WIDE_BOARD,
   asStatus,
@@ -93,11 +95,7 @@ describe('the drop animation', () => {
   // dnd-kit flies the copy back to the source card. After a move that card has left its column, and a removed
   // element measures 0 by 0 at the window's top-left corner, so the copy must not fly anywhere.
   function drop(target: string | null, canceled = false, reduced = false) {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: reduced && query.includes('reduced-motion'),
-      addEventListener() {},
-      removeEventListener() {},
-    }));
+    stubMedia((query) => reduced && query.includes('reduced-motion'));
     const { result } = renderHook(() =>
       useBoardDrag({ canMove: true, onMove: vi.fn() }),
     );

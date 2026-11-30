@@ -2,6 +2,8 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
+import { mediaQueryList } from './stub-media';
+
 // Vitest runs without globals, so Testing Library cannot register cleanup itself.
 afterEach(cleanup);
 
@@ -42,9 +44,4 @@ Range.prototype.getClientRects ??= () =>
 document.elementFromPoint ??= () => null;
 
 // jsdom has no matchMedia; the theme toggle reads prefers-color-scheme. Light unless a test stubs it.
-window.matchMedia ??= ((query: string) => ({
-  matches: false,
-  media: query,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-})) as unknown as typeof window.matchMedia;
+window.matchMedia ??= (query: string) => mediaQueryList(query, false);
