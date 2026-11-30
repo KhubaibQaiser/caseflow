@@ -1,7 +1,6 @@
 {
   "arbitrary": {
-    "app/(app)/contacts/[id]/(detail)/loading.tsx": 8,
-    "app/(app)/pipeline/loading.tsx": 1,
+    "app/(app)/contacts/[id]/(detail)/loading.tsx": 1,
     "app/dev/components/gallery.tsx": 2,
     "components/shell/breadcrumb.tsx": 1,
     "components/shell/footer-bar.ts": 1,
@@ -24,7 +23,6 @@
     "features/contacts/detail/note-editor.tsx": 2,
     "features/contacts/filters/filters-panel.tsx": 1,
     "features/contacts/form/form-page.tsx": 1,
-    "features/contacts/form/form-skeleton.tsx": 3,
     "features/contacts/list/frame.ts": 1,
     "features/contacts/list/pagination.tsx": 2,
     "features/contacts/list/quick-views.tsx": 3,
