@@ -23,7 +23,9 @@ export async function createServerSupabase(): Promise<
           list.forEach(({ name, value, options }) =>
             store.set(name, value, options),
           );
-        } catch {}
+        } catch {
+          // Expected in a Server Component, as above.
+        }
       },
     },
   });

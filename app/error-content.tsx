@@ -5,6 +5,8 @@ import { useSyncExternalStore, useTransition } from 'react';
 
 import { ButtonLink } from '@/components/ui/button-link';
 import { ErrorState } from '@/components/ui/error-state';
+import { useLogError } from '@/components/use-log-error';
+import { digestOf } from '@/lib/digest-of';
 
 // Chrome, Firefox and Safari wordings of a fetch that never reached the server.
 const NETWORK = /failed to fetch|networkerror|load failed/i;
@@ -37,15 +39,6 @@ const REASON: Record<ReasonClass, string> = {
   unexpected: 'Unexpected error. Retry, or start again from contacts.',
 };
 
-// Server Component errors arrive with a digest that matches the server log.
-function digestOf(error: unknown) {
-  return error instanceof Error &&
-    'digest' in error &&
-    typeof error.digest === 'string'
-    ? error.digest
-    : undefined;
-}
-
 export const useOffline = () =>
   useSyncExternalStore(
     subscribe,
@@ -63,6 +56,7 @@ export function ErrorContent({
 }) {
   const router = useRouter();
   const [retrying, startTransition] = useTransition();
+  useLogError(error, 'render page');
   const digest = digestOf(error);
   const offline = useOffline();
 

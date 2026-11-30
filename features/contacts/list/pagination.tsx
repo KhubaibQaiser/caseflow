@@ -5,6 +5,7 @@ import ChevronLeft from 'lucide-react/icons/chevron-left';
 import ChevronRight from 'lucide-react/icons/chevron-right';
 import type { MouseEvent } from 'react';
 
+import { MEDIA_WIDE } from '@/components/media';
 import { PAGE_SIZES, serializeListQuery } from '@/lib/contracts/list-query';
 import { cn } from '@/utils/cn';
 
@@ -37,7 +38,7 @@ function revealResults() {
     if (!el.closest('[data-results-scroll]')) {
       // Phone: the cards scroll with the page, so back to the very top, under the subheader.
       // md in rem, like the layout's max-md, so script and layout agree whatever the browser's default font size.
-      if (window.matchMedia('(min-width: 48rem)').matches)
+      if (window.matchMedia(MEDIA_WIDE).matches)
         el.scrollIntoView?.({ block: 'start' });
       else window.scrollTo({ top: 0 });
     }

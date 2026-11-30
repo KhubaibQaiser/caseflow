@@ -25,6 +25,8 @@ export type Result<T> =
       };
     };
 
+export type Failure = Extract<Result<never>, { ok: false }>['error'];
+
 export function ok<T>(data: T): Result<T> {
   return { ok: true, data };
 }

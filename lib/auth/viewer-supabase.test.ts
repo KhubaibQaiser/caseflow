@@ -35,7 +35,7 @@ describe('requirePermission without a session', () => {
     await expect(
       requirePermission('contacts.read', '/contacts?q=a&b'),
     ).rejects.toThrow(
-      'REDIRECT /login?next=%2Fcontacts%3Fq%3Da%26b&reason=expired',
+      'REDIRECT /login?reason=expired&next=%2Fcontacts%3Fq%3Da%26b',
     );
   });
 

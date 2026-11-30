@@ -20,11 +20,25 @@ import {
   type Result,
 } from '@/lib/contracts/result';
 import { urgencyOf } from '@/lib/dates/urgency';
+import { logger } from '@/lib/logger';
 import type { Database } from '@/lib/supabase/database.types';
 import { contactFields, type DbContact } from './contact-row';
 
 type Db = SupabaseClient<Database>;
-type PgError = { code?: string };
+type PgError = { code?: string; message?: string };
+
+// Paths and issue codes only: an issue's message can echo the value.
+function logInvalid(
+  operation: string,
+  error: { issues: { path: PropertyKey[]; code: string }[] },
+) {
+  logger.error(
+    operation,
+    error.issues
+      .map((i) => `${i.path.map(String).join('.')}:${i.code}`)
+      .join(', '),
+  );
+}
 
 // The message never carries row data.
 function mapError(e: PgError): Result<never> {
@@ -38,6 +52,13 @@ function mapError(e: PgError): Result<never> {
     case '22P02': // malformed uuid
       return fail('not_found', CONTACT_GONE_MESSAGE);
     default:
+      // Code and message only: details and hint can hold row values. A data exception (class 22)
+      // echoes the offending value in its message, so that class logs the code alone.
+      logger.error(
+        'run database query',
+        e.code?.startsWith('22') ? undefined : e.message,
+        { code: e.code },
+      );
       return fail('server', SERVER_ERROR_MESSAGE);
   }
 }
@@ -50,7 +71,9 @@ function toRow(r: DbContact, today: string): Result<ContactRow> {
     ...contactFields(r),
     ...urgencyOf(r.status, r.follow_up_on, today),
   });
-  return p.success ? ok(p.data) : fail('server', SERVER_ERROR_MESSAGE);
+  if (p.success) return ok(p.data);
+  logInvalid('read updated contact', p.error);
+  return fail('server', SERVER_ERROR_MESSAGE);
 }
 
 const toColumns = (i: ContactInput) => ({
@@ -180,5 +203,7 @@ export async function insertNote(
     createdAt: data.created_at,
     author: { name: author.displayName, role: author.role },
   });
-  return p.success ? ok(p.data) : fail('server', SERVER_ERROR_MESSAGE);
+  if (p.success) return ok(p.data);
+  logInvalid('read saved note', p.error);
+  return fail('server', SERVER_ERROR_MESSAGE);
 }

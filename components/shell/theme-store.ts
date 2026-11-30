@@ -1,3 +1,5 @@
+import { MEDIA_DARK } from '../media';
+import { readMedia, subscribeMedia } from '../use-media-query';
 import type { Theme } from '@/lib/theme-label';
 
 // The html attribute is the source of truth, so every mounted toggle (top bar and corner) agrees.
@@ -13,10 +15,5 @@ export const readTheme = (): Theme => {
   return t === 'light' || t === 'dark' ? t : 'system';
 };
 
-const DARK_MQ = '(prefers-color-scheme: dark)';
-export const subscribeDark = (cb: () => void) => {
-  const mq = matchMedia(DARK_MQ);
-  mq.addEventListener('change', cb);
-  return () => mq.removeEventListener('change', cb);
-};
-export const readDark = () => matchMedia(DARK_MQ).matches;
+export const subscribeDark = subscribeMedia(MEDIA_DARK);
+export const readDark = () => readMedia(MEDIA_DARK);
