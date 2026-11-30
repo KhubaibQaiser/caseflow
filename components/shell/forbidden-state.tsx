@@ -2,6 +2,7 @@ import Lock from 'lucide-react/icons/lock';
 
 import { ButtonLink } from '@/components/ui/button-link';
 import { EmptyState } from '@/components/ui/empty-state';
+import { PageState } from '@/components/ui/page-state';
 
 /** The whole page, for a Viewer who reached a write screen. Rendered by the server, not hidden by the UI. */
 export function ForbiddenState({
@@ -16,7 +17,7 @@ export function ForbiddenState({
   backLabel: string;
 }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+    <PageState>
       <title>Not allowed · Caseflow</title>
       <EmptyState
         page
@@ -29,6 +30,6 @@ export function ForbiddenState({
           </ButtonLink>
         }
       />
-    </div>
+    </PageState>
   );
 }

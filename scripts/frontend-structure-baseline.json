@@ -12,8 +12,6 @@
     "components/ui/date-picker.tsx": 2,
     "components/ui/dialog.tsx": 2,
     "components/ui/dropdown-menu.tsx": 4,
-    "components/ui/empty-state.tsx": 2,
-    "components/ui/error-state.tsx": 1,
     "components/ui/segmented.tsx": 4,
     "components/ui/sheet.tsx": 1,
     "components/ui/skeleton.tsx": 1,

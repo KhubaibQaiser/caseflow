@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { EmptyState } from './empty-state';
 import { ErrorState } from './error-state';
 
-const action = <a href="/contacts">Back</a>;
+const action = <span>Back</span>;
 
 describe('EmptyState and ErrorState markup', () => {
   it.each([true, false])('EmptyState page=%s', (page) => {

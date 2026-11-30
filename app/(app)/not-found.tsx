@@ -3,6 +3,7 @@ import RouteOff from 'lucide-react/icons/route-off';
 
 import { ButtonLink } from '@/components/ui/button-link';
 import { EmptyState } from '@/components/ui/empty-state';
+import { PageState } from '@/components/ui/page-state';
 
 import { RequestedPath } from './requested-path';
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: TITLE };
 // Unknown URLs land here through [...missing], so they render inside the app shell.
 export default function NotFound() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+    <PageState>
       {/* ponytail: Next 16.4 swaps the metadata title back to the page's on hydration; this keeps it. Drop if fixed upstream. */}
       <title>{TITLE}</title>
       <EmptyState
@@ -38,6 +39,6 @@ export default function NotFound() {
           </div>
         }
       />
-    </div>
+    </PageState>
   );
 }
