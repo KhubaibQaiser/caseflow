@@ -1,15 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 import { editBehindBack, newContact } from './data';
-import { settleAnimations, storage } from './helpers';
-
-const axe = async (page: import('@playwright/test').Page) => {
-  await settleAnimations(page);
-  return new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-};
+import { axe, storage } from './helpers';
 
 test('an empty submit lists every error and focuses the summary', async ({
   page,

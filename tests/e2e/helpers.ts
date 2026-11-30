@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
 export type Role = 'admin' | 'viewer';
@@ -63,4 +64,15 @@ export async function openThemeMenu(page: Page) {
   const button = page.getByRole('button', { name: /^Theme/ });
   await expect(button).toHaveAttribute('aria-haspopup', 'menu');
   await button.click();
+}
+
+// The WCAG tags every axe run in the suite checks.
+export const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+// Runs axe once animations have settled; `within` limits it to one subtree.
+export async function axe(page: Page, within?: string) {
+  await settleAnimations(page);
+  const builder = new AxeBuilder({ page });
+  if (within) builder.include(within);
+  return builder.withTags(axeTags).analyze();
 }

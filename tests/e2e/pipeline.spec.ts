@@ -1,19 +1,11 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { inDays, newContact, searchToken } from './data';
-import { settleAnimations, storage } from './helpers';
+import { axe, storage } from './helpers';
 
 // Runs signed in as the seeded Admin (global setup) on real data: moves, notes and paging are real round trips.
 // A test that moves a card makes its own contact, so other specs' counts and rows are not disturbed.
-const axe = async (page: Page) => {
-  await settleAnimations(page);
-  return new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-};
-
 // Taps before hydration do nothing (the menu and tabs are client code), so wait for the page to settle.
 async function board(page: Page, url: string) {
   await page.goto(url);

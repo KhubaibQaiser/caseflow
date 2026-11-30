@@ -1,20 +1,12 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { newContact, searchToken } from './data';
-import { settleAnimations, storage } from './helpers';
+import { axe, settleAnimations, storage } from './helpers';
 
 // Seeded data: 2,500 contacts. Specs that create a contact (this one, the form, detail) share the database, so a total
 // reads "2,5nn" rather than exactly 2,500.
 const TOTAL = '2,5\\d\\d';
-const axe = async (page: Page) => {
-  await settleAnimations(page);
-  return new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-};
-
 // Scoped to main: while the page streams in, React parks a hidden copy outside it (role queries skip it, text queries don't).
 const main = (page: Page) => page.getByRole('main');
 const table = (page: Page) => page.getByRole('table');
