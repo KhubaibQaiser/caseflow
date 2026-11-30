@@ -2,6 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { stubMedia } from '@/tests/stub-media';
+
 import { Pagination, pageItems } from './pagination';
 import { wrapper } from './test-utils';
 
@@ -68,12 +70,7 @@ describe('Pagination', () => {
       };
       window.HTMLElement.prototype.scrollIntoView = spies.scrollIntoView;
       window.scrollTo = spies.scrollTo;
-      vi.stubGlobal('matchMedia', (q: string) => ({
-        matches: wide && q.includes('min-width'),
-        media: q,
-        addEventListener() {},
-        removeEventListener() {},
-      }));
+      stubMedia((q) => wide && q.includes('min-width'));
       render(
         <>
           <h2 data-results-focus tabIndex={-1}>
@@ -94,14 +91,9 @@ describe('Pagination', () => {
     const user = userEvent.setup();
     const queries: string[] = [];
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
-    vi.stubGlobal('matchMedia', (q: string) => {
+    stubMedia((q) => {
       queries.push(q);
-      return {
-        matches: q === '(min-width: 48rem)',
-        media: q,
-        addEventListener() {},
-        removeEventListener() {},
-      };
+      return q === '(min-width: 48rem)';
     });
     render(
       <>

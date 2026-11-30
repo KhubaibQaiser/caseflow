@@ -2,6 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMedia } from '@/tests/stub-media';
+
 import { fail, ok } from '@/lib/contracts/result';
 import { FACETS, wrapper } from '@/features/contacts/list/test-utils';
 
@@ -21,11 +23,7 @@ import type { Columns } from './rows';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubGlobal('matchMedia', () => ({
-    matches: true,
-    addEventListener() {},
-    removeEventListener() {},
-  }));
+  stubMedia(true);
 });
 
 const cols = (): Columns => ({

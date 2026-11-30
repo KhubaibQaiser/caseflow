@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 import { newContact } from './data';
-import { settleAnimations, storage, openThemeMenu } from './helpers';
+import { axeTags, openThemeMenu, settleAnimations, storage } from './helpers';
 
 // axe finds no serious or critical issue on any screen, signed in as each role. (The per-screen specs
 // already assert zero violations in their own states; this is the one place that walks every screen.)
@@ -26,7 +26,7 @@ for (const scheme of ['light', 'dark'] as const) {
           await page.waitForLoadState('networkidle');
           await settleAnimations(page);
           const { violations } = await new AxeBuilder({ page })
-            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .withTags(axeTags)
             .analyze();
           const bad = violations.filter(
             (v) => v.impact === 'serious' || v.impact === 'critical',
@@ -44,7 +44,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.goto('/login');
       await settleAnimations(page);
       const { violations } = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .withTags(axeTags)
         .analyze();
       expect(
         violations.filter(
@@ -64,7 +64,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('menuitemradio')).toHaveCount(3);
       await settleAnimations(page);
       const { violations } = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .withTags(axeTags)
         .analyze();
       expect(
         violations.filter(

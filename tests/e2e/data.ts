@@ -53,9 +53,8 @@ type NewContact = {
 
 export async function newContact(over: NewContact = {}) {
   const { db, userId } = await admin();
-  const fullName =
-    over.name ?? `E2E Client ${Math.random().toString(36).slice(2, 8)}`;
-  const email = `${Math.random().toString(36).slice(2, 10)}@example.test`;
+  const fullName = over.name ?? `E2E Client ${searchToken('', 6)}`;
+  const email = `${searchToken('', 10)}@example.test`;
   const phone = '+12125550199';
   const { data, error } = await db
     .from('contacts')
