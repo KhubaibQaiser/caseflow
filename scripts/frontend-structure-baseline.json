@@ -22,7 +22,6 @@
     "features/contacts/detail/contact-detail.tsx": 1,
     "features/contacts/detail/details-list.tsx": 3,
     "features/contacts/detail/note-editor.tsx": 2,
-    "features/contacts/filters/filters-panel.tsx": 1,
     "features/contacts/form/form-page.tsx": 1,
     "features/contacts/form/form-skeleton.tsx": 3,
     "features/contacts/list/frame.ts": 1,

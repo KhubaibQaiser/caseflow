@@ -39,14 +39,14 @@ export function FiltersPanel(props: FiltersPanelProps) {
 
   const footer = (
     <>
-      <Button variant="ghost" onClick={cancel} className="flex-1 max-lg:h-10">
+      <Button variant="ghost" onClick={cancel} className="flex-5 max-lg:h-10">
         Cancel
       </Button>
       <Button
         variant="primary"
         onClick={apply}
         disabledReason={blocked}
-        className="flex-[1.4] max-lg:h-10"
+        className="flex-7 max-lg:h-10"
       >
         Apply
       </Button>
