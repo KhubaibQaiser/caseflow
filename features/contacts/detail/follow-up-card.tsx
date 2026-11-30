@@ -1,16 +1,15 @@
 'use client';
 
-import { Suspense, lazy, useRef, useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { UrgencyPill } from '@/components/ui/pill';
-import { usePermission } from '@/lib/auth/permissions-context';
 import type { ContactRow } from '@/lib/contracts/contact';
 import type { Result } from '@/lib/contracts/result';
-import { followUpView, formatDateShort } from '@/lib/dates/labels';
 
 import { VIEWER_EDIT_REASON } from '../reasons';
 import { Panel } from './panel';
+import { useFollowUpCard } from './use-follow-up-card';
 
 // The calendar (react-day-picker) is a third of the route's JS and only a click away from needed.
 const load = () => import('@/components/ui/date-picker');
@@ -31,34 +30,14 @@ export function FollowUpCard({
   today,
   onReschedule,
 }: FollowUpCardProps) {
-  const canWrite = usePermission('contacts.write');
-  const [pending, setPending] = useState(false);
+  const { canWrite, pending, tone, urgent, date, pill, save } = useFollowUpCard(
+    contact,
+    today,
+    onReschedule,
+  );
   // Set by the first click: the picker mounts already open once its code lands.
   const [armed, setArmed] = useState(false);
-  const inflight = useRef(false);
   const { followUpOn, status } = contact;
-  const view = followUpView(contact, today);
-  const date = followUpOn ? formatDateShort(followUpOn, today) : null;
-  const urgent = view.tone === 'overdue' || view.tone === 'today';
-  // Closed rows keep their date but are never flagged, so say it is only history.
-  const lead = followUpOn && followUpOn < today ? 'Was due' : 'Due';
-  const pill = !followUpOn
-    ? 'No follow-up set'
-    : urgent
-      ? view.text
-      : `${lead} ${view.text}`;
-
-  async function save(next: string | null) {
-    if (inflight.current) return;
-    inflight.current = true;
-    setPending(true);
-    try {
-      await onReschedule(next);
-    } finally {
-      inflight.current = false;
-      setPending(false);
-    }
-  }
 
   const reschedule = (busy: boolean, onClick?: () => void) => (
     <Button
@@ -77,7 +56,7 @@ export function FollowUpCard({
   return (
     <Panel title="Follow-up">
       <div className="text-13 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <UrgencyPill tone={followUpOn ? view.tone : 'none'} text={pill} />
+        <UrgencyPill tone={followUpOn ? tone : 'none'} text={pill} />
         {urgent && date && <span className="tnum">Due {date}</span>}
         <div className="ml-auto">
           {canWrite ? (

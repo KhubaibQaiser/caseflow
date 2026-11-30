@@ -1,25 +1,9 @@
 {
   "arbitrary": {},
   "multipleComponents": {
-    "app/(app)/contacts/[id]/(detail)/loading.tsx": 2,
-    "app/dev/components/gallery.tsx": 10,
-    "components/shell/account-block.tsx": 2,
-    "components/ui/date-picker.tsx": 1,
-    "components/ui/dialog.tsx": 1,
-    "components/ui/dropdown-menu.tsx": 4,
-    "components/ui/field.tsx": 1,
-    "components/ui/phone-input.tsx": 2,
-    "components/ui/pill.tsx": 1,
-    "features/auth/login-form.tsx": 1,
-    "features/contacts/detail/details-list.tsx": 1,
-    "features/contacts/detail/notes.tsx": 1,
-    "features/contacts/form/conflict-banner.tsx": 2,
-    "features/contacts/form/form-skeleton.tsx": 1,
-    "features/pipeline/board.tsx": 1
+    "components/shell/account-block.tsx": 2
   },
   "componentHooks": {
-    "app/(app)/list-error-screen.tsx": 1,
-    "app/error-content.tsx": 4,
     "components/shell/account-block.tsx": 1,
     "components/shell/account-menu.tsx": 1,
     "components/shell/account-trigger.tsx": 1,
@@ -27,18 +11,6 @@
     "components/shell/sidebar.tsx": 1,
     "components/shell/tab-bar.tsx": 2,
     "components/shell/theme-toggle.tsx": 2,
-    "components/shell/timezone-sync.tsx": 2,
-    "components/ui/date-picker.tsx": 1,
-    "components/ui/field.tsx": 1,
-    "components/ui/phone-input.tsx": 3,
-    "components/ui/textarea.tsx": 1,
-    "features/auth/login-form.tsx": 8,
-    "features/contacts/detail/contact-detail.tsx": 1,
-    "features/contacts/detail/contact-header.tsx": 1,
-    "features/contacts/detail/follow-up-card.tsx": 1,
-    "features/contacts/detail/notes.tsx": 3,
-    "features/contacts/form/conflict-banner.tsx": 1,
-    "features/pipeline/board.tsx": 4,
-    "features/pipeline/column.tsx": 1
+    "components/shell/timezone-sync.tsx": 2
   }
 }

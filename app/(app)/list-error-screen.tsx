@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, lazy, useTransition } from 'react';
+import { Suspense, lazy } from 'react';
 
 import { PageHeader } from '@/components/shell/page-header';
 import { ErrorState } from '@/components/ui/error-state';
@@ -8,8 +8,9 @@ import { listFrame } from '@/features/contacts/list/frame';
 import { NewContactLink } from '@/features/contacts/list/new-contact-link';
 import { ResetOnNavigate } from '@/features/contacts/list/reset-on-navigate';
 
-import type { ReasonClass } from '../error-content';
+import type { ReasonClass } from '../reason-class';
 import { useErrorReason } from '../use-error-reason';
+import { useErrorRetry } from '../use-error-retry';
 
 // Lazy, so the route's first load doesn't carry a second copy of the toolbar for a screen that rarely shows.
 const ErrorToolbar = lazy(() =>
@@ -40,7 +41,8 @@ export function ListErrorScreen({
   retry,
 }: ListErrorScreenProps) {
   const kind = useErrorReason(error, `render ${title.toLowerCase()}`);
-  const [retrying, startTransition] = useTransition();
+  // retry() re-fetches the segment's server data, unlike reset() (spec 8.8, Next 16 error.js).
+  const { retrying, onRetry } = useErrorRetry(retry);
   const reason: Record<ReasonClass, string> = {
     network: 'Check your connection and retry.',
     server: "The server didn't respond.",
@@ -61,8 +63,7 @@ export function ListErrorScreen({
         <ErrorState
           title={`${title} didn't load.`}
           description={`${reason[kind]} Your filters are kept.`}
-          // retry() re-fetches the segment's server data, unlike reset() (spec 8.8, Next 16 error.js).
-          onRetry={() => startTransition(() => retry())}
+          onRetry={onRetry}
           retrying={retrying}
         />
       </div>
