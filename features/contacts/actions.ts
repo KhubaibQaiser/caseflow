@@ -11,7 +11,13 @@ import {
 import { STATUSES, type Status } from '@/lib/contracts/enums';
 import type { Permission } from '@/lib/contracts/permissions';
 import { parseRichNote } from '@/lib/contracts/rich-text';
-import { fail, ok, zodFieldErrors, type Result } from '@/lib/contracts/result';
+import {
+  CONTACT_GONE_MESSAGE,
+  fail,
+  ok,
+  zodFieldErrors,
+  type Result,
+} from '@/lib/contracts/result';
 import { assertPermission } from '@/lib/auth/viewer-supabase';
 import {
   getLiveContact,
@@ -27,7 +33,7 @@ import { createServerSupabase } from '@/lib/supabase/server';
 
 const Id = z.uuid();
 const Stamp = z.iso.datetime({ offset: true });
-const gone = () => fail('not_found', 'That contact no longer exists.');
+const gone = () => fail('not_found', CONTACT_GONE_MESSAGE);
 const invalid = (fieldErrors: Record<string, string>) =>
   fail('validation', 'Fix the highlighted fields.', { fieldErrors });
 

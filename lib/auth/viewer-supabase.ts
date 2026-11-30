@@ -6,6 +6,7 @@ import {
   fail,
   FORBIDDEN_MESSAGE,
   ok,
+  UNAUTHORIZED_MESSAGE,
   type Result,
 } from '@/lib/contracts/result';
 import {
@@ -76,7 +77,7 @@ export async function assertPermission(p: Permission): Promise<Result<Viewer>> {
       return fail('forbidden', "Your account isn't set up yet. Ask an admin.");
     throw e;
   }
-  if (!v) return fail('unauthorized', 'Sign in again to continue.');
+  if (!v) return fail('unauthorized', UNAUTHORIZED_MESSAGE);
   if (!v.permissions.includes(p)) return fail('forbidden', FORBIDDEN_MESSAGE);
   return ok(v);
 }

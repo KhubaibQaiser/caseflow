@@ -13,9 +13,10 @@ import type { Role } from '@/lib/contracts/permissions';
 import {
   fail,
   FORBIDDEN_MESSAGE,
-  NOT_FOUND_MESSAGE,
+  CONTACT_GONE_MESSAGE,
   ok,
   SERVER_ERROR_MESSAGE,
+  UNAUTHORIZED_MESSAGE,
   type Result,
 } from '@/lib/contracts/result';
 import { urgencyOf } from '@/lib/dates/urgency';
@@ -33,9 +34,9 @@ function mapError(e: PgError): Result<never> {
     case '23514':
       return fail('validation', 'Check the values and try again.');
     case 'PGRST301': // JWT expired
-      return fail('unauthorized', 'Sign in again to continue.');
+      return fail('unauthorized', UNAUTHORIZED_MESSAGE);
     case '22P02': // malformed uuid
-      return fail('not_found', NOT_FOUND_MESSAGE);
+      return fail('not_found', CONTACT_GONE_MESSAGE);
     default:
       return fail('server', SERVER_ERROR_MESSAGE);
   }
@@ -93,7 +94,7 @@ export async function getLiveContact(
     .is('deleted_at', null)
     .maybeSingle();
   if (error) return mapError(error);
-  return data ? ok(data) : fail('not_found', NOT_FOUND_MESSAGE);
+  return data ? ok(data) : fail('not_found', CONTACT_GONE_MESSAGE);
 }
 
 // 0 rows: the row is missing, the viewer may not write, or someone changed it first.
@@ -170,7 +171,7 @@ export async function insertNote(
   if (error)
     // 23503: the contact id does not exist
     return error.code === '23503'
-      ? fail('not_found', NOT_FOUND_MESSAGE)
+      ? fail('not_found', CONTACT_GONE_MESSAGE)
       : mapError(error);
   const p = NoteSchema.safeParse({
     id: data.id,
