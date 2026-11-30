@@ -1321,6 +1321,16 @@ Khubaib chose these from the second audit (DECISIONS row 43). Each is its own sm
 - [ ] **Shared state shell and small repeats.** `EmptyState` and `ErrorState` share one shell with a page variant, the four lazy menus share one hook, and count formatting, the status schema, the forced-colours classes and the pipeline page size are each defined once.
 - [ ] **Structure baseline.** `filters-panel.tsx`, `contact-form.tsx` and `note-editor.tsx` are split into one component per file with their logic in hooks, the skeletons' pixel heights come from the scale, and `scripts/frontend-structure-baseline.json` shrinks to match. The README line about these rules says what the lint enforces.
 
+**Baseline to zero (DECISIONS row 44).** On 2026-11-30 Khubaib widened the last item: every exception in `scripts/frontend-structure-baseline.json` goes, in every file, not only the three biggest. At that point 162 were left in 56 files: 55 bracket values, 37 extra components and 70 hook calls in component files. One pull request per area, each with a fresh review:
+
+- [ ] **Bracket values.** Every remaining bracket value becomes a native class, or a named token or utility in `app/globals.css`: the forced-colours system colours, the measure widths, the safe-area paddings, the grid templates.
+- [ ] **`components/ui`.** One component per file and logic in hooks for the date picker, dialog, dropdown menu, field, phone input, pill and textarea.
+- [ ] **`components/shell`.** The same for the account block, account menu and trigger, headroom, sidebar, tab bar, theme toggle and timezone sync.
+- [ ] **Contacts detail and form.** The same for the detail screen's parts, the notes, the conflict banner and the form skeleton.
+- [ ] **Contacts list and URL state.** The same for the table, the view, the toolbar, the pagination, the quick views, the menus, the skeletons and `url-state.ts`.
+- [ ] **Pipeline, sign-in, app screens and the dev gallery.** The same for the board and column, the login form, the error screens, the detail loading screen and `app/dev/components/gallery.tsx`.
+- [ ] **Empty baseline.** `scripts/frontend-structure-baseline.json` holds no entries, and the README line says the lint enforces the rules with no exceptions.
+
 ### Stretch
 
 - **S1 Dark mode.** Add a second token set under `[data-theme="dark"]` with the spec §8.13 dark values, re-checking every pair for 4.5:1 contrast. Add a theme switch in `AccountBlock` (System / Light / Dark) stored in a cookie and read by the root layout, so there's no flash. Add an e2e check that axe passes in dark mode. Add Lighthouse CI against production as a non-blocking job.
