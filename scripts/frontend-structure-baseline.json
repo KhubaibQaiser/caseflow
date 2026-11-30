@@ -1,7 +1,6 @@
 {
   "arbitrary": {
-    "app/(app)/contacts/[id]/(detail)/loading.tsx": 8,
-    "app/(app)/pipeline/loading.tsx": 1,
+    "app/(app)/contacts/[id]/(detail)/loading.tsx": 1,
     "app/dev/components/gallery.tsx": 2,
     "components/shell/breadcrumb.tsx": 1,
     "components/shell/footer-bar.ts": 1,
@@ -24,7 +23,6 @@
     "features/contacts/detail/note-editor.tsx": 2,
     "features/contacts/filters/filters-panel.tsx": 1,
     "features/contacts/form/form-page.tsx": 1,
-    "features/contacts/form/form-skeleton.tsx": 3,
     "features/contacts/list/frame.ts": 1,
     "features/contacts/list/pagination.tsx": 2,
     "features/contacts/list/quick-views.tsx": 3,
@@ -43,7 +41,6 @@
     "components/ui/pill.tsx": 1,
     "features/auth/login-form.tsx": 1,
     "features/contacts/detail/details-list.tsx": 1,
-    "features/contacts/detail/note-editor.tsx": 1,
     "features/contacts/detail/notes.tsx": 1,
     "features/contacts/filters/filters-panel.tsx": 5,
     "features/contacts/form/conflict-banner.tsx": 2,
@@ -74,7 +71,6 @@
     "features/contacts/detail/contact-detail.tsx": 1,
     "features/contacts/detail/contact-header.tsx": 1,
     "features/contacts/detail/follow-up-card.tsx": 1,
-    "features/contacts/detail/note-editor.tsx": 10,
     "features/contacts/detail/notes.tsx": 3,
     "features/contacts/filters/filters-panel.tsx": 6,
     "features/contacts/form/conflict-banner.tsx": 1,

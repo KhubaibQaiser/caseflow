@@ -1,11 +1,13 @@
 import { stickyTop } from '@/components/shell/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Mirrors the real fieldset (31.5px of legend and padding above the first field), so the boxes line up to the pixel.
 const fieldset =
-  'rounded-surface border-line bg-surface flex flex-col gap-3 border px-4 pt-[30.5px] pb-4';
+  'rounded-surface border-line bg-surface flex flex-col gap-3 border px-4 pb-4';
 
-// Label row 19.5px, 6px gap, then the control: the same 61.5px the real Field takes.
+// Stands in for the real legend, one line of text-13. It sits over the top border, as the legend does.
+const legend = <div className="text-13 -mt-px h-lh" />;
+
+// Label row (one line of text-13), 6px gap, then the control: the same 61.5px the real Field takes.
 function FieldSkeleton({
   tall = false,
   hint = false,
@@ -18,7 +20,7 @@ function FieldSkeleton({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex h-[19.5px] items-center">
+      <div className="text-13 flex h-lh items-center">
         <Skeleton className="h-3 w-24" />
       </div>
       <Skeleton className={control ?? (tall ? 'h-18 w-full' : 'h-9 w-full')} />
@@ -42,7 +44,7 @@ export function FormSkeleton({ header = true }: { header?: boolean }) {
     >
       {header && (
         <div className={`flex flex-col gap-1.5 ${stickyTop}`}>
-          <div className="flex min-h-8.5 items-center max-md:h-[19.5px] max-md:min-h-0">
+          <div className="text-13 flex min-h-8.5 items-center max-md:h-lh max-md:min-h-0">
             <Skeleton className="h-3.5 w-56" />
           </div>
           <div className="flex h-7 items-center md:h-8">
@@ -52,6 +54,7 @@ export function FormSkeleton({ header = true }: { header?: boolean }) {
       )}
       <div className="flex max-w-3xl flex-col gap-3.5">
         <div className={fieldset}>
+          {legend}
           <FieldSkeleton />
           <div className="grid gap-3 sm:grid-cols-2">
             <FieldSkeleton />
@@ -59,6 +62,7 @@ export function FormSkeleton({ header = true }: { header?: boolean }) {
           </div>
         </div>
         <div className={fieldset}>
+          {legend}
           <div className="grid gap-3 sm:grid-cols-2">
             <FieldSkeleton />
             <FieldSkeleton />
@@ -66,6 +70,7 @@ export function FormSkeleton({ header = true }: { header?: boolean }) {
           <FieldSkeleton tall />
         </div>
         <div className={fieldset}>
+          {legend}
           <div className="grid items-start gap-3 sm:grid-cols-2">
             <FieldSkeleton control="h-8.5 w-52" />
             <FieldSkeleton hint />
