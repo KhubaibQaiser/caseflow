@@ -51,7 +51,7 @@ Updated 2026-11-30. The step boxes under each task were the working checklist wh
 | 18b to 18e | Pipeline drag and drop (ADR-0014) | #66 to #68, #71 to #73, #76 | done, except 18e Steps 2 and 4 (manual pass, real-app screenshots) |
 | After 18e | Breakpoints in rem, `.agent-notes` out of Prettier | #74, #75, #78 | done |
 | 26 | Hygiene audit | #33, then the audit of 2026-11-30 | findings presented, fixes in Task 27 |
-| 27 | Audit follow-ups | #79 to #97 and this one | done |
+| 27 | Audit follow-ups | #79 to #98 | done |
 | Stretch S1 | Dark mode | #39 | done. Lighthouse CI is not built |
 | Stretch S2 | Attorney role, staging previews | none | not built |
 
