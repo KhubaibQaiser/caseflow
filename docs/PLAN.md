@@ -1314,7 +1314,7 @@ Khubaib chose these from the second audit (DECISIONS row 43). Each is its own sm
 
 - [x] **Plan status.** The status table at the top of this file, and two stale lines corrected ("light mode only", "Task 22c (in progress)").
 - [ ] **Pipeline card re-renders.** `PipelineCard` and `DragCard` are memoised and get handlers with a stable identity, so a move, a load-more or an unrelated board render re-renders only the cards whose data changed. A unit test counts the renders.
-- [ ] **One contact row mapper.** `lib/data` has one mapper from a database row to a contact row in place of three, and its repeated messages and single-column reads are each defined once.
+- [x] **One contact row mapper.** `lib/data` has one mapper from a database row to a contact row in place of three, and its repeated messages and single-column reads are each defined once.
 - [x] **Shared test helpers.** One `axe` helper and tag list and shared board locators for e2e, one `matchMedia` stub and one set of viewer fixtures for unit tests, and one sign-in helper for integration tests.
 - [ ] **Logger and write failures.** One logger module in `lib/` is where failures are logged. It writes to the console today and can send to a tracker such as Sentry or PostHog later. Every catch that drops a cause logs it, every bare catch says why it is safe, and the session-expiry redirect and failure toasts that three screens repeat become shared hooks.
 - [ ] **One media-query hook.** One hook and one file of breakpoint and motion queries in `components/`, in place of three subscriptions and three copies of `(min-width: 48rem)`.
