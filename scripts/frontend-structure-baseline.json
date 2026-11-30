@@ -1,8 +1,5 @@
 {
-  "arbitrary": {
-    "components/ui/empty-state.tsx": 2,
-    "components/ui/error-state.tsx": 1
-  },
+  "arbitrary": {},
   "multipleComponents": {
     "app/(app)/contacts/[id]/(detail)/loading.tsx": 2,
     "app/dev/components/gallery.tsx": 10,

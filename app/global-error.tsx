@@ -6,6 +6,7 @@ import './globals.css';
 
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/error-state';
+import { PageState } from '@/components/ui/page-state';
 import { useLogError } from '@/components/use-log-error';
 
 const figtree = Figtree({
@@ -28,7 +29,7 @@ export default function GlobalError({
       <body className="flex min-h-full flex-col">
         <title>Something broke · Caseflow</title>
         <meta name="robots" content="noindex" />
-        <main className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+        <PageState as="main">
           <ErrorState
             page
             title="Something broke on our side."
@@ -42,7 +43,7 @@ export default function GlobalError({
               </Button>
             }
           />
-        </main>
+        </PageState>
       </body>
     </html>
   );
