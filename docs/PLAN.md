@@ -1323,7 +1323,7 @@ Khubaib chose these from the second audit (DECISIONS row 43). Each is its own sm
 
 **Baseline to zero (DECISIONS row 44).** On 2026-11-30 Khubaib widened the last item: every exception in `scripts/frontend-structure-baseline.json` goes, in every file, not only the three biggest. After the logger pull request (#87), 162 were left in 56 files: 55 bracket values, 37 extra components and 70 hook calls in component files. One pull request per area, each with a fresh review:
 
-- [ ] **Bracket values.** Every remaining bracket value becomes a native class, or a named token or utility in `app/globals.css`: the forced-colours system colours, the measure widths, the safe-area paddings, the grid templates. The three in `empty-state.tsx` and `error-state.tsx` go with the shared state shell above.
+- [x] **Bracket values.** Every remaining bracket value becomes a native class, or a named token or utility in `app/globals.css`: the forced-colours system colours, the measure widths, the safe-area paddings, the grid templates. The three in `empty-state.tsx` and `error-state.tsx` go with the shared state shell above.
 - [ ] **`components/ui`.** One component per file and logic in hooks for the date picker, dialog, dropdown menu, field, phone input, pill and textarea.
 - [ ] **`components/shell`.** The same for the account block, account menu and trigger, headroom, sidebar, tab bar, theme toggle and timezone sync.
 - [ ] **Contacts detail and form.** The same for the detail screen's parts, the notes, the conflict banner and the form skeleton.
