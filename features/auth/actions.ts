@@ -51,9 +51,15 @@ export async function signInAction(
       );
     }
     // Code and status only: never the email.
-    logger.error('sign in', error?.code ?? 'no session returned', {
-      status: error?.status,
-    });
+    logger.error(
+      'sign in',
+      error
+        ? (error.code ?? 'error without a code')
+        : 'no error and no session',
+      {
+        status: error?.status,
+      },
+    );
     return fail('server', 'Could not sign in. Try again.');
   }
 

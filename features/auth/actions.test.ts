@@ -132,6 +132,24 @@ describe('signInAction', () => {
     for (const s of SECRETS) expect(logged()).not.toContain(s);
   });
 
+  it('says which it was when the error has no code, or there is no error', async () => {
+    m.signInWithPassword.mockResolvedValueOnce({
+      data: { session: null },
+      error: Object.assign(new Error(typed.email), { status: 502 }),
+    });
+    await signInAction(null, form(typed));
+    m.signInWithPassword.mockResolvedValueOnce({
+      data: { session: null },
+      error: null,
+    });
+    await signInAction(null, form(typed));
+    expect(logs.error.mock.calls).toEqual([
+      ['sign in', 'error without a code', { status: 502 }],
+      ['sign in', 'no error and no session', { status: undefined }],
+    ]);
+    for (const s of SECRETS) expect(logged()).not.toContain(s);
+  });
+
   it('logs a failed setSession by code and status only', async () => {
     m.signInWithPassword.mockResolvedValue({
       data: { session: { access_token: 'tok-a', refresh_token: 'tok-r' } },
