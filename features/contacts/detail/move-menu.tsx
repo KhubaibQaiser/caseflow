@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import type { ContactRow } from '@/lib/contracts/contact';
 import type { Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
+import { logger } from '@/lib/logger';
 
 type Popup = typeof import('./move-menu-popup').default;
 const load = () => import('./move-menu-popup');
@@ -49,7 +50,7 @@ export function MoveMenu({
     try {
       await onMove(to);
     } catch {
-      // Same as a failed Result: the menu stays usable.
+      // Same as a failed Result: the menu stays usable. Not logged here: every caller wraps its move and logs a throw itself.
     } finally {
       inflight.current = false;
       setPending(false);
@@ -59,7 +60,9 @@ export function MoveMenu({
   // The chunk is only worth fetching for a menu that can open.
   const preload =
     disabledReason === undefined
-      ? () => void load().catch(() => {})
+      ? () =>
+          // The click path imports again.
+          void load().catch((e: unknown) => logger.warn('preload move menu', e))
       : undefined;
 
   function open(kind: 'pointer' | 'keyboard') {

@@ -7,6 +7,8 @@ import type { Result } from '@/lib/contracts/result';
 import type { PipelineSorts } from '@/lib/contracts/pipeline-sort';
 import type { ContactRow } from '@/lib/contracts/contact';
 
+import { captureLogs } from '@/tests/log-sink';
+
 import { board, pipelineRow } from './test-utils';
 import { useBoardMoves } from './use-board-moves';
 
@@ -22,6 +24,7 @@ function deferred() {
   return { promise, resolve };
 }
 
+const logs = captureLogs();
 beforeEach(() => vi.clearAllMocks());
 
 describe('useBoardMoves', () => {
@@ -124,6 +127,11 @@ describe('useBoardMoves', () => {
     expect(toast.error).toHaveBeenCalledWith(
       'Move failed. Retry.',
       expect.anything(),
+    );
+    expect(logs.error).toHaveBeenCalledExactlyOnceWith(
+      'move contact',
+      expect.objectContaining({ message: 'offline' }),
+      { id: 'a', to: 'active' },
     );
   });
 

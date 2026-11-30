@@ -18,6 +18,7 @@ import type {
 } from '@/lib/contracts/pipeline-sort';
 import { fail } from '@/lib/contracts/result';
 import type { Result } from '@/lib/contracts/result';
+import { logger } from '@/lib/logger';
 
 import { appendRows, applyMove } from './rows';
 import type { Columns, PipelineRow } from './rows';
@@ -71,7 +72,8 @@ export function useBoardMoves(
         let result: Result<ContactRow>;
         try {
           result = await onMove(id, to);
-        } catch {
+        } catch (e) {
+          logger.error('move contact', e, { id, to });
           result = fail('server', 'Move failed.');
         }
         if (result.ok) {

@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 
 import { toast } from '@/components/ui/toaster';
 import { fail, type Result } from '@/lib/contracts/result';
+import { logger } from '@/lib/logger';
 
 type Failure = Extract<Result<never>, { ok: false }>['error'];
 
@@ -15,7 +16,8 @@ export async function attempt<T>(
 ): Promise<Result<T>> {
   try {
     return await run();
-  } catch {
+  } catch (e) {
+    logger.error(what, e);
     return fail('server', `Couldn't ${what}. Check your connection and retry.`);
   }
 }

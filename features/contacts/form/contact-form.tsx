@@ -41,6 +41,7 @@ import {
 } from '@/lib/contracts/enums';
 import { markReturn } from '@/lib/auth/return-marker';
 import { fail, type Result } from '@/lib/contracts/result';
+import { logger } from '@/lib/logger';
 
 import { ConflictBanner, SaveFailedBanner } from './conflict-banner';
 import { NativeSelect } from './native-select';
@@ -207,7 +208,8 @@ export function ContactForm({ mode, initial, today, onSubmit }: Props) {
     let result: Result<{ id: string }>;
     try {
       result = await onSubmit(data, stamp.current);
-    } catch {
+    } catch (e) {
+      logger.error('save contact', e, { mode, id: initial?.id });
       result = fail('server', 'Network error.');
     }
     if (result.ok) {
