@@ -1,5 +1,6 @@
 'use client';
 
+import { formatCount } from '@/utils/format-count';
 import ChevronDown from 'lucide-react/icons/chevron-down';
 import ChevronLeft from 'lucide-react/icons/chevron-left';
 import ChevronRight from 'lucide-react/icons/chevron-right';
@@ -10,8 +11,6 @@ import { PAGE_SIZES, serializeListQuery } from '@/lib/contracts/list-query';
 import { cn } from '@/utils/cn';
 
 import { useListQuery } from '../url-state';
-
-const fmt = (n: number) => n.toLocaleString('en-US');
 
 /** Seven slots at most, so the pager keeps its width: 1 … 5 6 7 … 12. */
 export function pageItems(page: number, last: number): (number | '…')[] {
@@ -102,7 +101,7 @@ export function Pagination({
   return (
     <div className="text-13 text-ink-2 tnum flex flex-wrap items-center gap-x-4 gap-y-2 max-md:hidden">
       <span>
-        {fmt(from)}–{fmt(to)} of {fmt(matching)}
+        {formatCount(from)}–{formatCount(to)} of {formatCount(matching)}
       </span>
       <label className="relative inline-flex items-center">
         <span className="sr-only">Rows per page</span>

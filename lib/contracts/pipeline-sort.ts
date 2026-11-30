@@ -10,6 +10,9 @@ export const PIPELINE_SORTS = [
 export type PipelineSort = (typeof PIPELINE_SORTS)[number];
 export type PipelineSorts = Record<Status, PipelineSort>;
 
+/** Rows a pipeline column loads per request. */
+export const PIPELINE_PAGE_SIZE = 50;
+
 export const DEFAULT_PIPELINE_SORT: PipelineSort = 'urgency';
 
 export const PIPELINE_SORT_LABEL: Record<PipelineSort, string> = {

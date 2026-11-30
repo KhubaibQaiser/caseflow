@@ -6,7 +6,10 @@ import {
   type ContactRow,
 } from '@/lib/contracts/contact';
 import type { Status } from '@/lib/contracts/enums';
-import { PIPELINE_SORT_RPC } from '@/lib/contracts/pipeline-sort';
+import {
+  PIPELINE_PAGE_SIZE,
+  PIPELINE_SORT_RPC,
+} from '@/lib/contracts/pipeline-sort';
 import type { PipelineSort } from '@/lib/contracts/pipeline-sort';
 import {
   ContactFacetsSchema,
@@ -100,7 +103,7 @@ export async function getPipelineColumn(
   status: Status,
   f: Filters,
   offset: number,
-  limit = 50,
+  limit = PIPELINE_PAGE_SIZE,
   sort: PipelineSort = 'urgency',
 ): Promise<{ rows: ContactRow[]; matching: number }> {
   if (

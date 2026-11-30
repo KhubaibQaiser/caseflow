@@ -1,5 +1,6 @@
 'use client';
 
+import { formatCount } from '@/utils/format-count';
 import { usePathname } from 'next/navigation';
 import type { MouseEvent } from 'react';
 
@@ -69,7 +70,7 @@ export function QuickViews({
                         : 'text-ink-2',
                     )}
                   >
-                    {n.toLocaleString('en-US')}
+                    {formatCount(n)}
                   </span>
                 )}
               </a>

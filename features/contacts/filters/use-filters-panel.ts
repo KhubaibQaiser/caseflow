@@ -5,13 +5,13 @@ import type { RefObject } from 'react';
 
 import { MEDIA_DESKTOP } from '@/components/media';
 import { useMediaQuery } from '@/components/use-media-query';
+import { FILTERS_OPEN_COOKIE, cookieString } from '@/lib/cookie';
 
 /** Wide enough for the side panel. The server can't know, so it assumes yes and CSS hides the panel on narrow screens. */
 export const useIsDesktop = () => useMediaQuery(MEDIA_DESKTOP, true);
 
-const FILTERS_OPEN_COOKIE = 'filters_open';
 const remember = (open: boolean) => {
-  document.cookie = `${FILTERS_OPEN_COOKIE}=${open ? 1 : 0}; path=/; max-age=31536000; samesite=lax`;
+  document.cookie = cookieString(FILTERS_OPEN_COOKIE, open ? 1 : 0);
 };
 
 /**

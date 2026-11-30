@@ -19,6 +19,7 @@ import {
   REFERRAL_SOURCES,
   STATUS_LABEL,
   STATUSES,
+  asStatus,
 } from '@/lib/contracts/enums';
 
 import { ConflictBanner, SaveFailedBanner } from './conflict-banner';
@@ -231,7 +232,7 @@ export function ContactForm({ mode, initial, today, onSubmit }: Props) {
               }))}
               value={status}
               onValueChange={(v) => {
-                const next = STATUSES.find((s) => s === v);
+                const next = asStatus(v);
                 if (next) setValue('status', next, { shouldDirty: true });
               }}
             />

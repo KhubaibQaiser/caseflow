@@ -1,7 +1,7 @@
 'use client';
 
 import { Segmented } from '@/components/ui/segmented';
-import { STATUSES, STATUS_LABEL } from '@/lib/contracts/enums';
+import { STATUSES, STATUS_LABEL, asStatus } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
 import { PIPELINE_SORT_LABEL } from '@/lib/contracts/pipeline-sort';
 import type {
@@ -37,7 +37,7 @@ export function MobileTabs({
             name="pipeline-status"
             value={value}
             onValueChange={(v) => {
-              const s = STATUSES.find((x) => x === v);
+              const s = asStatus(v);
               if (s) onChange(s);
             }}
             options={STATUSES.map((s) => ({

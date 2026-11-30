@@ -13,13 +13,13 @@ import {
   serializeListQuery,
   toFilters,
 } from '@/lib/contracts/list-query';
+import { FILTERS_OPEN_COOKIE } from '@/lib/cookie';
 import { getContactFacets, searchContacts } from '@/lib/data';
 import { todayIn } from '@/lib/dates/date-only';
 import { getRequestTimeZone } from '@/lib/dates/server';
+import { formatCount } from '@/utils/format-count';
 
 export const metadata: Metadata = { title: 'Contacts · Caseflow' };
-
-const fmt = (n: number) => n.toLocaleString('en-US');
 
 export default async function ContactsPage({
   searchParams,
@@ -44,7 +44,7 @@ export default async function ContactsPage({
         header={
           <PageHeader
             title="Contacts"
-            meta={`${fmt(result.matching)} of ${fmt(result.total)}`}
+            meta={`${formatCount(result.matching)} of ${formatCount(result.total)}`}
             actions={<NewContactLink />}
           />
         }
@@ -55,7 +55,7 @@ export default async function ContactsPage({
         page={page}
         pageSize={query.size}
         // The panel opens as the user left it (desktop only; the client ignores this on narrow screens).
-        filtersOpen={jar.get('filters_open')?.value === '1'}
+        filtersOpen={jar.get(FILTERS_OPEN_COOKIE)?.value === '1'}
       />
     </div>
   );

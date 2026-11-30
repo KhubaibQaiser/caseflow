@@ -3,11 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
+import { TZ_COOKIE, cookieString } from '@/lib/cookie';
+
 const cookieZone = () =>
   document.cookie
     .split('; ')
-    .find((c) => c.startsWith('tz='))
-    ?.slice(3);
+    .find((c) => c.startsWith(`${TZ_COOKIE}=`))
+    ?.slice(TZ_COOKIE.length + 1);
 
 /** Keeps the `tz` cookie (read by server components for "today") equal to the browser's zone. */
 export function TimezoneSync() {
@@ -24,7 +26,9 @@ export function TimezoneSync() {
     const sync = () => {
       const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       if (cookieZone() === encodeURIComponent(zone)) return false;
-      document.cookie = `tz=${encodeURIComponent(zone)}; path=/; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
+      document.cookie = cookieString(TZ_COOKIE, encodeURIComponent(zone), {
+        secure: location.protocol === 'https:',
+      });
       refresh();
       return true;
     };

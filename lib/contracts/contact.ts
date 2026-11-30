@@ -4,12 +4,8 @@ import {
   isValidPhoneNumber,
   parsePhoneNumberFromString,
 } from 'libphonenumber-js/min';
-import {
-  ACTIVITY_TYPES,
-  MATTER_TYPES,
-  REFERRAL_SOURCES,
-  STATUSES,
-} from './enums';
+import { ACTIVITY_TYPES, MATTER_TYPES, REFERRAL_SOURCES } from './enums';
+import { StatusSchema } from './status-schema';
 import { ROLES } from './permissions';
 import { RichDocSchema } from './rich-text';
 
@@ -59,7 +55,7 @@ export function makeContactInputSchema(opts: {
           blankToNull,
           z.enum(REFERRAL_SOURCES).nullable(),
         ),
-        status: z.enum(STATUSES).default('lead'),
+        status: StatusSchema.default('lead'),
         followUpOn: z.preprocess(
           blankToNull,
           z.iso.date('Use YYYY-MM-DD.').nullable(),
@@ -110,7 +106,7 @@ export const ContactRowSchema = z.object({
   phone: z.string().nullable(),
   matterType: z.enum(MATTER_TYPES),
   referralSource: z.enum(REFERRAL_SOURCES).nullable(),
-  status: z.enum(STATUSES),
+  status: StatusSchema,
   followUpOn: z.string().regex(DATE).nullable(),
   createdAt: z.iso.datetime({ offset: true }),
   updatedAt: z.iso.datetime({ offset: true }),

@@ -1,14 +1,15 @@
 'use client';
 
-import { Suspense, lazy, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useSyncExternalStore } from 'react';
 
+import { useLazyMenu } from '@/components/use-lazy-menu';
 import { themeLabel, type Theme } from '@/lib/theme-label';
 
 import { ThemeButton } from './theme-button';
 import { readDark, readTheme, subscribe, subscribeDark } from './theme-store';
 
 /** Starts loading the menu code; the stand-in calls it on hover and focus. */
-export const preloadThemeMenu = () => import('./theme-menu');
+const preloadThemeMenu = () => import('./theme-menu');
 const ThemeMenu = lazy(preloadThemeMenu);
 
 /** Icon button + menu. The server renders "System" and the browser refines it after hydration. */
@@ -23,8 +24,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     readDark,
     () => null,
   );
-  // A click on the stand-in, before the menu code arrives, opens the menu as soon as it mounts.
-  const [wantOpen, setWantOpen] = useState(false);
+  const { wantOpen, preload, request } = useLazyMenu(preloadThemeMenu);
   const label = themeLabel(theme, systemDark);
   return (
     <Suspense
@@ -32,9 +32,9 @@ export function ThemeToggle({ className }: { className?: string }) {
         <ThemeButton
           label={label}
           className={className}
-          onPointerEnter={() => void preloadThemeMenu()}
-          onFocus={() => void preloadThemeMenu()}
-          onClick={() => setWantOpen(true)}
+          onPointerEnter={preload}
+          onFocus={preload}
+          onClick={request}
         />
       }
     >

@@ -26,7 +26,7 @@ const assertPermission = vi.fn(async (p: string) => {
       })
     : fail(gate, 'no');
 });
-vi.mock('@/lib/auth/viewer-supabase', () => ({
+vi.mock('@/lib/auth/viewer', () => ({
   assertPermission: (p: string) => assertPermission(p),
 }));
 

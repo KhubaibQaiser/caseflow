@@ -14,14 +14,15 @@ import {
   serializeListQuery,
   toFilters,
 } from '@/lib/contracts/list-query';
+import { PIPELINE_PAGE_SIZE } from '@/lib/contracts/pipeline-sort';
 import { parsePipelineSorts } from '@/lib/contracts/pipeline-sort-schema';
+import { FILTERS_OPEN_COOKIE } from '@/lib/cookie';
 import { getContactFacets, getPipelineColumn } from '@/lib/data';
 import { todayIn } from '@/lib/dates/date-only';
 import { getRequestTimeZone } from '@/lib/dates/server';
+import { formatCount } from '@/utils/format-count';
 
 export const metadata: Metadata = { title: 'Pipeline · Caseflow' };
-
-const fmt = (n: number) => n.toLocaleString('en-US');
 
 export default async function PipelinePage({
   searchParams,
@@ -33,9 +34,9 @@ export default async function PipelinePage({
   const filters = toFilters(query);
   const sorts = parsePipelineSorts(query);
   const [lead, active, closed, facets, tz, jar] = await Promise.all([
-    getPipelineColumn('lead', filters, 0, 50, sorts.lead),
-    getPipelineColumn('active', filters, 0, 50, sorts.active),
-    getPipelineColumn('closed', filters, 0, 50, sorts.closed),
+    getPipelineColumn('lead', filters, 0, PIPELINE_PAGE_SIZE, sorts.lead),
+    getPipelineColumn('active', filters, 0, PIPELINE_PAGE_SIZE, sorts.active),
+    getPipelineColumn('closed', filters, 0, PIPELINE_PAGE_SIZE, sorts.closed),
     getContactFacets(filters),
     getRequestTimeZone(),
     cookies(),
@@ -54,7 +55,7 @@ export default async function PipelinePage({
         header={
           <PageHeader
             title="Pipeline"
-            meta={`${fmt(facets.matching)} of ${fmt(facets.total)}`}
+            meta={`${formatCount(facets.matching)} of ${formatCount(facets.total)}`}
             actions={<NewContactLink />}
           />
         }
@@ -65,7 +66,7 @@ export default async function PipelinePage({
         filters={filters}
         sorts={sorts}
         facets={facets}
-        filtersOpen={jar.get('filters_open')?.value === '1'}
+        filtersOpen={jar.get(FILTERS_OPEN_COOKIE)?.value === '1'}
         onMove={moveContactAction}
         onLoadMore={loadMoreColumnAction}
       />
