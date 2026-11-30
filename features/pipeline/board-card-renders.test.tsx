@@ -62,16 +62,20 @@ const props = (over: Partial<Parameters<typeof Board>[0]> = {}) => ({
 const count = (id: string) => renders.get(`due ${id}`) ?? 0;
 const snapshot = (ids: string[]) => ids.map(count);
 
-beforeEach(() => {
-  renders.clear();
-  vi.stubGlobal('matchMedia', () => ({
-    matches: true,
-    addEventListener() {},
-    removeEventListener() {},
-  }));
-});
+// Wide: every card is a DragCard. Narrow: the plain PipelineCard, which memoises on its own.
+describe.each([
+  ['drag on', true],
+  ['drag off', false],
+])('Board card renders (%s)', (_name, wide) => {
+  beforeEach(() => {
+    renders.clear();
+    vi.stubGlobal('matchMedia', () => ({
+      matches: wide,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+  });
 
-describe('Board card renders', () => {
   it('re-renders no card when the board renders again with the same columns', () => {
     const p = props();
     const { rerender } = render(<Board {...p} />, { wrapper: wrapper() });
