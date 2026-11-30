@@ -1,27 +1,11 @@
 import { stickyTop } from '@/components/shell/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
+import { SkeletonLine } from './skeleton-line';
+import { SkeletonRows } from './skeleton-rows';
+
 const panel =
   'border-line bg-surface rounded-surface overflow-hidden border px-4 py-3.5';
-
-// One line of text-13, as tall as the real heading and rows, so the page lands without a jump.
-function Line({ bar, className = '' }: { bar: string; className?: string }) {
-  return (
-    <div className={`text-13 flex h-lh items-center ${className}`}>
-      <Skeleton className={bar} />
-    </div>
-  );
-}
-
-function Rows({ widths }: { widths: string[] }) {
-  return (
-    <div className="flex flex-col gap-2">
-      {widths.map((w, i) => (
-        <Line key={i} bar={w} />
-      ))}
-    </div>
-  );
-}
 
 /** The header, three panels and the timeline, at the sizes they land at. */
 export default function ContactLoading() {
@@ -50,7 +34,7 @@ export default function ContactLoading() {
       <div className="xl:grid-cols-detail grid items-start gap-3.5">
         <div className="flex min-w-0 flex-col gap-3.5">
           <section className={panel}>
-            <Line bar="h-3 w-20" className="mb-2.5" />
+            <SkeletonLine bar="h-3 w-20" className="mb-2.5" />
             <div className="flex h-7.5 items-center gap-3">
               <Skeleton className="h-5 w-24 rounded-full" />
               <Skeleton className="w-28" />
@@ -58,26 +42,26 @@ export default function ContactLoading() {
             </div>
           </section>
           <section className={panel}>
-            <Line bar="h-3 w-16" className="mb-2.5" />
+            <SkeletonLine bar="h-3 w-16" className="mb-2.5" />
             <div className="flex flex-col gap-2">
-              <Rows widths={['w-3/5', 'w-2/5', 'w-1/3', 'w-1/2']} />
+              <SkeletonRows widths={['w-3/5', 'w-2/5', 'w-1/3', 'w-1/2']} />
               {/* The summary has looser leading, and wraps to a second line on a phone. */}
               <div className="leading-relaxed">
-                <Line bar="w-4/5" />
-                <Line bar="w-1/2" className="md:hidden" />
+                <SkeletonLine bar="w-4/5" />
+                <SkeletonLine bar="w-1/2" className="md:hidden" />
               </div>
             </div>
           </section>
           <section className={`${panel} h-109 md:h-102.25`}>
-            <Line bar="h-3 w-14" className="mb-2.5" />
+            <SkeletonLine bar="h-3 w-14" className="mb-2.5" />
             <Skeleton className="rounded-ctl h-20.5 w-full" />
             <Skeleton className="rounded-ctl mt-2 mb-3 ml-auto h-7.5 w-24" />
-            <Rows widths={['w-4/5', 'w-3/5', 'w-2/3']} />
+            <SkeletonRows widths={['w-4/5', 'w-3/5', 'w-2/3']} />
           </section>
         </div>
         <section className={`${panel} h-23.75`}>
-          <Line bar="h-3 w-16" className="mb-2.5" />
-          <Rows widths={['w-4/5', 'w-3/5', 'w-2/3', 'w-1/2']} />
+          <SkeletonLine bar="h-3 w-16" className="mb-2.5" />
+          <SkeletonRows widths={['w-4/5', 'w-3/5', 'w-2/3', 'w-1/2']} />
         </section>
       </div>
     </div>

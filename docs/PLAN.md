@@ -1328,7 +1328,7 @@ Khubaib chose these from the second audit (DECISIONS row 43). Each is its own sm
 - [ ] **`components/shell`.** The same for the account block, account menu and trigger, headroom, sidebar, tab bar, theme toggle and timezone sync.
 - [x] **Contacts detail and form.** The same for the detail screen's parts, the notes, the conflict banner and the form skeleton.
 - [ ] **Contacts list and URL state.** The same for the table, the view, the toolbar, the pagination, the quick views, the menus, the empty states, the mobile footer, the skeletons and `url-state.ts`.
-- [ ] **Pipeline, sign-in, app screens and the dev gallery.** The same for the board and column, the login form, the error screens, the detail loading screen and `app/dev/components/gallery.tsx`.
+- [x] **Pipeline, sign-in, app screens and the dev gallery.** The same for the board and column, the login form, the error screens, the detail loading screen and `app/dev/components/gallery.tsx`.
 - [ ] **Empty baseline.** `scripts/frontend-structure-baseline.json` holds no entries, and the README line says the lint enforces the rules with no exceptions.
 
 ### Stretch

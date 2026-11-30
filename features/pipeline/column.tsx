@@ -2,7 +2,6 @@
 
 import { formatCount } from '@/utils/format-count';
 import Inbox from 'lucide-react/icons/inbox';
-import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { footerBar } from '@/components/shell/footer-bar';
@@ -12,7 +11,6 @@ import { STATUS_LABEL } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
 import type { PipelineSort } from '@/lib/contracts/pipeline-sort';
 import type { Result } from '@/lib/contracts/result';
-import { logger } from '@/lib/logger';
 import { cn } from '@/utils/cn';
 
 import { useDelayedFlag } from '@/components/use-delayed-flag';
@@ -21,6 +19,7 @@ import { CardSkeleton } from './card-skeleton';
 import { DraggableCard } from './draggable-card';
 import { PAGE_SIZE } from './rows';
 import { SortControl } from './sort-control';
+import { useColumnLoadMore } from './use-column-load-more';
 import type { PipelineRow } from './rows';
 
 export type ColumnProps = {
@@ -64,44 +63,12 @@ export function Column({
 }: ColumnProps) {
   const skeleton = useDelayedFlag(reloading);
   const label = STATUS_LABEL[status];
-  const list = useRef<HTMLUListElement>(null);
-  const inflight = useRef(false);
-  const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [announce, setAnnounce] = useState('');
-  // Where the new rows start, so focus can follow the button that just turned into them.
-  const focusFrom = useRef<number | null>(null);
+  const { list, loading, failed, announce, loadMore } = useColumnLoadMore(
+    status,
+    rows.length,
+    onLoadMore,
+  );
   const left = Math.max(0, matching - rows.length);
-
-  useEffect(() => {
-    const from = focusFrom.current;
-    if (from === null || rows.length <= from) return;
-    focusFrom.current = null;
-    list.current
-      ?.querySelectorAll<HTMLElement>('[data-card-link]')
-      [from]?.focus();
-  }, [rows.length]);
-
-  async function loadMore() {
-    if (inflight.current) return;
-    inflight.current = true;
-    setLoading(true);
-    setFailed(false);
-    setAnnounce('');
-    const before = rows.length;
-    focusFrom.current = before;
-    const loaded = await onLoadMore().catch((e: unknown) => {
-      logger.error('load more contacts', e, { status });
-      return false;
-    });
-    inflight.current = false;
-    setLoading(false);
-    if (loaded) setAnnounce(`More ${label} contacts loaded.`);
-    else {
-      focusFrom.current = null;
-      setFailed(true);
-    }
-  }
 
   return (
     <section
