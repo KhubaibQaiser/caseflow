@@ -44,8 +44,8 @@ export function Headroom({
       className={cn(
         headroomLayout,
         animated &&
-          'max-md:transition-[transform,box-shadow] max-md:duration-200 max-md:ease-out',
-        hidden && 'max-md:[transform:translateY(calc(var(--reveal)*-1))]',
+          'max-md:transition-lift max-md:duration-200 max-md:ease-out',
+        hidden && 'max-md:headroom-hidden',
         floating && !hidden && 'max-md:shadow-raised',
       )}
     >

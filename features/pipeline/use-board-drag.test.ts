@@ -1,17 +1,15 @@
 import { Feedback } from '@dnd-kit/dom';
-import { act, renderHook } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { stubMedia } from '@/tests/stub-media';
 
 import {
-  WIDE_BOARD,
   blocksDrag,
   columnPitch,
   dragId,
   dropStatus,
   useBoardDrag,
-  useMedia,
 } from './use-board-drag';
 import { pipelineRow } from './test-utils';
 
@@ -141,35 +139,5 @@ describe('the drop animation', () => {
       duration: 150,
       easing: 'ease-out',
     });
-  });
-});
-
-describe('WIDE_BOARD', () => {
-  it('is Tailwind\u2019s md breakpoint in rem, so it agrees with the CSS that lays the board out', () => {
-    // A px query would disagree with `md:` for anyone whose browser default font size isn't 16px.
-    expect(WIDE_BOARD).toBe('(min-width: 48rem)');
-  });
-});
-
-describe('useMedia', () => {
-  it('follows matchMedia changes', () => {
-    let matches = false;
-    let onChange = () => {};
-    vi.stubGlobal('matchMedia', () => ({
-      get matches() {
-        return matches;
-      },
-      addEventListener: (_: string, l: () => void) => {
-        onChange = l;
-      },
-      removeEventListener: () => {},
-    }));
-    const { result } = renderHook(() => useMedia(WIDE_BOARD));
-    expect(result.current).toBe(false);
-    act(() => {
-      matches = true;
-      onChange();
-    });
-    expect(result.current).toBe(true);
   });
 });

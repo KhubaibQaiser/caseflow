@@ -6,15 +6,11 @@ import {
   PointerSensor,
 } from '@dnd-kit/dom';
 import type { DragDropProvider } from '@dnd-kit/react';
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, RefObject } from 'react';
 
+import { MEDIA_REDUCED_MOTION, MEDIA_WIDE } from '@/components/media';
+import { useMediaQuery } from '@/components/use-media-query';
 import type { ContactRow } from '@/lib/contracts/contact';
 import { asStatus } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
@@ -22,13 +18,6 @@ import type { Result } from '@/lib/contracts/result';
 
 import { DRAG_INSTRUCTIONS, dragAnnouncer } from './drag-announcements';
 import type { PipelineRow } from './rows';
-
-/**
- * Cards drag from here up, where the board shows all three columns (ADR-0014's 768px). It is Tailwind's `md`
- * in rem, like the CSS that lays the board out, so the two agree whatever the browser's default font size.
- */
-export const WIDE_BOARD = '(min-width: 48rem)';
-export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 /** What a draggable card carries, so a drop and its announcements know the contact and where it came from. */
 export type CardData = { row: PipelineRow };
@@ -39,19 +28,6 @@ export type CardData = { row: PipelineRow };
  * the board has sent focus to the next card. A moved card is a new draggable, so the board's focus stands.
  */
 export const dragId = (row: PipelineRow) => `${row.status}:${row.id}`;
-
-/** A media query's live answer. The server can't know, so it says no and cards render undraggable until hydration. */
-export function useMedia(query: string): boolean {
-  return useSyncExternalStore(
-    (notify) => {
-      const mq = window.matchMedia(query);
-      mq.addEventListener('change', notify);
-      return () => mq.removeEventListener('change', notify);
-    },
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
-}
 
 /** The column a drop moves the card to, or null when it changes nothing. */
 export function dropStatus(
@@ -149,8 +125,8 @@ export function useBoardDrag({
   dropAnimation: typeof DROP_BACK | null;
   providerProps: Pick<ProviderProps, 'sensors' | 'plugins' | 'onDragEnd'>;
 } {
-  const wide = useMedia(WIDE_BOARD);
-  const reducedMotion = useMedia(REDUCED_MOTION);
+  const wide = useMediaQuery(MEDIA_WIDE, false);
+  const reducedMotion = useMediaQuery(MEDIA_REDUCED_MOTION, false);
   const enabled = canMove && wide;
   const grid = useRef<HTMLDivElement>(null);
   const [pitch, setPitch] = useState(0);

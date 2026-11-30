@@ -95,7 +95,7 @@ function Section({
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-[120px_1fr] sm:items-center">
+    <div className="sm:grid-cols-gallery-label grid gap-2 sm:items-center">
       <span className="text-ink-2 text-xs font-semibold">{label}</span>
       <div className="flex flex-wrap items-center gap-2">{children}</div>
     </div>
@@ -356,12 +356,12 @@ function SheetDemo() {
         footer={
           <>
             <DialogClose asChild>
-              <Button variant="ghost" className="h-10 flex-1">
+              <Button variant="ghost" className="h-10 flex-5">
                 Cancel
               </Button>
             </DialogClose>
             <DialogClose asChild>
-              <Button variant="primary" className="h-10 flex-[1.4]">
+              <Button variant="primary" className="h-10 flex-7">
                 Apply
               </Button>
             </DialogClose>
