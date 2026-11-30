@@ -142,7 +142,7 @@ export function Pagination({
                     className={cn(
                       item,
                       p === page
-                        ? 'bg-accent text-on-accent font-semibold forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none'
+                        ? 'bg-accent text-on-accent font-semibold forced-colors:bg-forced-selected forced-colors:text-forced-on-selected forced-colors:forced-color-adjust-none'
                         : 'hover:bg-track',
                     )}
                   >

@@ -29,7 +29,7 @@ export function Checkbox({ label, count, className, ...props }: CheckboxProps) {
           type="checkbox"
           className={cn(
             optionMark,
-            'peer checked:bg-accent size-4 rounded-sm forced-colors:checked:border-[Highlight] forced-colors:checked:bg-[Highlight] forced-colors:checked:forced-color-adjust-none',
+            'peer checked:bg-accent size-4 rounded-sm forced-colors:checked:border-forced-selected forced-colors:checked:bg-forced-selected forced-colors:checked:forced-color-adjust-none',
             className,
           )}
           {...props}
@@ -37,7 +37,7 @@ export function Checkbox({ label, count, className, ...props }: CheckboxProps) {
         <Check
           aria-hidden
           strokeWidth={3}
-          className="text-on-accent pointer-events-none absolute hidden size-3 peer-checked:block forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
+          className="text-on-accent pointer-events-none absolute hidden size-3 peer-checked:block forced-colors:text-forced-on-selected forced-colors:forced-color-adjust-none"
         />
       </span>
       {label}{' '}

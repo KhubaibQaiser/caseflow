@@ -169,6 +169,10 @@
   --text-base: 16px;
   --text-xl: 20px;
   --text-2xl: 24px;
+  /* System colours for forced-colors mode: selected (Highlight and its text) and disabled (GrayText). */
+  --color-forced-selected: Highlight;
+  --color-forced-on-selected: HighlightText;
+  --color-forced-disabled: GrayText;
 }
 
 @theme {
