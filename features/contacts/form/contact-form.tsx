@@ -22,7 +22,8 @@ import {
   asStatus,
 } from '@/lib/contracts/enums';
 
-import { ConflictBanner, SaveFailedBanner } from './conflict-banner';
+import { ConflictBanner } from './conflict-banner';
+import { SaveFailedBanner } from './save-failed-banner';
 import type { SubmitContact } from './contact-form-values';
 import { Legend } from './legend';
 import { NativeSelect } from './native-select';
