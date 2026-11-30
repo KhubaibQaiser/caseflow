@@ -3,7 +3,6 @@
   "multipleComponents": {
     "app/(app)/contacts/[id]/(detail)/loading.tsx": 2,
     "app/dev/components/gallery.tsx": 10,
-    "components/shell/account-block.tsx": 2,
     "components/ui/date-picker.tsx": 1,
     "components/ui/dialog.tsx": 1,
     "components/ui/dropdown-menu.tsx": 4,
@@ -24,14 +23,6 @@
   "componentHooks": {
     "app/(app)/list-error-screen.tsx": 1,
     "app/error-content.tsx": 4,
-    "components/shell/account-block.tsx": 1,
-    "components/shell/account-menu.tsx": 1,
-    "components/shell/account-trigger.tsx": 1,
-    "components/shell/headroom.tsx": 1,
-    "components/shell/sidebar.tsx": 1,
-    "components/shell/tab-bar.tsx": 2,
-    "components/shell/theme-toggle.tsx": 2,
-    "components/shell/timezone-sync.tsx": 2,
     "components/ui/date-picker.tsx": 1,
     "components/ui/field.tsx": 1,
     "components/ui/phone-input.tsx": 3,
