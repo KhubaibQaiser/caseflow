@@ -90,3 +90,5 @@ export function useFilterDraft(applied: FilterDraft) {
     ].filter(Boolean).length,
   };
 }
+
+export type FilterDraftState = ReturnType<typeof useFilterDraft>;
