@@ -1,5 +1,6 @@
 'use client';
 
+import { formatCount } from '@/utils/format-count';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, lazy, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -146,8 +147,7 @@ function Results({
         />
       )}
       <p role="status" className="sr-only">
-        {matching.toLocaleString('en-US')}{' '}
-        {matching === 1 ? 'contact' : 'contacts'}
+        {formatCount(matching)} {matching === 1 ? 'contact' : 'contacts'}
       </p>
       {none ? (
         <FirstRun />

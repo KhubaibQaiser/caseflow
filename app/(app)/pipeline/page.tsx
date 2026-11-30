@@ -18,10 +18,9 @@ import { parsePipelineSorts } from '@/lib/contracts/pipeline-sort-schema';
 import { getContactFacets, getPipelineColumn } from '@/lib/data';
 import { todayIn } from '@/lib/dates/date-only';
 import { getRequestTimeZone } from '@/lib/dates/server';
+import { formatCount } from '@/utils/format-count';
 
 export const metadata: Metadata = { title: 'Pipeline · Caseflow' };
-
-const fmt = (n: number) => n.toLocaleString('en-US');
 
 export default async function PipelinePage({
   searchParams,
@@ -54,7 +53,7 @@ export default async function PipelinePage({
         header={
           <PageHeader
             title="Pipeline"
-            meta={`${fmt(facets.matching)} of ${fmt(facets.total)}`}
+            meta={`${formatCount(facets.matching)} of ${formatCount(facets.total)}`}
             actions={<NewContactLink />}
           />
         }

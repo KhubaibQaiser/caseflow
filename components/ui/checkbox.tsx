@@ -1,3 +1,4 @@
+import { formatCount } from '@/utils/format-count';
 import type { ComponentProps } from 'react';
 import Check from 'lucide-react/icons/check';
 
@@ -42,9 +43,7 @@ export function Checkbox({ label, count, className, ...props }: CheckboxProps) {
       </span>
       {label}{' '}
       {count !== undefined && (
-        <span className="tnum text-ink-2 ml-auto">
-          {count.toLocaleString('en-US')}
-        </span>
+        <span className="tnum text-ink-2 ml-auto">{formatCount(count)}</span>
       )}
     </label>
   );

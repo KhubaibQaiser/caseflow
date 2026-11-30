@@ -16,10 +16,9 @@ import {
 import { getContactFacets, searchContacts } from '@/lib/data';
 import { todayIn } from '@/lib/dates/date-only';
 import { getRequestTimeZone } from '@/lib/dates/server';
+import { formatCount } from '@/utils/format-count';
 
 export const metadata: Metadata = { title: 'Contacts · Caseflow' };
-
-const fmt = (n: number) => n.toLocaleString('en-US');
 
 export default async function ContactsPage({
   searchParams,
@@ -44,7 +43,7 @@ export default async function ContactsPage({
         header={
           <PageHeader
             title="Contacts"
-            meta={`${fmt(result.matching)} of ${fmt(result.total)}`}
+            meta={`${formatCount(result.matching)} of ${formatCount(result.total)}`}
             actions={<NewContactLink />}
           />
         }
