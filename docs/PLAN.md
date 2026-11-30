@@ -16,10 +16,49 @@
 
 **Spec:** `docs/SPEC.md`. Also `PRODUCT.md`, `docs/DECISIONS.md`, `docs/adr/`, and the mockups in `design/mockups/` (`direction-c-v5.html`, `screens-v1.html`, `login-rbac-v1.html`). Read the spec section each task cites.
 
+## Status
+
+Updated 2026-11-30. The step boxes under each task were the working checklist while it was built, and most were never ticked. This table is the record of what shipped. A task is done when its pull request merged with CI green.
+
+| Task | What | Pull requests | State |
+|---|---|---|---|
+| 1 to 4 | Scaffold, contracts, date helpers, tokens, fake data layer | #1 | done |
+| 5 | RBAC schema, tables and RLS | #3 | done |
+| 6 | Audit, delete-guard and activity triggers | #8 | done |
+| 7 | Seed | #10 | done |
+| 8 | Query RPCs | #12, #14 | done |
+| 9 | Supabase clients, data layer, viewer and proxy | #16 | done |
+| 10 | Mutations and Server Actions | #17 | done |
+| 11, 12, 12b | Primitives and app-level error pages | #4, #11, #13 | done |
+| 13 | App shell, permissions and forbidden state | #15 | done |
+| 14 | Contacts list | #21 | done |
+| 15 | Filters panel | #25 | done |
+| 16 | Contact detail | #24, #26 | done |
+| 17 | Contact form | #20 | done |
+| 18 | Pipeline board | #27 | done |
+| 19 | Login page | #18 | done |
+| 20 | CI and repo hygiene | #2 | done |
+| 21 | Deploy, seed and keep-alive workflows | #5 | done |
+| 22a | Auth go-live | #23 | done |
+| 22b | Real data layer and the full e2e suite | #31 | done |
+| 22c | Security headers | #29 | done |
+| 22d | Concurrency per ADR-0011 | none | deferred past v1 |
+| 23 | First production deploy | #22, #32, #36 | done |
+| 24 | Hardening and design audit | #33 | done, except Step 4: no Lighthouse result is recorded |
+| 25 | README and submission | #34, #35 | done |
+| Between tasks | Docs syncs, mockups and small fixes | #6, #7, #9, #28, #30 | done |
+| After v1 | Theme toggle, column sort, phone formats, mobile scroll, skeletons, search clear, dependency updates and smaller fixes | #38 to #65 | done |
+| 18b to 18e | Pipeline drag and drop (ADR-0014) | #66 to #68, #71 to #73, #76 | done, except 18e Steps 2 and 4 (manual pass, real-app screenshots) |
+| After 18e | Breakpoints in rem, `.agent-notes` out of Prettier | #74, #75, #78 | done |
+| 26 | Hygiene audit | #33, then the audit of 2026-11-30 | findings presented, fixes in Task 27 |
+| 27 | Audit follow-ups | listed under the task | in progress |
+| Stretch S1 | Dark mode | #39 | done. Lighthouse CI is not built |
+| Stretch S2 | Attorney role, staging previews | none | not built |
+
 ## Global Constraints
 
 - No `any` and no `@ts-ignore`. Data is validated with Zod at every trust boundary (form, Server Action, RPC response).
-- **No colour literals outside `app/globals.css`.** Use design tokens only (spec §8.13). v1 is **light mode only**, with every colour a CSS variable.
+- **No colour literals outside `app/globals.css`.** Use design tokens only (spec §8.13). Every colour is a CSS variable, with a light and a dark set and System as the default (ADR-0012). The plan first said light mode only.
 - Layering is `app → features → components → lib → utils`, and nothing imports upward. `lib/data`, `lib/supabase` and `lib/auth/viewer.ts` start with `import 'server-only'`.
 - Terminology: "contact", "matter", "follow-up", "Lead / Active / Closed". Never "deal" or "customer". The voice is crisp power-tool (PRODUCT.md).
 - Dates move between browser and server only as `'YYYY-MM-DD'` strings. Never use `toISOString()` for date-only values (§8.7).
@@ -895,7 +934,7 @@ Shipped:
 - [ ] **Step 4: Run** `pnpm test && pnpm test:integration && pnpm e2e`. Expected: all PASS, including the axe checks.
 - [ ] **Step 5: Commit** in two parts: the specs (`"Add end-to-end and accessibility specs"`), then `"Wire Supabase data layer and Server Actions into the screens"`. Merge with a merge commit.
 
-### Task 22c: Security headers (in progress)
+### Task 22c: Security headers (done, PR #29)
 
 **Files:**
 - Create: `lib/security/csp.ts` (builds the policy), `tests/e2e/csp.spec.ts`
@@ -1258,14 +1297,29 @@ Three follow-up fixes after PR #68. CI on later PRs found the first two, and Khu
 
 Runs after T25 and every feature. **Recommend only.** Change nothing without Khubaib's answer.
 
-- [ ] **Step 1: Scan** for:
+- [x] **Step 1: Scan** for:
   - non-standard Tailwind: arbitrary values such as `h-[48px]` where a scale step or a token exists
   - dead code
   - duplicate code
   - security concerns
   - performance improvements
-- [ ] **Step 2: Present every finding to Khubaib** with its file, the evidence and a recommendation.
+- [x] **Step 2: Present every finding to Khubaib** with its file, the evidence and a recommendation.
 - [ ] **Step 3: Apply only the findings he approves**, one small commit each. Skip the rest.
+
+Ran twice. The first pass shipped in PR #33. The second ran on 2026-11-30 against `main` at `a7f1b85`, with architecture, duplication, engineering practices and performance in focus. Task 27 holds the findings Khubaib chose to fix first, and Step 3 stays open until they merge.
+
+### Task 27: Audit follow-ups (2026-11-30)
+
+Khubaib chose these from the second audit (DECISIONS row 43). Each is its own small pull request with a fresh review, and a box is ticked when its pull request merges.
+
+- [ ] **Plan status.** The status table at the top of this file, and two stale lines corrected ("light mode only", "Task 22c (in progress)").
+- [ ] **Pipeline card re-renders.** `PipelineCard` and `DragCard` are memoised and get handlers with a stable identity, so a move, a load-more or an unrelated board render re-renders only the cards whose data changed. A unit test counts the renders.
+- [ ] **One contact row mapper.** `lib/data` has one mapper from a database row to a contact row in place of three, and its repeated messages and single-column reads are each defined once.
+- [ ] **Shared test helpers.** One `axe` helper and tag list and shared board locators for e2e, one `matchMedia` stub and one set of viewer fixtures for unit tests, and one sign-in helper for integration tests.
+- [ ] **Logger and write failures.** One logger module in `lib/` is where failures are logged. It writes to the console today and can send to a tracker such as Sentry or PostHog later. Every catch that drops a cause logs it, every bare catch says why it is safe, and the session-expiry redirect and failure toasts that three screens repeat become shared hooks.
+- [ ] **One media-query hook.** One hook and one file of breakpoint and motion queries in `components/`, in place of three subscriptions and three copies of `(min-width: 48rem)`.
+- [ ] **Shared state shell and small repeats.** `EmptyState` and `ErrorState` share one shell with a page variant, the four lazy menus share one hook, and count formatting, the status schema, the forced-colours classes and the pipeline page size are each defined once.
+- [ ] **Structure baseline.** `filters-panel.tsx`, `contact-form.tsx` and `note-editor.tsx` are split into one component per file with their logic in hooks, the skeletons' pixel heights come from the scale, and `scripts/frontend-structure-baseline.json` shrinks to match. The README line about these rules says what the lint enforces.
 
 ### Stretch
 
