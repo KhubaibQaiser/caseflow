@@ -2,17 +2,11 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMedia } from '@/tests/stub-media';
+
 import { BusyRegion, ContactsView } from './contacts-view';
 import { FACETS, rows, wrapper } from './test-utils';
 
-function stubViewport(desktop: boolean) {
-  vi.stubGlobal('matchMedia', (media: string) => ({
-    matches: desktop,
-    media,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
-}
 afterEach(() => {
   cleanup(); // unmount before the stubbed matchMedia goes away
   vi.unstubAllGlobals();
@@ -29,7 +23,7 @@ function renderView({
   filtersOpen?: boolean;
   matching?: number;
 } = {}) {
-  stubViewport(desktop);
+  stubMedia(desktop);
   return render(
     <ContactsView
       rows={rows(3)}
@@ -48,7 +42,7 @@ const filtersButton = () => screen.getByRole('button', { name: /^Filters/ });
 
 describe('ContactsView', () => {
   it('first run shows only the empty state: nothing to search or filter yet', () => {
-    stubViewport(true);
+    stubMedia(true);
     render(
       <ContactsView
         rows={[]}

@@ -6,25 +6,16 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import { stubMedia } from '@/tests/stub-media';
 
 import { ThemeToggle } from './theme-toggle';
-
-function mockDark(dark: boolean) {
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation(() => ({
-      matches: dark,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })),
-  );
-}
 
 beforeEach(() => {
   delete document.documentElement.dataset.theme;
   document.cookie = 'theme=; Max-Age=0; Path=/';
-  mockDark(false);
+  stubMedia(false);
 });
 
 // The menu code loads lazily; until then the button is a stand-in with no popup.
@@ -46,7 +37,7 @@ describe('ThemeToggle', () => {
   });
 
   it('labels the button with the theme and, for System, the effective one', () => {
-    mockDark(true);
+    stubMedia(true);
     render(<ThemeToggle />);
     expect(
       screen.getByRole('button', { name: 'Theme: System (dark)' }),
