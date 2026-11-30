@@ -46,6 +46,23 @@ describe('write failures are logged without row values', () => {
     expect(logged()).not.toContain('Ana Reyes');
   });
 
+  it('leaves the message out of a data exception, which echoes the value', async () => {
+    const db = fakeDb({
+      data: null,
+      error: {
+        code: '22007',
+        message: 'invalid input syntax for type date: "ana.reyes@firm.test"',
+      },
+    });
+    await insertContact(db, {} as ContactInput);
+    expect(logs.error).toHaveBeenCalledExactlyOnceWith(
+      'run database query',
+      undefined,
+      { code: '22007' },
+    );
+    expect(logged()).not.toContain('ana.reyes');
+  });
+
   it('logs a row that fails validation by path and code, not by value', async () => {
     const db = fakeDb({
       data: {

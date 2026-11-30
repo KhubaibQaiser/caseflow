@@ -52,8 +52,13 @@ function mapError(e: PgError): Result<never> {
     case '22P02': // malformed uuid
       return fail('not_found', CONTACT_GONE_MESSAGE);
     default:
-      // Code and message only: details and hint can hold row values.
-      logger.error('run database query', e.message, { code: e.code });
+      // Code and message only: details and hint can hold row values. A data exception (class 22)
+      // echoes the offending value in its message, so that class logs the code alone.
+      logger.error(
+        'run database query',
+        e.code?.startsWith('22') ? undefined : e.message,
+        { code: e.code },
+      );
       return fail('server', SERVER_ERROR_MESSAGE);
   }
 }
