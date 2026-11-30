@@ -1,14 +1,14 @@
 'use client';
 
-import { useTransition } from 'react';
-
 import { ButtonLink } from '@/components/ui/button-link';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageState } from '@/components/ui/page-state';
 
+import type { ReasonClass } from '../../../reason-class';
 import { useErrorReason } from '../../../use-error-reason';
+import { useErrorRetry } from '../../../use-error-retry';
 
-const REASON: Record<ReturnType<typeof useErrorReason>, string> = {
+const REASON: Record<ReasonClass, string> = {
   network: 'Check your connection and retry.',
   server: "The server didn't respond. Retry in a moment.",
   unexpected: 'Something went wrong showing it.',
@@ -23,7 +23,8 @@ export default function ContactError({
   retry: () => void;
 }) {
   const reason = useErrorReason(error, 'render contact');
-  const [retrying, startTransition] = useTransition();
+  // retry() re-fetches the segment's server data; reset() would re-render the stale payload.
+  const { retrying, onRetry } = useErrorRetry(retry);
   return (
     <PageState>
       <title>Contact didn&apos;t load · Caseflow</title>
@@ -31,8 +32,7 @@ export default function ContactError({
         page
         title="This contact didn't load."
         description={REASON[reason]}
-        // retry() re-fetches the segment's server data; reset() would re-render the stale payload.
-        onRetry={() => startTransition(() => retry())}
+        onRetry={onRetry}
         retrying={retrying}
         action={
           <ButtonLink href="/contacts" variant="link">
