@@ -1,7 +1,6 @@
 'use client';
 
 import { formatCount } from '@/utils/format-count';
-import { usePathname } from 'next/navigation';
 import type { MouseEvent } from 'react';
 
 import type { ContactFacets } from '@/lib/contracts/facets';
@@ -9,7 +8,7 @@ import { serializeListQuery } from '@/lib/contracts/list-query';
 import type { ListQuery } from '@/lib/contracts/list-query';
 import { cn } from '@/utils/cn';
 
-import { useListQuery } from '../url-state';
+import { useQuickViews } from './use-quick-views';
 
 const VIEWS = [
   { fu: null, label: 'All', count: 'all' },
@@ -27,9 +26,7 @@ export function QuickViews({
 }: {
   counts?: ContactFacets['quickViews'];
 }) {
-  const [query, setQuery] = useListQuery();
-  // The board shares this toolbar: its links stay on the board. (null outside the app router, as in tests.)
-  const path = usePathname() ?? '/contacts';
+  const { query, setQuery, path } = useQuickViews();
   return (
     <nav aria-label="Quick views" className="shrink-0">
       <ul className="bg-track m-0 inline-flex list-none gap-0.5 rounded-lg p-0.75">
