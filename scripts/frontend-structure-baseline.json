@@ -1,8 +1,5 @@
 {
-  "arbitrary": {
-    "components/ui/empty-state.tsx": 2,
-    "components/ui/error-state.tsx": 1
-  },
+  "arbitrary": {},
   "multipleComponents": {
     "app/(app)/contacts/[id]/(detail)/loading.tsx": 2,
     "app/dev/components/gallery.tsx": 10,
@@ -17,7 +14,6 @@
     "features/contacts/detail/details-list.tsx": 1,
     "features/contacts/detail/notes.tsx": 1,
     "features/contacts/form/conflict-banner.tsx": 2,
-    "features/contacts/form/contact-form.tsx": 1,
     "features/contacts/form/form-skeleton.tsx": 1,
     "features/contacts/list/contacts-view.tsx": 1,
     "features/contacts/list/empty-states.tsx": 1,
@@ -46,7 +42,6 @@
     "features/contacts/detail/follow-up-card.tsx": 1,
     "features/contacts/detail/notes.tsx": 3,
     "features/contacts/form/conflict-banner.tsx": 1,
-    "features/contacts/form/contact-form.tsx": 8,
     "features/contacts/list/contacts-table.tsx": 3,
     "features/contacts/list/contacts-view.tsx": 1,
     "features/contacts/list/empty-states.tsx": 1,

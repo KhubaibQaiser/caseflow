@@ -3,10 +3,8 @@
 import type { ReactNode } from 'react';
 import CircleAlert from 'lucide-react/icons/circle-alert';
 
-import { cn } from '@/utils/cn';
-
 import { Button } from './button';
-import { PageHeading } from './page-heading';
+import { StateShell } from './state-shell';
 
 type ErrorStateProps = {
   title: string;
@@ -28,27 +26,13 @@ export function ErrorState({
   page = false,
 }: ErrorStateProps) {
   return (
-    <div
+    <StateShell
+      icon={CircleAlert}
+      title={title}
+      description={description}
       role="alert"
-      className={cn(
-        'flex flex-col items-center px-2 py-5 text-center',
-        page ? 'gap-2 text-sm' : 'text-13 gap-1.5',
-      )}
+      page={page}
     >
-      <CircleAlert
-        aria-hidden
-        className={cn('text-ink-2', page ? 'size-6.5' : 'size-5.5')}
-      />
-      {page ? (
-        <PageHeading className="text-ink m-0 text-xl font-semibold text-balance">
-          {title}
-        </PageHeading>
-      ) : (
-        <p className="text-ink m-0 font-semibold">{title}</p>
-      )}
-      <p className={cn('text-ink-2 m-0 mb-1.5', page && 'mb-3 max-w-[46ch]')}>
-        {description}
-      </p>
       {(onRetry || action) && (
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           {onRetry && (
@@ -64,6 +48,6 @@ export function ErrorState({
           {action}
         </div>
       )}
-    </div>
+    </StateShell>
   );
 }

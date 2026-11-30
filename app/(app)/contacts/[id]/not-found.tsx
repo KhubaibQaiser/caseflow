@@ -2,12 +2,13 @@ import UserRoundX from 'lucide-react/icons/user-round-x';
 
 import { ButtonLink } from '@/components/ui/button-link';
 import { EmptyState } from '@/components/ui/empty-state';
+import { PageState } from '@/components/ui/page-state';
 
 const TITLE = 'Contact not found · Caseflow';
 
 export default function ContactNotFound() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+    <PageState>
       <title>{TITLE}</title>
       <EmptyState
         page
@@ -20,6 +21,6 @@ export default function ContactNotFound() {
           </ButtonLink>
         }
       />
-    </div>
+    </PageState>
   );
 }
