@@ -192,7 +192,13 @@ describe('scrubContext round 2', () => {
         b: true,
         z: null,
       }),
-    ).toEqual({ id: 'a'.repeat(64), route: '/contacts/[id]', n: 1, b: true, z: null });
+    ).toEqual({
+      id: 'a'.repeat(64),
+      route: '/contacts/[id]',
+      n: 1,
+      b: true,
+      z: null,
+    });
   });
 });
 

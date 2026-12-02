@@ -7,12 +7,20 @@ export type ScrubbedError = {
 };
 
 /** Error classes whose messages we wrote. Matched by `name`: the classes live in server-only files this module cannot import. */
+// ponytail: a spoofed or subclassed name keeps its message; the server sink (plan Task 4) should check `instanceof` before it calls `scrub`, and allowlisted messages must stay free of user text.
 export const OWN_ERROR_NAMES: readonly string[] = [
   'DataError',
   'NoProfileError',
 ];
 
-const MAX_CONTEXT_VALUE_LENGTH = 64;
+// Ids, codes and route patterns only: no spaces, no `@`.
+const SAFE_CONTEXT_STRING = /^[A-Za-z0-9_.:/[\]-]{1,64}$/;
+const SAFE_NAME = /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/;
+const SAFE_ZOD_KEY = /^[A-Za-z_][A-Za-z0-9_]{0,39}$/;
+const SAFE_ZOD_CODE = /^[a-z_]{1,40}$/;
+
+const safeName = (name: unknown): string =>
+  typeof name === 'string' && SAFE_NAME.test(name) ? name : 'Error';
 
 type PostgresShaped = { code: string; message?: string };
 
@@ -34,14 +42,27 @@ function pgMessage(e: PostgresShaped): string {
   return `${e.code}: ${e.message}`;
 }
 
-const FRAME = /^\s*at\s|@.*:\d+/;
-
-/** Replaces everything before the first frame line (V8 and others put "Name: message" there) with the name. */
-function stackWithoutMessage(stack: string | undefined, name: string) {
+/**
+ * Swaps the engine's "Name: message" header for the safe name. A stack with no header (Firefox, Safari)
+ * is kept. The final guard does not trust the engine: if the message survives anywhere, only the name is sent.
+ */
+function stackWithoutMessage(
+  stack: string | undefined,
+  rawName: unknown,
+  message: unknown,
+  name: string,
+) {
   if (stack === undefined) return undefined;
-  const lines = stack.split('\n');
-  const first = lines.findIndex((l) => FRAME.test(l));
-  return first === -1 ? name : [name, ...lines.slice(first)].join('\n');
+  const msg = typeof message === 'string' ? message : '';
+  const raw = typeof rawName === 'string' ? rawName : '';
+  const headers = [`${raw}: ${msg}`, raw, msg].filter((h) => h !== '');
+  const header = headers.find((h) => stack.startsWith(h));
+  const result =
+    header === undefined ? stack : name + stack.slice(header.length);
+  const leaks = [msg, ...msg.split('\n').map((l) => l.trim())].some(
+    (part) => part !== '' && result.includes(part),
+  );
+  return leaks ? name : result;
 }
 
 type ZodShaped = { issues: { code?: unknown; path?: unknown }[] };
@@ -56,10 +77,16 @@ const isZodShaped = (v: unknown): v is Error & ZodShaped =>
 function zodMessage(e: ZodShaped): string {
   return e.issues
     .map((i) => {
-      const code = typeof i.code === 'string' ? i.code : 'unknown';
+      const code =
+        typeof i.code === 'string' && SAFE_ZOD_CODE.test(i.code)
+          ? i.code
+          : 'invalid';
       const path = Array.isArray(i.path)
         ? i.path
             .filter((p) => typeof p === 'string' || typeof p === 'number')
+            .map((p) =>
+              typeof p === 'number' || SAFE_ZOD_KEY.test(p) ? p : '*',
+            )
             .join('.')
         : '';
       return path ? `${code} at ${path}` : code;
@@ -69,37 +96,33 @@ function zodMessage(e: ZodShaped): string {
 
 function scrubUnsafe(cause: unknown): ScrubbedError {
   const stack = cause instanceof Error ? cause.stack : undefined;
+  const name = cause instanceof Error ? safeName(cause.name) : 'Error';
+  const bare = () =>
+    cause instanceof Error
+      ? stackWithoutMessage(stack, cause.name, cause.message, name)
+      : undefined;
   if (isZodShaped(cause)) {
-    return {
-      name: cause.name,
-      message: zodMessage(cause),
-      stack: stackWithoutMessage(stack, cause.name),
-    };
+    return { name, message: zodMessage(cause), stack: bare() };
   }
   if (isPostgresShaped(cause)) {
-    const name = cause instanceof Error ? cause.name : 'PostgresError';
     // Class 22 drops the message, so it must leave the stack too.
     return {
-      name,
+      name: cause instanceof Error ? name : 'PostgresError',
       message: pgMessage(cause),
-      stack: isDataException(cause) ? stackWithoutMessage(stack, name) : stack,
+      stack: isDataException(cause) ? bare() : stack,
     };
   }
   if (cause instanceof Error) {
     if (OWN_ERROR_NAMES.includes(cause.name)) {
-      return { name: cause.name, message: cause.message, stack };
+      return { name, message: cause.message, stack };
     }
-    return {
-      name: cause.name,
-      message: cause.name,
-      stack: stackWithoutMessage(stack, cause.name),
-    };
+    return { name, message: name, stack: bare() };
   }
-  const name =
+  const other =
     typeof cause === 'object' && cause !== null
       ? 'UnknownError'
       : 'NonErrorThrown';
-  return { name, message: name, stack: undefined };
+  return { name: other, message: other, stack: undefined };
 }
 
 /** Strips anything the code did not choose from an error before it leaves the machine. Never throws. */
@@ -112,12 +135,11 @@ export function scrub(cause: unknown): ScrubbedError {
   }
 }
 
-/** Drops context values that are too long to be an id or a code. */
+/** Keeps string values only if they look like an id, code or route pattern. */
 export function scrubContext(context: LogContext | undefined): LogContext {
   const out: LogContext = {};
   for (const [key, value] of Object.entries(context ?? {})) {
-    if (typeof value === 'string' && value.length > MAX_CONTEXT_VALUE_LENGTH)
-      continue;
+    if (typeof value === 'string' && !SAFE_CONTEXT_STRING.test(value)) continue;
     out[key] = value;
   }
   return out;
