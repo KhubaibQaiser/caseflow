@@ -52,6 +52,7 @@ Updated 2026-11-30. The step boxes under each task were the working checklist wh
 | After 18e | Breakpoints in rem, `.agent-notes` out of Prettier | #74, #75, #78 | done |
 | 26 | Hygiene audit | #33, then the audit of 2026-11-30 | findings presented, fixes in Task 27 |
 | 27 | Audit follow-ups | #79 to #98 | done |
+| 28 | PostHog analytics and exception reporting (ADR-0015) | none yet | in progress: plan in docs/plans/2026-12-02-posthog-analytics.md |
 | Stretch S1 | Dark mode | #39 | done. Lighthouse CI is not built |
 | Stretch S2 | Attorney role, staging previews | none | not built |
 
