@@ -126,14 +126,17 @@ export const INGEST_PATH: string; // the proxy path, one constant
 
 ### Task 3: Transport
 
-**Files:** modify `next.config.ts`, `proxy.ts`. Tests: the existing `proxy.test.ts` and `next.config.test.ts` at the repo root, and a unit test beside `forwardHeaders`.
+**Files:** modify `next.config.ts`, `proxy.ts`. Create `lib/analytics/forward-headers.ts`. Tests: the existing `proxy.test.ts` and `next.config.test.ts` at the repo root, and a unit test beside `forwardHeaders`.
 
 **Consumes:** `INGEST_PATH`.
 
-- [ ] **Step 1: Failing unit test:** the `proxy.ts` matcher does not match `${INGEST_PATH}/e/` or `${INGEST_PATH}/flags/`, and still matches `/contacts`.
-- [ ] **Step 2: Failing unit test for the cookie:** the function that builds the outgoing headers, `forwardHeaders(incoming: Headers): Headers`, drops `Cookie` and `Authorization` and keeps `Content-Type`, `User-Agent` and the forwarded-IP header Task 1 Step 3 named. It is a unit test: no test can see the real request that leaves for PostHog, and no test touches the network. If Task 1 Step 2 found that a rewrite can strip headers, the same test covers the rewrite's header rule. If not, the path is a route handler that calls `forwardHeaders` with a stubbed `fetch`.
-- [ ] **Step 3:** Add the three rewrites in the order PostHog's guide gives (static, array, catch-all) with the US hosts, `skipTrailingSlashRedirect: true`, and the matcher exclusion. Rewrites are added only when `analyticsConfig()` is not `null`.
-- [ ] **Step 4:** Run the tests and the gate. Expected: PASS. Confirm `tests/e2e/csp.spec.ts` still passes unchanged: the CSP must not change in this task.
+Ruling _(Khubaib, 2026-12-02, after Task 1)_: `proxy.ts` handles `/cf-ingest` and cleans the headers. No route handler. It must not break the app. See spec section 1 and "Verified on 2026-12-02".
+
+- [ ] **Step 1: Failing unit tests for the matcher:** it matches `${INGEST_PATH}/e/`, `${INGEST_PATH}/flags/` and `${INGEST_PATH}/static/array.js` (a `.js` path the current matcher skips), still matches `/contacts`, and still skips `/_next/static/x.js` and `/favicon.ico`.
+- [ ] **Step 2: Failing unit tests for the headers:** `forwardHeaders(incoming: Headers): Headers` in `lib/analytics/forward-headers.ts` returns only allowlisted headers. It keeps `Content-Type`, `Content-Encoding`, `User-Agent`, `Accept`, `Accept-Encoding` and `Accept-Language`. It drops `Cookie`, `Authorization`, an incoming `X-Forwarded-For` and any unlisted header. It sets `X-Forwarded-For` from `x-real-ip` when that is present and sends none when it is absent. No test touches the network.
+- [ ] **Step 3: Failing tests in `proxy.test.ts`:** a request to `${INGEST_PATH}/e/` with a session cookie and no sign-in gets a pass-through response (no redirect to `/login`, no `Content-Security-Policy` header), and the request headers it passes on hold no `cookie` or `authorization`. A `/dev`-style check: the branch runs before the `/dev` and sign-in code. Every existing case in `proxy.test.ts` stays as it is and still passes.
+- [ ] **Step 4:** Add the branch at the top of `proxy()`, the second matcher entry, and the three rewrites in the order PostHog's guide gives (static, array, catch-all) with the US hosts and `skipTrailingSlashRedirect: true`. Rewrites are added only when `analyticsConfig()` is not `null`.
+- [ ] **Step 5:** Run the tests and the gate. Expected: PASS. `tests/e2e/csp.spec.ts` and the rest of the e2e suite pass unchanged in CI: the CSP and every other path must not change in this task.
 
 ### Task 4: Server reporting
 
