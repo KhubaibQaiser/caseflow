@@ -12,5 +12,5 @@ export function analyticsConfig(): AnalyticsConfig {
   // Written out in full so Next inlines it in the browser bundle.
   const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
   if (!token) return null;
-  return { token, apiHost: INGEST_PATH, uiHost: 'https://eu.posthog.com' };
+  return { token, apiHost: INGEST_PATH, uiHost: 'https://us.posthog.com' };
 }

@@ -1,12 +1,12 @@
-# ADR-0015 — Send analytics and exception reports to PostHog (EU), through our own path
+# ADR-0015 — Send analytics and exception reports to PostHog (US), through our own path
 
 ## Title
 
-Add PostHog for exception reporting and journey analytics, in the EU region, reached through a path on our own domain, with a scrubbing rule in front of every report
+Add PostHog for exception reporting and journey analytics, in the US region, reached through a path on our own domain, with a scrubbing rule in front of every report
 
 ## Status
 
-`proposed`. Only Khubaib accepts it.
+`accepted` (Khubaib, 2026-12-02).
 
 ## Date
 
@@ -28,7 +28,7 @@ Add PostHog for exception reporting and journey analytics, in the EU region, rea
   - the event list in the spec is approved
   - every event carries anonymous browser data: browser, OS, device type and country
   - a user is identified by Supabase user id and role only
-  - the region is EU
+  - the region is US
 - **Unknown until built (settled in Task 1 of the plan):**
   - the size of `posthog-js`, and whether a dynamic import keeps it out of first-load JS
   - whether PostHog sees the visitor's country through a Next rewrite, not Vercel's
@@ -70,7 +70,7 @@ A small client of our own posts to a route handler, which forwards with `posthog
 
 Option 1, chosen by Khubaib on 2026-12-02. It keeps the CSP strict and does not lose events to ad blockers, and the SDK does the browser detection and stack parsing for us.
 
-- **Vendor and region.** PostHog, EU region _(Khubaib)_. The hosts are `eu.i.posthog.com` and `eu-assets.i.posthog.com`. Client data rules are stricter in the EU and it costs nothing. It is a one-way door once events exist.
+- **Vendor and region.** PostHog, US region _(Khubaib)_. The hosts are `us.i.posthog.com` and `us-assets.i.posthog.com`. Khubaib first ruled EU and re-ruled US on 2026-12-02, before any event was sent, because the project he created is in the US cloud. The proposal had recommended EU for its stricter client data rules. The reports hold no contact data, so the region does not change what leaves the app. It is a one-way door once events exist.
 - **Transport.**
   - `next.config.ts` gets the three rewrites from PostHog's Next.js proxy guide (static assets, remote config, then the catch-all) and `skipTrailingSlashRedirect: true`. The path is not an obvious name such as `/analytics`. Working name: `/cf-ingest`.
   - `proxy.ts` must not handle that path, so its matcher gets the path added to the negative lookahead.
@@ -117,7 +117,7 @@ Option 1, chosen by Khubaib on 2026-12-02. It keeps the CSP strict and does not 
 - **Tests.** A fake sink for unit tests (`tests/log-sink.ts` exists) and no network in tests.
 - **Docs change when it ships.** README moves analytics from "With more time" to a built feature, and RUNBOOK gains its setup notes.
 - **Dashboards and alerts** in PostHog are set up by hand after events flow.
-- **Lifecycle.** This ADR stays `proposed` until Khubaib accepts it. The unknowns above are checked in Task 1, and an unfavourable result comes back to Khubaib before more is built.
+- **Lifecycle.** Khubaib accepted this ADR on 2026-12-02, before Task 1 ran. The unknowns above are checked in Task 1, and an unfavourable result comes back to Khubaib before more is built.
 
 ## Rejected and why
 
