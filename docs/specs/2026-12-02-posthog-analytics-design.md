@@ -1,6 +1,6 @@
 # PostHog analytics and exception reporting: design
 
-> **Status: approved by Khubaib on 2026-12-02 with PostHog in the EU region. Not built.** Written 2026-12-02 from an interview with Khubaib. Rulings are marked _(Khubaib)_. Everything else is Claude's proposal and can be corrected.
+> **Status: approved by Khubaib on 2026-12-02. The region is US, re-ruled by Khubaib the same day (it was EU at approval). Not built.** Written 2026-12-02 from an interview with Khubaib. Rulings are marked _(Khubaib)_. Everything else is Claude's proposal and can be corrected.
 
 ## Intent
 
@@ -149,7 +149,7 @@ Where each is sent: writes are tracked on the server, inside the Server Action a
 
 ## Decisions for Khubaib
 
-1. **Region:** **EU** _(Khubaib, 2026-12-02)_. The hosts are `eu.i.posthog.com` and `eu-assets.i.posthog.com`. The recommendation was EU, since client data rules are stricter there and it costs nothing. One-way door once events exist.
+1. **Region:** **US** _(Khubaib, 2026-12-02)_. The hosts are `us.i.posthog.com` and `us-assets.i.posthog.com`. Khubaib first ruled EU, then re-ruled US the same day, before any event was sent: the PostHog project he created is in the US cloud. Claude's recommendation was EU, since client data rules are stricter there. What is sent holds no contact data (see Scrubbing and Identity). One-way door once events exist.
 2. **ADR:** this adds a third party that receives usage data. Recommendation: ADR-0015, written as `proposed`, covering the vendor, what is sent and the scrubbing rule. Only Khubaib accepts it.
 3. **Consent:** with id-and-role identity and no personal data, a consent banner is left out. Recommendation: confirm that this is acceptable for where the users are, or add `opt_out_capturing_by_default` plus a banner as its own task.
 4. **Scope:** the brief does not ask for this, and README lists it under "With more time". Recommendation: a DECISIONS row that moves it into scope, and the README line changes from future work to a built feature.

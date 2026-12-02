@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Report every unexpected exception (browser and server, with readable stack traces) and track the critical user journeys in PostHog EU, without sending contact data.
+**Goal:** Report every unexpected exception (browser and server, with readable stack traces) and track the critical user journeys in PostHog US, without sending contact data.
 
 **Architecture:** One central catch per runtime: global handlers in `instrumentation-client.ts`, `onRequestError` in `instrumentation.ts`, and a PostHog sink behind the existing `lib/logger.ts`. Events travel through a path on our own domain that Next forwards to PostHog, so the CSP stays `connect-src 'self'`. Every report passes one `scrub` function first.
 
@@ -12,7 +12,7 @@
 
 ## Global constraints
 
-- PostHog region is **EU**: `https://eu.i.posthog.com`, `https://eu-assets.i.posthog.com`, UI host `https://eu.posthog.com`.
+- PostHog region is **US** (re-ruled from EU by Khubaib, 2026-12-02): `https://us.i.posthog.com`, `https://us-assets.i.posthog.com`, UI host `https://us.posthog.com`.
 - Never sent: names, emails, phone numbers, note text, matter text, search text, the session cookie, an IP address stored as a property. Sent: ids, codes, statuses, counts, booleans, route patterns.
 - A person is the Supabase user id plus `role`. Nothing else is set on a person.
 - First-load JS stays at or under 250 kB per route (`pnpm size`). `posthog-js` is never a static import.
@@ -55,9 +55,9 @@ Each line has a test in the task that owns the code.
 **Files:** create `docs/adr/0015-posthog-analytics.md` (status `proposed`), modify `docs/adr/README.md`, `docs/DECISIONS.md` (row 46), `docs/PLAN.md` (a Task 28 row pointing here).
 
 - [ ] **Step 1:** Write ADR-0015 as `proposed`: vendor and region, what is sent and never sent, the scrubbing rule, the three approaches from the spec. Only Khubaib accepts it.
-- [ ] **Step 2:** DECISIONS row 46: analytics and exception reporting move into scope (Khubaib, 2026-12-02), region EU, identity is user id and role, no consent banner _(assumption: flips if Khubaib wants one, see spec decision 3)_.
+- [ ] **Step 2:** DECISIONS row 46: analytics and exception reporting move into scope (Khubaib, 2026-12-02), region US, identity is user id and role, no consent banner _(assumption: flips if Khubaib wants one, see spec decision 3)_.
 - [ ] **Step 3 (Khubaib):** `pnpm add -E posthog-js posthog-node @posthog/nextjs-config`, commit `package.json` and the lockfile.
-- [ ] **Step 4 (Khubaib):** create the PostHog EU project. Set `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `POSTHOG_API_KEY` (personal key, error-tracking write) and `POSTHOG_PROJECT_ID` with `gh secret set` and `vercel env add` from piped values. Never paste them in chat.
+- [ ] **Step 4 (Khubaib):** create the PostHog US project. Set `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `POSTHOG_API_KEY` (personal key, error-tracking write) and `POSTHOG_PROJECT_ID` with `gh secret set` and `vercel env add` from piped values. Never paste them in chat.
 - [ ] **Step 5:** Add the three names, with no values, to the env template and to RUNBOOK's environment table.
 
 ### Task 1: Settle the six unknowns
@@ -119,7 +119,7 @@ export const INGEST_PATH: string; // the proxy path, one constant
   - a Postgres-shaped error with `code: '22001'` keeps `code` and drops `message`, `details`, `hint`; with `code: '23505'` it keeps `message`.
   - `scrub('a string')`, `scrub(null)` and `scrub({})` return a name and never throw.
   - `scrubContext` drops any value longer than 64 characters.
-- [ ] **Step 2: Failing tests** in `config.test.ts`: no token returns `null`; a token returns the EU hosts with `apiHost === INGEST_PATH`.
+- [ ] **Step 2: Failing tests** in `config.test.ts`: no token returns `null`; a token returns the US hosts with `apiHost === INGEST_PATH`.
 - [ ] **Step 3:** Run `pnpm test lib/analytics`. Expected: FAIL, modules not found.
 - [ ] **Step 4:** Implement the three modules. The message allowlist is by class (`DataError` and the app's own error classes), never by pattern on the text.
 - [ ] **Step 5:** `pnpm test`, `pnpm typecheck`, `pnpm lint`. Expected: PASS. Commit.
@@ -132,7 +132,7 @@ export const INGEST_PATH: string; // the proxy path, one constant
 
 - [ ] **Step 1: Failing unit test:** the `proxy.ts` matcher does not match `${INGEST_PATH}/e/` or `${INGEST_PATH}/flags/`, and still matches `/contacts`.
 - [ ] **Step 2: Failing unit test for the cookie:** the function that builds the outgoing headers, `forwardHeaders(incoming: Headers): Headers`, drops `Cookie` and `Authorization` and keeps `Content-Type`, `User-Agent` and the forwarded-IP header Task 1 Step 3 named. It is a unit test: no test can see the real request that leaves for PostHog, and no test touches the network. If Task 1 Step 2 found that a rewrite can strip headers, the same test covers the rewrite's header rule. If not, the path is a route handler that calls `forwardHeaders` with a stubbed `fetch`.
-- [ ] **Step 3:** Add the three rewrites in the order PostHog's guide gives (static, array, catch-all) with the EU hosts, `skipTrailingSlashRedirect: true`, and the matcher exclusion. Rewrites are added only when `analyticsConfig()` is not `null`.
+- [ ] **Step 3:** Add the three rewrites in the order PostHog's guide gives (static, array, catch-all) with the US hosts, `skipTrailingSlashRedirect: true`, and the matcher exclusion. Rewrites are added only when `analyticsConfig()` is not `null`.
 - [ ] **Step 4:** Run the tests and the gate. Expected: PASS. Confirm `tests/e2e/csp.spec.ts` still passes unchanged: the CSP must not change in this task.
 
 ### Task 4: Server reporting
@@ -253,7 +253,7 @@ export const QUEUE_LIMIT = 50;
 
 **Files:** modify `next.config.ts`, `.github/workflows/deploy.yml`, `.github/workflows/ci.yml`.
 
-- [ ] **Step 1:** Wrap the config with `withPostHogConfig` only when `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID` are set, with `host` the EU UI host and `deleteAfterUpload: true`.
+- [ ] **Step 1:** Wrap the config with `withPostHogConfig` only when `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID` are set, with `host` the US UI host and `deleteAfterUpload: true`.
 - [ ] **Step 2:** The deploy workflow's guard job fails when any of the three variables is missing for production. Add the step, and a comment saying why CI and previews may run without them.
 - [ ] **Step 3:** After the build in the deploy job, assert no `.js.map` file is left in the output. Expected on a first run without the wrapper: the assertion is the failing test.
 - [ ] **Step 4:** `pnpm size` in CI must be unchanged by the wrapper. If the injected chunk ids change the numbers, record the new ones in RUNBOOK.
