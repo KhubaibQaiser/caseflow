@@ -47,6 +47,9 @@ export function DatePicker({
   const today = new Date();
   const selected = value ? parseDateOnly(value) : undefined;
   const minDate = min ? parseDateOnly(min) : undefined;
+  // A value before min would open a month with no day to pick, so the first page is never earlier than min.
+  const openMonth =
+    selected && minDate ? max([selected, minDate]) : (selected ?? minDate);
   // The dropdowns always reach the value and min, however far from today. Nothing before min is pickable, so min is the floor.
   const startMonth = earliestOf(
     [minDate ?? new Date(today.getFullYear() - 10, 0), selected].filter(
@@ -106,7 +109,7 @@ export function DatePicker({
           mode="single"
           required
           selected={selected}
-          defaultMonth={selected ?? minDate}
+          defaultMonth={openMonth}
           captionLayout="dropdown"
           startMonth={startMonth}
           endMonth={endMonth}
