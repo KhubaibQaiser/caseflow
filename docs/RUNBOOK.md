@@ -93,7 +93,7 @@ What `deploy.yml` does, in order:
 
 - Guard: skips the run if its commit is no longer the tip of `main`.
 - `supabase db push` migrates the production project.
-- Syncs the Vercel production env: Supabase vars from GitHub secrets (the secret key is sensitive) and `AUTH_ENFORCED=true`.
+- Syncs the Vercel production env: Supabase vars from GitHub secrets (the secret key is sensitive), `AUTH_ENFORCED=true` and the PostHog project token.
 - `vercel build --prod`, then a second tip check. If `main` moved on, the deploy and smoke steps are skipped with a notice, so an old run never overwrites a newer deploy. Skipped runs are green, not failed.
 - `vercel deploy --prebuilt --prod`. Vercel's Git auto-deploy is off and there are no PR previews.
 - Smoke test (`tests/e2e/smoke.spec.ts`) against the deployed URL, once that file exists.
@@ -102,7 +102,7 @@ What `deploy.yml` does, in order:
 
 ## Analytics and exception reporting (ADR-0015)
 
-Not built yet. These are the environment variables it will use. Set them only through `gh secret set` and `vercel env add` from piped values. Never paste a value in chat, code or a commit. With no token set, reporting is off and only the console logger runs.
+Reporting is built and is on in production: page views with the route pattern, the user id and role, and scrubbed exceptions from the browser and the server. Source-map upload is not wired yet, so stack traces show built file names. Set these values only through `gh secret set` from piped values. Never paste a value in chat, code or a commit. The Deploy workflow overwrites Vercel's copy of the token on every deploy, so an edit made in Vercel by hand is lost. With no token at build time, reporting is off and only the console logger runs.
 
 | Name | What it is for | Where it is set |
 |---|---|---|
