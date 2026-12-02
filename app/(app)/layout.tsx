@@ -4,6 +4,7 @@ import { MobileTopBar } from '@/components/shell/mobile-top-bar';
 import { Sidebar } from '@/components/shell/sidebar';
 import { ThemeToggle } from '@/components/shell/theme-toggle';
 import { TabBar } from '@/components/shell/tab-bar';
+import { AnalyticsIdentity } from '@/components/shell/analytics-identity';
 import { TimezoneSync } from '@/components/shell/timezone-sync';
 import { NoAccessState } from '@/components/shell/no-access-state';
 import { signOutAction as signOut } from '@/features/auth/actions';
@@ -36,6 +37,7 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
       }}
     >
       <TimezoneSync />
+      <AnalyticsIdentity id={viewer.id} role={viewer.role} />
       <a
         href="#main"
         className="bg-surface text-ink border-line rounded-ctl shadow-raised fixed top-2 left-2 z-50 -translate-y-16 border px-3 py-2 text-sm font-semibold focus:translate-y-0"

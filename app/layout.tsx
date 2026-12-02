@@ -5,6 +5,7 @@ import { connection } from 'next/server';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import './globals.css';
 
+import { AnalyticsPageview } from '@/components/analytics-pageview';
 import { Toaster } from '@/components/ui/toaster';
 import { THEME_COOKIE, parseTheme, themeAttr } from '@/lib/theme';
 import { THEME_COLOR_DARK, THEME_COLOR_LIGHT } from '@/lib/theme-colors';
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
     >
       <body className="flex min-h-full flex-col">
         <NuqsAdapter>{children}</NuqsAdapter>
+        <AnalyticsPageview />
         <Toaster />
       </body>
     </html>
