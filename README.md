@@ -2,7 +2,7 @@
 
 A client-intake CRM for a law firm. Each prospective client is a **contact** with a matter, a referral source and a next follow-up date, moving through **Lead → Active → Closed**. The whole app answers one question for the intake coordinator: _who do I call next?_ Overdue follow-ups always come first.
 
-**Live:** [caseflow-drab.vercel.app](https://caseflow-drab.vercel.app) · Sign in as **Admin** (full access) or **Viewer** (read-only). Credentials are in the submission message. 2,500 seeded contacts, dated relative to today.
+**Live:** [caseflow-drab.vercel.app](https://caseflow-drab.vercel.app) · Sign in as **Admin** (full access) or **Viewer** (read-only). Demo logins available on request. 2,500 seeded contacts, dated relative to today.
 
 **Reviewing in 10 minutes:** [`docs/REVIEWER-GUIDE.md`](docs/REVIEWER-GUIDE.md) has a guided tour, the architecture and why, and where to look in the code.
 

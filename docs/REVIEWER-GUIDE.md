@@ -4,7 +4,7 @@ The README is the one-page summary the brief asks for. This page is for the revi
 
 ## 1. A 10-minute tour
 
-Open [caseflow-drab.vercel.app](https://caseflow-drab.vercel.app) and sign in as **Admin** (credentials are in the submission message).
+Open [caseflow-drab.vercel.app](https://caseflow-drab.vercel.app) and sign in as **Admin** (demo logins available on request).
 
 1. **Contacts list.** Note the order: overdue first, then due today, then soonest. Type in search, open **Filters**, and watch the counts beside each option update before you apply. Change page size and sort, then copy the URL into a new tab: you get the same view.
 2. **A contact.** Open any row. Reschedule the follow-up, add a rich-text note (Cmd/Ctrl+Enter saves), and see both land in the activity timeline.

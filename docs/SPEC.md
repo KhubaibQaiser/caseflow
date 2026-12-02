@@ -2,7 +2,7 @@
 
 Status: **as built (v1)** · Date: 2026-11-17 · Owner: Khubaib · Drafted with Claude Code
 
-Companion files: `PRODUCT.md` (product truth, Impeccable), `docs/BRIEF.md` (the case study, verbatim), `docs/DECISIONS.md` (decision log), `docs/adr/` (architecture decisions), `design/mockups/direction-c-v5.html` + `design/mockups/screens-v1.html` (approved visual direction).
+Companion files: `PRODUCT.md` (product truth, Impeccable), `docs/BRIEF.md` (a summary of the brief), `docs/DECISIONS.md` (decision log), `docs/adr/` (architecture decisions), `design/mockups/direction-c-v5.html` + `design/mockups/screens-v1.html` (approved visual direction).
 
 ---
 
@@ -506,7 +506,7 @@ ETAs are focused agent hours. "Wall" is elapsed time with the tracks running in 
 - Starting Docker Desktop.
 
 ## 13. README outline (at most one page)
-1. **Live link** and the **demo accounts** (Admin and Viewer, with credentials) and what each can do.
+1. **Live link** and the **demo accounts** (Admin and Viewer, logins on request) and what each can do.
 2. **Component structure and state management:** the layers; RSC reads and Server Actions writes; URL state with nuqs; `useOptimistic`; the shared Zod contracts.
 3. **UI/UX decisions:**
    - Urgency first, and warm colours only for urgency

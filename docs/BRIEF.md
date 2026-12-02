@@ -1,35 +1,37 @@
-# Brief: Senior Frontend Engineer case study (verbatim)
+# Brief (summary)
 
-Received 2026-11-16. Submission due within 24 hours of receipt.
+A short summary of the brief Caseflow was built against, rewritten in our own words. The original text is not published here, and its dates and hand-in steps are left out.
 
-## 1. What to Build
-Build and deploy a small CRM web application for a law firm's client intake team. The application should be simple and lightweight. We value quality, usability, and attention to detail more than the number of features implemented.
+## The product
 
-## 2. Core Features
-- **Contacts List:** A contacts list with search functionality, filtering by status (Lead, Active, Closed), and sorting.
-- **Contact Details Page:** A detailed view displaying the contact's information, notes, and an activity timeline.
-- **Create & Edit Contact Forms:** Forms to create and edit contacts, including validation and clear error messages.
-- **Pipeline View:** A simple board with one column per status. Users should be able to move contacts from one status to another.
-- **Application States:** Loading, empty, and error states must be implemented on every screen.
+A small, lightweight CRM for the intake team of a law firm, deployed so that other people can use it. Care, usability and detail matter more than feature count.
 
-## 3. Technical Requirements & Guidelines
-- You may use any modern framework; however, React or Next.js is preferred.
-- You may use a mock API, local storage, or a free backend service such as Supabase.
-- Data must persist even after refreshing the page.
-- The application must be responsive, work well on desktop, and remain usable on mobile devices.
-- You are allowed to use AI tools. However, you must understand every line of code and be able to explain your implementation during the technical discussion.
-- Generic AI-generated UI and copy will count against your assessment.
+## Features asked for
 
-## 4. Submission Requirements
-- **Live Application:** A deployed Vercel link to a fully functional application that we can access, test, and use. Mandatory; submissions without a working live Vercel link will not be reviewed.
-- **GitHub Repository:** Clean and meaningful commit history. Do not squash all work into a single commit.
-- **README (max one page):** component structure and state management approach; reasoning behind main UI/UX decisions; one tradeoff and what you would improve with more time; how you used AI tools.
+- **Contacts list** that can be searched, sorted and narrowed to one status: Lead, Active or Closed.
+- **Contact detail** with the contact's fields, its notes and a timeline of what happened to it.
+- **Create and edit forms** that validate input and say plainly what is wrong.
+- **Pipeline board** with a column for each status, where a contact can be moved to a different one.
+- **States:** no screen is left without a loading, an empty and an error state.
 
-## 5. Assessment Criteria
-- UX & Visual Judgement: visual hierarchy, spacing, clarity, and application states.
-- Code Quality: code structure, naming conventions, reusability, and use of types.
-- Product Sense: approach to prioritizing features and deciding what to build first.
-- Communication & Decision-Making: explaining technical decisions in the README and during a 30-minute walkthrough call.
+## Constraints
 
-## 6. Deadline & Expected Time Commitment
-Within 24 hours of receiving the case study. Expected completion time approximately 6–8 hours.
+- Any current framework is acceptable, with a preference for React or Next.js.
+- The backend can be mocked, kept in the browser's local storage, or hosted on a free service (Supabase is the example given).
+- Data has to survive a page reload.
+- Responsive: good on a desktop screen and still workable on a phone.
+- AI tools are allowed, as long as the author understands every line and can explain it.
+- UI or copy that looks generically AI-made is marked down.
+
+## Deliverables
+
+- A live, fully working deployment on Vercel that a reviewer can open and use. Nothing else is looked at without it.
+- A GitHub repository whose history shows the work in meaningful commits, not one squashed commit.
+- A README no longer than a page. It covers how the components are organised and where state lives, why the main UI and UX choices were made, one trade-off plus what would come next given more time, and how AI was used.
+
+## What counts
+
+- **UX and visual judgement:** how clear the layout, spacing and hierarchy are, and how states are handled.
+- **Code quality:** how the code is organised and named, what is reused, and how types are used.
+- **Product sense:** which features came first, and why.
+- **Communication:** how well the technical choices are explained, in writing and in conversation.
