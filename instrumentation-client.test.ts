@@ -70,3 +70,53 @@ it('sends a logged error to the browser sink after the console sink', async () =
   expect(error).toHaveBeenCalled();
   expect(captureException).toHaveBeenCalledTimes(1);
 });
+
+async function installed() {
+  vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
+  const client = await import('@/lib/analytics/client');
+  const captureException = vi.fn();
+  client.setSdkLoader(async () => ({
+    init: vi.fn(),
+    capture: vi.fn(),
+    captureException,
+    identify: vi.fn(),
+    reset: vi.fn(),
+  }));
+  await import('./instrumentation-client');
+  return { client, captureException };
+}
+
+const sent = (captureException: ReturnType<typeof vi.fn>) =>
+  captureException.mock.calls.map(([e]) => [e.name, e.message]);
+
+function reject(reason: unknown) {
+  const event = new Event('unhandledrejection');
+  Object.assign(event, { reason });
+  window.dispatchEvent(event);
+}
+
+it('reports a cross-origin "Script error." that has no error object', async () => {
+  const { client, captureException } = await installed();
+  window.dispatchEvent(
+    new ErrorEvent('error', { error: null, message: 'Script error.' }),
+  );
+  await client.loadSdk();
+  expect(sent(captureException)).toEqual([['Error', 'Error']]);
+});
+
+it('reports a rejection whose reason is a string, without the string', async () => {
+  const { client, captureException } = await installed();
+  reject('Jane Doe <jane@example.com>');
+  await client.loadSdk();
+  expect(sent(captureException)).toEqual([
+    ['NonErrorThrown', 'NonErrorThrown'],
+  ]);
+});
+
+it('reports a rejection whose reason is a plain object, without its fields', async () => {
+  const { client, captureException } = await installed();
+  reject({ name: 'Jane', email: 'jane@example.com' });
+  await client.loadSdk();
+  expect(sent(captureException)).toEqual([['UnknownError', 'UnknownError']]);
+  expect(JSON.stringify(captureException.mock.calls)).not.toContain('jane');
+});

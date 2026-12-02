@@ -204,6 +204,7 @@ describe('init options', () => {
       autocapture: false,
       disable_session_recording: true,
       person_profiles: 'identified_only',
+      persistence: 'localStorage',
       capture_pageview: false,
       capture_pageleave: false,
       capture_exceptions: false,
@@ -260,6 +261,7 @@ describe('before_send', () => {
       ph_keyword: 'jane',
       $search_engine: 'google',
       utm_source: 'mail',
+      $raw_user_agent: 'Mozilla/5.0 (X11; Linux)',
       $browser: 'Chrome',
       $os: 'Mac OS X',
       $device_type: 'Desktop',
@@ -419,31 +421,132 @@ describe('browserSink', () => {
 });
 
 describe('startSdkLoad', () => {
-  it('loads the SDK after the page has loaded, not before', async () => {
+  const readyState = (value: string) =>
+    Object.defineProperty(document, 'readyState', {
+      value,
+      configurable: true,
+    });
+  afterEach(() => Reflect.deleteProperty(document, 'readyState'));
+
+  it('loads the SDK in an idle moment when the page has already loaded', async () => {
     vi.useFakeTimers();
+    readyState('complete');
     client.startSdkLoad();
     expect(loader).not.toHaveBeenCalled();
-    window.dispatchEvent(new Event('load'));
+    await vi.runAllTimersAsync();
+    expect(loader).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the load event when the page is still loading', async () => {
+    vi.useFakeTimers();
+    readyState('loading');
+    client.startSdkLoad();
+    await vi.runAllTimersAsync();
     expect(loader).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event('load'));
     await vi.runAllTimersAsync();
     expect(loader).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('routePattern', () => {
-  it('names each param and leaves static segments', async () => {
-    const { routePattern } = await import('./browser-scrub');
-    expect(routePattern('/contacts/abc/edit', { id: 'abc' })).toBe(
-      '/contacts/[id]/edit',
-    );
-    expect(routePattern('/a/b', { missing: ['a', 'b'] })).toBe('/[...missing]');
-    expect(routePattern('/contacts/a%20b', { id: 'a b' })).toBe(
-      '/contacts/[id]',
-    );
+describe('operation names', () => {
+  it('keeps a plain operation and replaces one that holds an email address', async () => {
+    await client.loadSdk();
+    client.browserSink.error('save contact', new Error('x'));
+    client.browserSink.error('save jane@example.com', new Error('x'));
+    client.browserSink.warn('load jane@example.com', new Error('x'));
+    expect(sdk.captureException.mock.calls.map((c) => c[1])).toEqual([
+      { operation: 'save contact' },
+      { operation: '(unsafe)' },
+    ]);
+    expect(sdk.capture).toHaveBeenCalledExactlyOnceWith('warning_logged', {
+      operation: '(unsafe)',
+    });
+  });
+});
+
+describe('exception frames', () => {
+  async function send(frames: Record<string, unknown>[]) {
+    await client.loadSdk();
+    const options = sdk.init.mock.calls[0]?.[1] as {
+      before_send: (cr: unknown) => {
+        properties: {
+          $exception_list: { stacktrace: { frames: unknown[] } }[];
+        };
+      } | null;
+    };
+    const result = options.before_send({
+      uuid: 'e',
+      event: '$exception',
+      properties: {
+        $exception_list: [
+          { type: 'Error', value: 'x', stacktrace: { type: 'raw', frames } },
+        ],
+      },
+    });
+    return result?.properties.$exception_list[0]?.stacktrace.frames;
+  }
+
+  it('keeps origin and path of a /_next/ file and drops its query and hash', async () => {
+    expect(
+      await send([
+        {
+          filename: 'https://app.test/_next/static/chunks/x.js?dpl=abc#h',
+          abs_path: 'https://app.test/_next/static/chunks/x.js?dpl=abc',
+          lineno: 3,
+          colno: 9,
+        },
+      ]),
+    ).toEqual([
+      {
+        filename: 'https://app.test/_next/static/chunks/x.js',
+        abs_path: 'https://app.test/_next/static/chunks/x.js',
+        lineno: 3,
+        colno: 9,
+      },
+    ]);
   });
 
-  it('never leaks a value it cannot place', async () => {
-    const { routePattern } = await import('./browser-scrub');
-    expect(routePattern('/contacts/abc', { id: 'zzz' })).toBe('/(unmatched)');
+  it('replaces a page URL, an inline script and another origin with a placeholder', async () => {
+    const frames = await send([
+      { filename: 'https://app.test/contacts/abc?q=jane', lineno: 1 },
+      { filename: 'https://evil.test/_next/x.js', lineno: 2 },
+      { filename: 'chrome-extension://abc/inject.js', lineno: 3 },
+      { filename: 'https://app.test/_next/../contacts/abc', lineno: 4 },
+    ]);
+    expect(frames).toEqual([
+      { filename: '<inline>', lineno: 1 },
+      { filename: '<inline>', lineno: 2 },
+      { filename: '<inline>', lineno: 3 },
+      { filename: '<inline>', lineno: 4 },
+    ]);
+  });
+
+  it('leaves a frame with no filename alone and drops source context and vars', async () => {
+    expect(
+      await send([
+        { function: 'f', lineno: 1 },
+        { filename: undefined, context_line: 'jane', vars: { a: 'jane' } },
+      ]),
+    ).toEqual([{ function: 'f', lineno: 1 }, { filename: undefined }]);
+  });
+
+  it('strips URLs out of the stack string it hands the SDK', async () => {
+    await client.loadSdk();
+    const error = new Error('Jane');
+    error.stack = [
+      'Error: Jane',
+      '    at f (https://app.test/contacts/abc?q=jane:1:2)',
+      '    at g (https://app.test/_next/static/chunks/x.js?dpl=abc:5:6)',
+      'h@https://app.test/contacts/abc?q=jane:7:8',
+    ].join('\n');
+    client.reportError(error);
+    const sent = sdk.captureException.mock.calls[0]?.[0] as Error;
+    expect(sent.stack).not.toMatch(/contacts\/abc|q=jane|dpl=abc/);
+    expect(sent.stack).toContain('at f (<inline>:1:2)');
+    expect(sent.stack).toContain(
+      'at g (https://app.test/_next/static/chunks/x.js:5:6)',
+    );
+    expect(sent.stack).toContain('h@<inline>:7:8');
   });
 });
