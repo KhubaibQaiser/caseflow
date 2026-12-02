@@ -19,8 +19,8 @@ const { ErrorTracking } = require('@posthog/core') as {
 const parse = ErrorTracking.createDefaultStackParser();
 
 function rewrite(lines: string[]) {
-  const error = new Error('x');
-  error.stack = ['Error: x', ...lines].join('\n');
+  const error = new Error('Jane Doe');
+  error.stack = ['Error: Jane Doe', ...lines].join('\n');
   return freshError(error).stack ?? '';
 }
 

@@ -9,7 +9,8 @@ import { scrub, scrubContext } from './scrub';
 /** Loaded with the SDK, never in first load: the scrub rules and the SDK-facing gates. */
 
 /** A fresh error built from `scrub`'s output, so the original's message, `cause` and extra fields never leave. */
-const INLINE = '<inline>';
+// The SDK's Chrome and Gecko line parsers both read `scheme:/…` as a file name, so a frame with this keeps its line and column.
+const INLINE = 'inline:/redacted';
 
 // Only our own build output is useful to source-map symbolication; any other URL or path can hold a page path, an id or a query.
 function frameUrl(url: string): string {
@@ -24,13 +25,16 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // prefix, is the URL, whatever characters (spaces, parentheses) a query holds. The header line has no location.
 const CHROME_LINE = /^(\s+at (?:.*? \()?)(.+?)((?::\d+){1,2}\)?)$/;
 const GECKO_LINE = /^([^@\n]*@)(.+?)((?::\d+){1,2})$/;
+// Safari can print a location alone. It must start like one, so a header such as `DataError: code 22:5` is left as it is.
+const BARE_LINE = /^(\s*)((?:[a-z][a-z0-9+.-]*:\/\/|\/).+?)((?::\d+){1,2})$/i;
 
 /** Replaces the location of every stack line, keeping the `:line:col`. */
 function stackWithoutUrls(stack: string): string {
   return stack
     .split('\n')
     .map((line) => {
-      const match = CHROME_LINE.exec(line) ?? GECKO_LINE.exec(line);
+      const match =
+        CHROME_LINE.exec(line) ?? GECKO_LINE.exec(line) ?? BARE_LINE.exec(line);
       if (!match) return line;
       const [, prefix = '', url = '', position = ''] = match;
       return prefix + frameUrl(url) + position;
