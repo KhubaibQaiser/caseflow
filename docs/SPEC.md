@@ -2,7 +2,7 @@
 
 Status: **as built (v1)** · Date: 2026-11-17 · Owner: Khubaib · Drafted with Claude Code
 
-Companion files: `PRODUCT.md` (product truth, Impeccable), `docs/BRIEF.md` (the case study, verbatim), `docs/DECISIONS.md` (decision log), `docs/adr/` (architecture decisions), `design/mockups/direction-c-v5.html` + `design/mockups/screens-v1.html` (approved visual direction).
+Companion files: `PRODUCT.md` (product truth, Impeccable), `docs/BRIEF.md` (a summary of the brief), `docs/DECISIONS.md` (decision log), `docs/adr/` (architecture decisions), `design/mockups/direction-c-v5.html` + `design/mockups/screens-v1.html` (approved visual direction).
 
 ---
 
