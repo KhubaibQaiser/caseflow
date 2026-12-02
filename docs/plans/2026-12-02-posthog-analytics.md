@@ -65,7 +65,7 @@ Each line has a test in the task that owns the code.
 A spike on a throwaway branch and a preview deploy. Its output is a section "Verified on <date>" appended to the spec, and changes to later tasks if an answer differs. No product code is kept from it.
 
 - [ ] **Step 1:** `pnpm size` before and after a dynamic `import('posthog-js')` in `instrumentation-client.ts`. Expected: no route's first-load number changes. Record the SDK chunk's size.
-- [ ] **Step 2:** Check whether a `next.config.ts` rewrite can drop the `Cookie` header on the way out. Read `node_modules/next/dist/docs/` for rewrites first. If it cannot, Task 3 uses the route handler variant.
+- [ ] **Step 2:** Check whether a `next.config.ts` rewrite can drop the `Cookie` header on the way out. Read `node_modules/next/dist/docs/` for rewrites first. Settled 2026-12-02: it cannot, `proxy.ts` can, and Khubaib ruled that `proxy.ts` does it (see Task 3).
 - [ ] **Step 3:** On a preview deploy, send one event through the proxy path and read its country in PostHog. Expected: the visitor's country, not the server's. If wrong, find the forwarded-IP setting in PostHog's proxy docs and record it.
 - [ ] **Step 4:** Throw from a Server Action under `/dev` and confirm `onRequestError` receives it in 16.4.6, with which `context` fields.
 - [ ] **Step 5:** Throw one deliberate browser error on the preview deploy and confirm PostHog shows original file names and lines.
@@ -126,14 +126,18 @@ export const INGEST_PATH: string; // the proxy path, one constant
 
 ### Task 3: Transport
 
-**Files:** modify `next.config.ts`, `proxy.ts`. Tests: the existing `proxy.test.ts` and `next.config.test.ts` at the repo root, and a unit test beside `forwardHeaders`.
+**Files:** modify `next.config.ts`, `proxy.ts`. Create `lib/analytics/forward-headers.ts`. Tests: the existing `proxy.test.ts` and `next.config.test.ts` at the repo root, and a unit test beside `forwardHeaders`.
 
 **Consumes:** `INGEST_PATH`.
 
-- [ ] **Step 1: Failing unit test:** the `proxy.ts` matcher does not match `${INGEST_PATH}/e/` or `${INGEST_PATH}/flags/`, and still matches `/contacts`.
-- [ ] **Step 2: Failing unit test for the cookie:** the function that builds the outgoing headers, `forwardHeaders(incoming: Headers): Headers`, drops `Cookie` and `Authorization` and keeps `Content-Type`, `User-Agent` and the forwarded-IP header Task 1 Step 3 named. It is a unit test: no test can see the real request that leaves for PostHog, and no test touches the network. If Task 1 Step 2 found that a rewrite can strip headers, the same test covers the rewrite's header rule. If not, the path is a route handler that calls `forwardHeaders` with a stubbed `fetch`.
-- [ ] **Step 3:** Add the three rewrites in the order PostHog's guide gives (static, array, catch-all) with the US hosts, `skipTrailingSlashRedirect: true`, and the matcher exclusion. Rewrites are added only when `analyticsConfig()` is not `null`.
-- [ ] **Step 4:** Run the tests and the gate. Expected: PASS. Confirm `tests/e2e/csp.spec.ts` still passes unchanged: the CSP must not change in this task.
+Ruling _(Khubaib, 2026-12-02, after Task 1)_: `proxy.ts` handles `/cf-ingest` and cleans the headers. No route handler. It must not break the app. See spec section 1 and "Verified on 2026-12-02".
+
+- [ ] **Step 1: Failing unit tests for the matcher:** Next needs matcher values to be static literals, so `config.matcher` holds the literal `'/cf-ingest/:path*'` and cannot use `INGEST_PATH`. The test builds its paths from `INGEST_PATH`, which catches the two drifting apart. It matches `${INGEST_PATH}/e/`, `${INGEST_PATH}/flags/` and `${INGEST_PATH}/static/array.js` (a `.js` path the current matcher skips), still matches `/contacts`, and still skips `/_next/static/x.js` and `/favicon.ico`.
+- [ ] **Step 2: Failing unit tests for the headers:** `forwardHeaders(incoming: Headers): Headers` in `lib/analytics/forward-headers.ts` returns only allowlisted headers. It keeps `Content-Type`, `Content-Encoding`, `User-Agent`, `Accept` and `Accept-Encoding`. It drops `Cookie`, `Authorization`, `Referer`, `Origin`, `Accept-Language`, an incoming `X-Forwarded-For` and any unlisted header. It sets `X-Forwarded-For` from `x-real-ip` when that is present and sets no visitor-chosen value when it is absent (Next may then add the socket address itself, as the spike saw). No test touches the network.
+- [ ] **Step 3: Failing tests in `proxy.test.ts`:** a request to `${INGEST_PATH}/e/` with a session cookie and no sign-in gets a pass-through response (no redirect to `/login`, no `Content-Security-Policy` header), and the request headers it passes on hold no `cookie` or `authorization`. The branch runs before the `/dev` and sign-in code. With no token set (`analyticsConfig()` is `null`) the branch is off and the same request is handled as today, a redirect to `/login`. Every existing case in `proxy.test.ts` stays as it is and still passes.
+- [ ] **Step 3b: Failing tests for the config and the trailing slash:** in `next.config.test.ts`, `rewrites()` is empty with no token and has the three entries in order with a token. In `proxy.test.ts`, a request to `/contacts/` still answers with a 308 to `/contacts` (query kept), and `/` and `${INGEST_PATH}/e/` are not redirected. `skipTrailingSlashRedirect: true` is global and would otherwise stop that redirect for the whole app, so `proxy.ts` reproduces it for every path outside `/cf-ingest` _(Claude's proposal, to meet Khubaib's "must not break the app")_.
+- [ ] **Step 4:** Add the branch at the top of `proxy()` (before `buildCsp`), gated on `analyticsConfig()`, the trailing-slash redirect, the second matcher entry, and the three rewrites as a plain array (the `afterFiles` phase, which runs after `proxy.ts`) in the order PostHog's guide gives (static, array, catch-all) with the US hosts and `skipTrailingSlashRedirect: true`. Rewrites are added only when `analyticsConfig()` is not `null`.
+- [ ] **Step 5:** Run the tests and the gate. Expected: PASS. `tests/e2e/csp.spec.ts` and the rest of the e2e suite pass unchanged in CI: the CSP and every other path must not change in this task.
 
 ### Task 4: Server reporting
 
@@ -262,7 +266,7 @@ export const QUEUE_LIMIT = 50;
 
 - [ ] **Step 1:** README: move "Error tracking and analytics" out of "With more time" into one line under the quality paragraph. Keep the README to one page.
 - [ ] **Step 2:** RUNBOOK: replace the "To add a tracker" paragraph with how it works now, the env names, the off state, and how to find an error in PostHog. REVIEWER-GUIDE section 7: drop the item. `lib/logger.ts` header: the two instrumentation files now exist.
-- [ ] **Step 3:** After the deploy, on the live site: open `/contacts`, search, move a card, then visit a `/dev`-free failing path Task 1 chose. In PostHog confirm the events, the country and browser on them, one exception with original file names, and that no event holds a name, email, phone or search text. Record what was seen, with the date, in the PR.
+- [ ] **Step 3:** After the deploy, on the live site: open `/contacts`, search, move a card, then visit a `/dev`-free failing path Task 1 chose. This is the first real POST with a body through the cleaned headers, and the first without `Origin` or `Referer`: confirm PostHog accepts it, and that `/contacts/` still redirects to `/contacts`. Send one request with a forged `X-Forwarded-For` and check the country is still the real one. In PostHog confirm the events, the country and browser on them, one exception with original file names, and that no event holds a name, email, phone or search text. Record what was seen, with the date, in the PR.
 - [x] **Step 4:** Ask Khubaib to accept or reject ADR-0015. Done early: Khubaib accepted it on 2026-12-02.
 
 ## Order

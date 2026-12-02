@@ -73,8 +73,9 @@ Option 1, chosen by Khubaib on 2026-12-02. It keeps the CSP strict and does not 
 - **Vendor and region.** PostHog, US region _(Khubaib)_. The hosts are `us.i.posthog.com` and `us-assets.i.posthog.com`. Khubaib first ruled EU and re-ruled US on 2026-12-02, before any event was sent, because the project he created is in the US cloud. The proposal had recommended EU for its stricter client data rules. The reports hold no contact data, so the region does not change what leaves the app. It is a one-way door once events exist.
 - **Transport.**
   - `next.config.ts` gets the three rewrites from PostHog's Next.js proxy guide (static assets, remote config, then the catch-all) and `skipTrailingSlashRedirect: true`. The path is not an obvious name such as `/analytics`. Working name: `/cf-ingest`.
-  - `proxy.ts` must not handle that path, so its matcher gets the path added to the negative lookahead.
-  - The proxy must not forward the session cookie. The capture path strips `Cookie` and `Authorization` before the request leaves. If a rewrite cannot strip headers, the path becomes a small route handler that forwards the body with a clean header set. Task 1 settles this by test.
+  - `proxy.ts` handles that path first _(Khubaib, 2026-12-02, after the Task 1 spike)_. A rewrite alone forwards `Cookie` and `Authorization` unchanged, so the branch replaces the request headers with an allowlist before the rewrite runs, and returns before the CSP and sign-in code. The matcher gets a second entry so the script files under the path reach the branch too.
+  - The visitor's IP is set from the header the platform sets, never from a visitor-sent `X-Forwarded-For`. This is checked live in Task 9.
+  - A route handler with our own fetch was the alternative. It was not chosen: more code and one function call per event.
 - **Browser.**
   - `instrumentation-client.ts` registers the `error` and `unhandledrejection` handlers at start.
   - The SDK loads with a dynamic `import()` after first paint. Errors caught before it loads wait in a capped in-memory queue.
