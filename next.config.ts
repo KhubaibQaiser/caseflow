@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { analyticsConfig, INGEST_PATH } from './lib/analytics/config';
 
 const production = process.env.VERCEL_ENV === 'production';
 
@@ -22,8 +23,28 @@ const securityHeaders = [
     : []),
 ];
 
+// PostHog's proxy guide, US hosts. Off with no token, so such a deploy is unchanged.
+const analytics = analyticsConfig() !== null;
+const ingestRewrites = [
+  {
+    source: `${INGEST_PATH}/static/:path*`,
+    destination: 'https://us-assets.i.posthog.com/static/:path*',
+  },
+  {
+    source: `${INGEST_PATH}/array/:path*`,
+    destination: 'https://us-assets.i.posthog.com/array/:path*',
+  },
+  {
+    source: `${INGEST_PATH}/:path*`,
+    destination: 'https://us.i.posthog.com/:path*',
+  },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  rewrites: async () => (analytics ? ingestRewrites : []),
+  // PostHog needs its trailing-slash URLs untouched; proxy.ts redirects the rest itself.
+  ...(analytics ? { skipTrailingSlashRedirect: true } : {}),
   headers: async () => [{ source: '/:path*', headers: securityHeaders }],
   // AGENTS.md is hand-written; stop `next dev` from injecting its managed block.
   agentRules: false,

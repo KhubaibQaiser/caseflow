@@ -1,4 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
+import { analyticsConfig, INGEST_PATH } from '@/lib/analytics/config';
+import { forwardHeaders } from '@/lib/analytics/forward-headers';
 import { authEnforced, devRoutesEnabled, supabaseEnv } from '@/lib/env';
 import { sessionCookieOptions } from '@/lib/supabase/cookie-options';
 import { buildCsp, createNonce } from '@/lib/security/csp';
@@ -6,6 +8,15 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 // Every response path gets the CSP; Next reads the nonce back from the request header.
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  // Before the CSP and sign-in: a capture request must never be redirected, and must not carry the session on.
+  if (
+    analyticsConfig() &&
+    (pathname === INGEST_PATH || pathname.startsWith(`${INGEST_PATH}/`))
+  )
+    return NextResponse.next({
+      request: { headers: forwardHeaders(request.headers) },
+    });
   const csp = buildCsp(createNonce(), {
     dev: process.env.NODE_ENV === 'development',
     production: process.env.VERCEL_ENV === 'production',
@@ -20,6 +31,10 @@ export async function proxy(request: NextRequest) {
 async function route(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const here = (path: string) => new URL(path, request.url);
+
+  // next.config skips Next's own trailing-slash redirect when analytics is on; this restores it.
+  if (analyticsConfig() && pathname !== '/' && pathname.endsWith('/'))
+    return NextResponse.redirect(here(pathname.slice(0, -1) + search), 308);
 
   if (
     (pathname === '/dev' || pathname.startsWith('/dev/')) &&
@@ -79,6 +94,8 @@ async function route(request: NextRequest) {
 
 export const config = {
   matcher: [
+    // Literal: Next needs a static matcher, so this cannot use INGEST_PATH. Covers the .js assets the entry below skips.
+    '/cf-ingest/:path*',
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|woff2?)$).*)',
   ],
 };
