@@ -66,7 +66,7 @@ Today the app only writes failures to the console (`lib/logger.ts`), so a failur
 - `instrumentation-client.ts` registers two global handlers at start: `error` and `unhandledrejection`. They are a few lines and add almost nothing to first load.
 - The PostHog SDK is loaded with a dynamic `import()` after first paint, so it is not in any route's first-load JS. Errors caught before it loads wait in a small in-memory queue (capped, oldest dropped) and are sent once it is ready.
 - SDK options: `api_host` is the proxy path, autocapture off, session recording off, `person_profiles: 'identified_only'`, exception autocapture on.
-- `onRouterTransitionStart` sends `$pageview` with the route pattern (`/contacts/[id]`), not the URL with the id's query string. Search params are never sent.
+- A small hook sends `$pageview` with the route pattern (`/contacts/[id]`), rebuilt from `usePathname()` and `useParams()`, on first load and on each path change. Search params are never sent. _(Amended 2026-12-02 after review: `onRouterTransitionStart` in 16.4.6 receives only the destination URL and does not fire on first load.)_
 - The eight `error.tsx` boundaries already call `useLogError`, which calls the logger. They need no change: the logger sink reports them.
 - A failed lazy chunk (`ChunkLoadError`) arrives through the same global handlers or the nearest boundary.
 

@@ -44,7 +44,8 @@ Each line has a test in the task that owns the code.
 | `lib/analytics/server.ts` | `server-only`. The `posthog-node` client, `trackServer`, `reportServerError`, the server log sink |
 | `lib/analytics/client.ts` | Lazy SDK loader, the pre-load queue, `track`, `identify`, `reset`, the browser log sink |
 | `instrumentation.ts` | `register`, `onRequestError` |
-| `instrumentation-client.ts` | Global handlers, `onRouterTransitionStart` |
+| `instrumentation-client.ts` | Global handlers only |
+| `components/use-pageview.ts` | Sends `$pageview` with the route pattern, on first load and on each route change |
 | `next.config.ts`, `proxy.ts` | Rewrites, matcher |
 
 ---
@@ -125,12 +126,12 @@ export const INGEST_PATH: string; // the proxy path, one constant
 
 ### Task 3: Transport
 
-**Files:** modify `next.config.ts`, `proxy.ts`. Test: `tests/e2e/ingest.spec.ts`, and a unit test for the matcher beside `proxy.ts`'s existing tests.
+**Files:** modify `next.config.ts`, `proxy.ts`. Tests: the existing `proxy.test.ts` and `next.config.test.ts` at the repo root, and a unit test beside `forwardHeaders`.
 
 **Consumes:** `INGEST_PATH`.
 
 - [ ] **Step 1: Failing unit test:** the `proxy.ts` matcher does not match `${INGEST_PATH}/e/` or `${INGEST_PATH}/flags/`, and still matches `/contacts`.
-- [ ] **Step 2: Failing test for the cookie:** a request to `${INGEST_PATH}/e/` carrying the session cookie produces an outgoing request with no `Cookie` and no `Authorization` header. Use the route-handler form if Task 1 Step 2 said a rewrite cannot strip headers: then the test calls the handler with a stubbed `fetch` and asserts on its headers.
+- [ ] **Step 2: Failing unit test for the cookie:** the function that builds the outgoing headers, `forwardHeaders(incoming: Headers): Headers`, drops `Cookie` and `Authorization` and keeps `Content-Type`, `User-Agent` and the forwarded-IP header Task 1 Step 3 named. It is a unit test: no test can see the real request that leaves for PostHog, and no test touches the network. If Task 1 Step 2 found that a rewrite can strip headers, the same test covers the rewrite's header rule. If not, the path is a route handler that calls `forwardHeaders` with a stubbed `fetch`.
 - [ ] **Step 3:** Add the three rewrites in the order PostHog's guide gives (static, array, catch-all) with the EU hosts, `skipTrailingSlashRedirect: true`, and the matcher exclusion. Rewrites are added only when `analyticsConfig()` is not `null`.
 - [ ] **Step 4:** Run the tests and the gate. Expected: PASS. Confirm `tests/e2e/csp.spec.ts` still passes unchanged: the CSP must not change in this task.
 
@@ -152,6 +153,8 @@ export function reportServerError(
   cause: unknown, where: { routePath: string; routeType: string; method: string }, who: { userId: string; role: Role } | null,
 ): Promise<void>;
 export const serverSink: LogSink;
+/** Reads the user agent and Vercel's country header from `headers()`. Call it inside a Server Action or a render. */
+export function requestInfo(): Promise<RequestInfo>;
 
 // instrumentation.ts
 export function register(): void;
@@ -165,12 +168,12 @@ export const onRequestError: Instrumentation.onRequestError;
   - `trackServer` sets `$browser`-style properties from `userAgent` and `$geoip_country_code`-style from `country` only as the names Task 1 Step 3 confirmed.
   - with `analyticsConfig()` null, `register()` installs nothing and writes one console line.
 - [ ] **Step 2:** Run. Expected: FAIL.
-- [ ] **Step 3:** Implement. One client per server instance. Every send is awaited with a flush before the function returns. The console sink keeps running beside the PostHog sink.
+- [ ] **Step 3:** Implement. `register()` and `onRequestError` run in the Node and the Edge runtime: import `posthog-node` only when `process.env.NEXT_RUNTIME === 'nodejs'`, as Next's instrumentation docs show, and do nothing in Edge. One client per server instance. Every send is awaited with a flush before the function returns. The console sink keeps running beside the PostHog sink.
 - [ ] **Step 4:** Gate. Expected: PASS. Commit.
 
 ### Task 5: Browser reporting
 
-**Files:** create `lib/analytics/client.ts`, `instrumentation-client.ts`, `components/use-analytics-identity.ts`, tests beside them. Modify the app shell to call the identity hook.
+**Files:** create `lib/analytics/client.ts`, `instrumentation-client.ts`, `components/use-analytics-identity.ts`, `components/use-pageview.ts`, tests beside them. Modify the app shell to call the two hooks.
 
 **Interfaces (produces):**
 
@@ -190,16 +193,24 @@ export const QUEUE_LIMIT = 50;
   - the SDK import rejecting (blocked) leaves `track` and `reportError` as no-ops that do not throw, and adds no unhandled rejection (Review focus 4).
   - `identify('u1','admin')`, then `reset()`, then `track(...)`: the event after reset carries no `u1` (Review focus 5).
   - SDK init options: `api_host === INGEST_PATH`, autocapture off, session recording off, `person_profiles: 'identified_only'`, a `before_send` that applies `scrub`.
-  - `onRouterTransitionStart('/contacts/abc?q=maria')` sends `$pageview` with the route pattern and no query string.
+  - `usePageview` on `/contacts/abc` with params `{ id: 'abc' }` sends `$pageview` with `route: '/contacts/[id]'`, once on first load and once per path change, and nothing when only the query string changes. The pattern is rebuilt from `usePathname()` and `useParams()` by replacing each param value with its name in brackets. `onRouterTransitionStart` is not used: in 16.4.6 it receives the destination URL only, and it does not fire on first load.
+  - the identity hook sends `session_expired` with the role, then `reset()`, when `components/use-session-expired.ts` reports expiry.
 - [ ] **Step 2:** Run. Expected: FAIL.
 - [ ] **Step 3:** Implement. The SDK loads with `import('posthog-js')` after the `load` event or first idle callback. `use-analytics-identity.ts` calls `identify` when the viewer is known and `reset` on sign-out and on session expiry (`components/use-session-expired.ts` is where expiry is seen).
 - [ ] **Step 4:** Gate plus `pnpm build && pnpm size`. Expected: PASS, no route's first-load size up by more than 1 kB.
 
 ### Task 6: Server-side events
 
-**Files:** modify `features/contacts/actions.ts`, `features/auth/actions.ts`. Tests: their existing `actions.test.ts` files.
+**Files:** modify `features/contacts/actions.ts`, `features/auth/actions.ts`, `app/(app)/pipeline/page.tsx`, `app/(app)/contacts/[id]/(detail)/page.tsx`, `features/pipeline/use-board-moves.ts`, `features/pipeline/use-board-drag.ts`. Tests: `features/auth/actions.test.ts` exists. `features/contacts/actions.test.ts` is **new**: it mocks `assertPermission`, `lib/data/mutations` and `trackServer`, the way `features/pipeline/actions.test.ts` mocks its dependencies.
 
-**Consumes:** `trackServer`.
+**Consumes:** `trackServer`, `requestInfo`.
+
+**Where each event's inputs come from:**
+
+- `who` is the viewer the action already resolved through `assertPermission`. `request` is `await requestInfo()`.
+- `signed_in`: the role is read from `profiles` after the session is set. `signInAction` and `signOutAction` end in `redirect()`, which throws, so tracking is awaited **before** the redirect. `signed_out` reads the viewer before the session is cleared.
+- `follow_up_rescheduled`: `wasOverdue` needs the previous date. Read it with `getLiveContact`, the way `updateContactAction` already does (`features/contacts/actions.ts:84`), before the write.
+- `contact_moved` and `move_failed`: `from` is the status `getLiveContact` returns before the write.
 
 - [ ] **Step 1: Failing tests,** one per action, with `trackServer` mocked:
   - `createContactAction` success calls `trackServer('contact_created', { status, hasEmail, hasPhone, hasFollowUp }, …)` and no property holds the name, email or phone.
@@ -208,7 +219,12 @@ export const QUEUE_LIMIT = 50;
   - `rescheduleAction` sends `follow_up_rescheduled`; `addNoteAction` sends `note_added` with `characterCount` and no text.
   - `signInAction` success sends `signed_in`; a failure sends `sign_in_failed` with code and status only; `signOutAction` sends `signed_out`.
   - a validation failure or a permission failure sends no success event.
-- [ ] **Step 2:** `moveContactAction` gains a second argument `how: { by: 'menu' | 'drag'; input: 'pointer' | 'keyboard' }`. Its callers are `features/pipeline/use-board-moves.ts` and the detail page's move. Update both and their tests.
+- [ ] **Step 2:** `moveContactAction(id, to, how)` gains a third argument `how: { by: 'menu' | 'drag'; input: 'pointer' | 'keyboard' }`. Thread it from where it is known:
+  - `features/pipeline/use-board-drag.ts:199` calls `onMove(id, to)` on a drop. It passes `{ by: 'drag', input }`, where `input` is `'keyboard'` when the drag started from the keyboard sensor and `'pointer'` otherwise.
+  - the Move menu's call passes `{ by: 'menu', input }`, where `input` comes from the click's `detail` (`0` is the keyboard), which `move-menu.tsx` already receives.
+  - `features/pipeline/use-board-moves.ts:42` widens `onMove` to `(id, to, how)` and passes it through, including on Retry.
+  - `app/(app)/pipeline/page.tsx:70` passes the action directly, so it needs no change beyond the type. `app/(app)/contacts/[id]/(detail)/page.tsx:51` binds `id` and keeps working.
+  - `how` is validated with Zod in the action like every other input.
 - [ ] **Step 3:** Implement. Tracking runs after the write and its result never changes the action's return value.
 - [ ] **Step 4:** Gate. Expected: PASS.
 
@@ -217,6 +233,11 @@ export const QUEUE_LIMIT = 50;
 **Files:** modify the hooks that own each action: `features/contacts/use-list-query.ts` (search, sort, page, quick view, filters applied), `features/pipeline/use-board-moves.ts` (`move_retried`), and the hook behind each disabled Viewer control (`viewer_blocked`). No component file changes.
 
 **Consumes:** `track`.
+
+**Where things live:**
+
+- `resultCount` is not in `use-list-query.ts`, which only owns URL state. The count arrives with the server render. `list_searched` and `filters_applied` are sent from the hook that receives the rendered total (find it from `features/contacts/list/contacts-view.tsx`), when the total for a new query arrives.
+- `viewer_blocked`: find every control with a `disabledReason` (`git grep disabledReason`). If one shared primitive handles the blocked activation, send the event there once, with the action name passed in. If not, list every file in the report before changing any.
 
 - [ ] **Step 1: Failing tests** in each hook's test file with `track` mocked:
   - a search for `maria` sends `list_searched` with `queryLength: 5` and the text nowhere in the call.
