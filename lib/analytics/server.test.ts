@@ -270,13 +270,33 @@ describe('serverSink and after()', () => {
     );
   });
 
-  it('does not hide any other after() failure', () => {
-    afterMock.mockImplementation(() => {
-      throw new Error('after is broken');
-    });
-    expect(() => serverSink.error('op', new Error('x'))).toThrow(
-      'after is broken',
-    );
+  it.each([
+    ['error', () => serverSink.error('op', new Error('x'))],
+    ['warn', () => serverSink.warn('op', new Error('x'))],
+  ])(
+    '%s does not throw when after() fails for another reason, still sends, and logs the name once',
+    async (_n, call) => {
+      afterMock.mockImplementation(() => {
+        throw new TypeError('after is broken for Maria Lopez');
+      });
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+      expect(call).not.toThrow();
+      await vi.waitFor(() =>
+        expect(
+          client.captureImmediate.mock.calls.length +
+            client.captureExceptionImmediate.mock.calls.length,
+        ).toBe(1),
+      );
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(String(log.mock.calls[0]?.[0])).toContain('TypeError');
+      expect(JSON.stringify(log.mock.calls)).not.toContain('Maria');
+    },
+  );
+
+  it('logs nothing for the expected outside-scope error', () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    serverSink.error('op', new Error('x'));
+    expect(log).not.toHaveBeenCalled();
   });
 });
 
