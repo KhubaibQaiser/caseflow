@@ -171,6 +171,41 @@ describe('DatePicker', () => {
     ).not.toHaveAttribute('aria-disabled');
   });
 
+  it('opens on the month of min when the value is before it', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <DatePicker
+        value="2026-10-29"
+        onChange={onChange}
+        min="2026-11-18"
+        label="Follow-up"
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Follow-up/ }));
+
+    // October has no pickable day here, so the first page must be November.
+    await user.click(day(/November 18, 2026/));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('2026-11-18');
+  });
+
+  it('still opens on the month of a value after min', async () => {
+    const user = userEvent.setup();
+    render(
+      <DatePicker
+        value="2027-01-10"
+        onChange={vi.fn()}
+        min="2026-11-18"
+        label="Follow-up"
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Follow-up/ }));
+
+    expect(day(/January 10, 2027/)).toBeEnabled();
+  });
+
   it('does not open from a blocked trigger by keyboard either', async () => {
     const user = userEvent.setup();
     render(
