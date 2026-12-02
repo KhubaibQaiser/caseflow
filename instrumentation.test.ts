@@ -1,19 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { setClientForTest } from '@/lib/analytics/server';
+import { setClientForTest, type ServerClient } from '@/lib/analytics/server';
 import { consoleSink, logger, setLogSink } from '@/lib/logger';
 
 import { onRequestError, register } from './instrumentation';
 
 vi.mock('next/headers', () => ({ headers: vi.fn() }));
 
-let client: {
-  captureImmediate: ReturnType<typeof vi.fn>;
-  captureExceptionImmediate: ReturnType<typeof vi.fn>;
-};
+let client: ReturnType<typeof fakeClient>;
+
+function fakeClient() {
+  return {
+    captureImmediate: vi.fn<ServerClient['captureImmediate']>(async () => {}),
+    captureExceptionImmediate: vi.fn<ServerClient['captureExceptionImmediate']>(
+      async () => {},
+    ),
+  } satisfies ServerClient;
+}
 
 beforeEach(() => {
-  client = { captureImmediate: vi.fn(), captureExceptionImmediate: vi.fn() };
+  client = fakeClient();
   setClientForTest(client);
   vi.stubEnv('NEXT_RUNTIME', 'nodejs');
 });

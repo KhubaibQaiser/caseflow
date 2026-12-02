@@ -15,18 +15,31 @@ import {
 const headersMock = vi.hoisted(() => vi.fn());
 vi.mock('next/headers', () => ({ headers: headersMock }));
 
-const where = { routePath: '/contacts/[id]', routeType: 'render', method: 'GET' };
+const where = {
+  routePath: '/contacts/[id]',
+  routeType: 'render',
+  method: 'GET',
+};
 const who = { userId: 'user-1', role: 'admin' } as const;
 const noRequest = { userAgent: null, country: null };
 
 function fakeClient() {
   return {
-    captureImmediate: vi.fn(async () => {}),
-    captureExceptionImmediate: vi.fn(async () => {}),
+    captureImmediate: vi.fn<ServerClient['captureImmediate']>(async () => {}),
+    captureExceptionImmediate: vi.fn<ServerClient['captureExceptionImmediate']>(
+      async () => {},
+    ),
   } satisfies ServerClient;
 }
 
 let client: ReturnType<typeof fakeClient>;
+
+function firstException() {
+  const call = client.captureExceptionImmediate.mock.calls[0];
+  if (!call) throw new Error('no exception was sent');
+  const [error, options = {}] = call;
+  return [error as Error, options] as const;
+}
 
 beforeEach(() => {
   client = fakeClient();
@@ -44,10 +57,7 @@ describe('reportServerError', () => {
   it('sends one exception with the message scrubbed and the route properties', async () => {
     await reportServerError(new Error('bad input "Maria Lopez"'), where, null);
     expect(client.captureExceptionImmediate).toHaveBeenCalledTimes(1);
-    const [sent, options] = client.captureExceptionImmediate.mock.calls[0] as [
-      Error,
-      { distinctId?: string; properties: Record<string, unknown> },
-    ];
+    const [sent, options] = firstException();
     expect(sent.message).toBe('Error');
     expect(JSON.stringify([sent.message, sent.stack])).not.toContain('Maria');
     expect(options.properties).toMatchObject({
@@ -62,16 +72,17 @@ describe('reportServerError', () => {
 
   it('attaches the user id and role only, when there is a viewer', async () => {
     await reportServerError(new Error('x'), where, who);
-    const [, options] = client.captureExceptionImmediate.mock.calls[0] as [
-      Error,
-      { distinctId?: string; properties: Record<string, unknown> },
-    ];
+    const [, options] = firstException();
     expect(options.distinctId).toBe('user-1');
-    expect(options.properties.$set).toEqual({ role: 'admin' });
+    expect(options.properties?.$set).toEqual({ role: 'admin' });
   });
 
   it('keeps the message of a real DataError and drops it for a spoofed name', async () => {
-    await reportServerError(new DataError('Update contact failed'), where, null);
+    await reportServerError(
+      new DataError('Update contact failed'),
+      where,
+      null,
+    );
     await reportServerError(
       Object.assign(new Error('Maria Lopez'), { name: 'DataError' }),
       where,
@@ -96,10 +107,7 @@ describe('serverSink', () => {
     await vi.waitFor(() =>
       expect(client.captureExceptionImmediate).toHaveBeenCalledTimes(1),
     );
-    const [, options] = client.captureExceptionImmediate.mock.calls[0] as [
-      Error,
-      { properties: Record<string, unknown> },
-    ];
+    const [, options] = firstException();
     expect(options.properties).toMatchObject({
       operation: 'contacts.update',
       runtime: 'server',
@@ -123,7 +131,7 @@ describe('trackServer', () => {
   it('sends the event with browser and country properties and no geoip lookup', async () => {
     await trackServer(
       'contact_created',
-      { status: 'Lead', hasEmail: true, hasPhone: false, hasFollowUp: true },
+      { status: 'lead', hasEmail: true, hasPhone: false, hasFollowUp: true },
       who,
       { userAgent: 'Mozilla/5.0 test', country: 'PK' },
     );
@@ -131,7 +139,7 @@ describe('trackServer', () => {
       distinctId: 'user-1',
       event: 'contact_created',
       properties: {
-        status: 'Lead',
+        status: 'lead',
         hasEmail: true,
         hasPhone: false,
         hasFollowUp: true,
@@ -145,10 +153,8 @@ describe('trackServer', () => {
 
   it('omits null request values and sends no person without a viewer', async () => {
     await trackServer('edit_conflict_shown', {}, null, noRequest);
-    const sent = client.captureImmediate.mock.calls[0]?.[0] as {
-      distinctId?: string;
-      properties: Record<string, unknown>;
-    };
+    const sent = client.captureImmediate.mock.calls[0]?.[0];
+    if (!sent) throw new Error('nothing sent');
     expect(sent.distinctId).toBeUndefined();
     expect(sent.properties).toEqual({ $geoip_disable: true });
   });
@@ -161,7 +167,10 @@ describe('never rejects', () => {
 
   it.each([
     ['throws', boom],
-    ['rejects', async () => Promise.reject(new Error('network says "Maria Lopez"'))],
+    [
+      'rejects',
+      async () => Promise.reject(new Error('network says "Maria Lopez"')),
+    ],
   ])('when the client %s', async (_label, impl) => {
     client.captureImmediate.mockImplementation(impl);
     client.captureExceptionImmediate.mockImplementation(impl);
@@ -203,7 +212,9 @@ describe('requestInfo', () => {
   });
 
   it('gives null for a missing user agent and a malformed country', async () => {
-    headersMock.mockResolvedValue(new Headers({ 'x-vercel-ip-country': 'x y' }));
+    headersMock.mockResolvedValue(
+      new Headers({ 'x-vercel-ip-country': 'x y' }),
+    );
     expect(await requestInfo()).toEqual({ userAgent: null, country: null });
   });
 });
