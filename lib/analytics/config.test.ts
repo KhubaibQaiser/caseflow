@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { analyticsConfig, INGEST_PATH } from './config';
+import { analyticsConfig, INGEST_PATH, SERVER_HOST } from './config';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -17,5 +17,12 @@ describe('analyticsConfig', () => {
       apiHost: INGEST_PATH,
       uiHost: 'https://us.posthog.com',
     });
+  });
+});
+
+describe('SERVER_HOST', () => {
+  it('is the US ingest host, not the browser proxy path', () => {
+    expect(SERVER_HOST).toBe('https://us.i.posthog.com');
+    expect(SERVER_HOST).not.toBe(INGEST_PATH);
   });
 });
