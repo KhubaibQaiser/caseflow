@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 type SetAll = (
   c: { name: string; value: string; options: object }[],
@@ -282,4 +282,93 @@ describe('analytics transport', () => {
     expect(r.status).toBe(307);
     expect(loc(r)).toContain('/login');
   });
+});
+
+describe('analytics transport: path variants', () => {
+  const sent = (r: Response, name: string) =>
+    r.headers.get(`x-middleware-request-${name}`);
+  const withSession = (path: string, init: { method?: string } = {}) =>
+    new NextRequest(`http://localhost:3000${path}`, {
+      ...init,
+      headers: {
+        cookie: 'sb-x-auth-token=stale',
+        authorization: 'Bearer secret',
+      },
+    });
+
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('the matcher covers case variants, so a .js asset path cannot skip the proxy', () => {
+    const matches = (url: string) =>
+      unstable_doesMiddlewareMatch({ config, url });
+    expect(matches('/CF-INGEST/static/array.js')).toBe(true);
+    expect(matches('/Cf-Ingest/e/')).toBe(true);
+    expect(matches('/cf-ingest')).toBe(true);
+  });
+
+  it.each([
+    '/CF-INGEST/e',
+    '/Cf-Ingest/e/',
+    '/CF-INGEST/static/array.js',
+    '/cf-ingest',
+    '/cf-ingest/',
+  ])('cleans %s like the lower-case path', async (path) => {
+    const r = await proxy(withSession(path));
+    expect(loc(r)).toBeNull();
+    expect(r.status).toBe(200);
+    expect(r.headers.has('content-security-policy')).toBe(false);
+    expect(sent(r, 'cookie')).toBeNull();
+    expect(sent(r, 'authorization')).toBeNull();
+  });
+
+  it.each(['/cf-ingestx/e', '/%63f-ingest/e', '/cf-ingest%2Fe'])(
+    'treats %s as an ordinary app path',
+    async (path) => {
+      const r = await proxy(withSession(path));
+      expect(loc(r)).toContain('/login');
+    },
+  );
+
+  it('redirects /cf-ingestx/ like any other slash path', async () => {
+    const r = await proxy(req('/cf-ingestx/'));
+    expect(r.status).toBe(308);
+    expect(loc(r)).toBe('http://localhost:3000/cf-ingestx');
+  });
+});
+
+describe('trailing-slash redirect', () => {
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('handles a deeper path', async () => {
+    const r = await proxy(req('/contacts/1/'));
+    expect(r.status).toBe(308);
+    expect(loc(r)).toBe('http://localhost:3000/contacts/1');
+  });
+
+  it('redirects a Server Action POST too, as Next does by default (308 keeps the method)', async () => {
+    const r = await proxy(
+      new NextRequest('http://localhost:3000/contacts/new/', {
+        method: 'POST',
+        headers: { 'next-action': 'abc' },
+      }),
+    );
+    expect(r.status).toBe(308);
+    expect(loc(r)).toBe('http://localhost:3000/contacts/new');
+  });
+
+  it.each(['//evil.example/', '/\\evil.example/'])(
+    'never leaves the origin for %s',
+    async (path) => {
+      const r = await proxy(req(path));
+      const location = loc(r);
+      if (location !== null)
+        expect(new URL(location).origin).toBe('http://localhost:3000');
+    },
+  );
 });
