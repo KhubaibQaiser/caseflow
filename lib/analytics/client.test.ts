@@ -515,10 +515,10 @@ describe('exception frames', () => {
       { filename: `${location.origin}/_next/../contacts/abc`, lineno: 4 },
     ]);
     expect(frames).toEqual([
-      { filename: '<inline>', lineno: 1 },
-      { filename: '<inline>', lineno: 2 },
-      { filename: '<inline>', lineno: 3 },
-      { filename: '<inline>', lineno: 4 },
+      { filename: 'inline:/redacted', lineno: 1 },
+      { filename: 'inline:/redacted', lineno: 2 },
+      { filename: 'inline:/redacted', lineno: 3 },
+      { filename: 'inline:/redacted', lineno: 4 },
     ]);
   });
 
@@ -548,9 +548,9 @@ describe('exception frames', () => {
       `    at k (${location.origin}/_next/static/chunks/a.js?v=1:10:5)`,
     ]);
     expect(stack).not.toMatch(/jane|q=|doe|\) b/);
-    expect(stack).toContain('at fn (<inline>:10:5)');
-    expect(stack).toContain('fn@<inline>:10:5');
-    expect(stack).toContain('at <inline>:10');
+    expect(stack).toContain('at fn (inline:/redacted:10:5)');
+    expect(stack).toContain('fn@inline:/redacted:10:5');
+    expect(stack).toContain('at inline:/redacted:10');
     expect(stack).toContain(
       `at k (${location.origin}/_next/static/chunks/a.js:10:5)`,
     );
@@ -563,7 +563,7 @@ describe('exception frames', () => {
         { filename: `${location.origin}/_next/static/chunks/a.js?v=1` },
       ]),
     ).toEqual([
-      { filename: '<inline>', lineno: 10 },
+      { filename: 'inline:/redacted', lineno: 10 },
       { filename: `${location.origin}/_next/static/chunks/a.js` },
     ]);
   });
@@ -575,8 +575,8 @@ describe('exception frames', () => {
       '    at z (/_next/static/chunks/b.js?v=1:7:8)',
     ]);
     expect(stack).not.toMatch(/contacts|abc|jane/);
-    expect(stack).toContain('at x (<inline>:3:4)');
-    expect(stack).toContain('y@<inline>:5:6');
+    expect(stack).toContain('at x (inline:/redacted:3:4)');
+    expect(stack).toContain('y@inline:/redacted:5:6');
     expect(stack).toContain('at z (/_next/static/chunks/b.js:7:8)');
     expect(
       await send([
@@ -584,21 +584,37 @@ describe('exception frames', () => {
         { filename: '/_next/static/chunks/b.js?v=1', lineno: 2 },
       ]),
     ).toEqual([
-      { filename: '<inline>', lineno: 1 },
+      { filename: 'inline:/redacted', lineno: 1 },
       { filename: '/_next/static/chunks/b.js', lineno: 2 },
     ]);
+  });
+
+  it('rewrites a Safari line that is only a location, and leaves a header with trailing digits alone', async () => {
+    const stack = await stackOf([
+      'https://host/contacts/abc?q=jane:10:5',
+      `${location.origin}/_next/static/chunks/a.js?v=1:10:5`,
+      '/contacts/abc?q=jane:3:4',
+      'DataError at 22:5 stays',
+    ]);
+    expect(stack).not.toMatch(/contacts|abc|jane|q=/);
+    expect(stack).toContain('\ninline:/redacted:10:5\n');
+    expect(stack).toContain(
+      `\n${location.origin}/_next/static/chunks/a.js:10:5\n`,
+    );
+    expect(stack).toContain('\ninline:/redacted:3:4\n');
+    expect(stack).toContain('DataError at 22:5 stays');
   });
 
   it('rejects a percent-encoded dot segment in a /_next/ path', async () => {
     const stack = await stackOf([
       `    at x (${location.origin}/_next/static/%2e%2E/contacts/abc:1:2)`,
     ]);
-    expect(stack).toContain('at x (<inline>:1:2)');
+    expect(stack).toContain('at x (inline:/redacted:1:2)');
     expect(
       await send([
         { filename: `${location.origin}/_next/static/%2e%2e/contacts/abc` },
       ]),
-    ).toEqual([{ filename: '<inline>' }]);
+    ).toEqual([{ filename: 'inline:/redacted' }]);
   });
 
   it('strips URLs out of the stack string it hands the SDK', async () => {
@@ -613,10 +629,10 @@ describe('exception frames', () => {
     client.reportError(error);
     const sent = sdk.captureException.mock.calls[0]?.[0] as Error;
     expect(sent.stack).not.toMatch(/contacts\/abc|q=jane|dpl=abc/);
-    expect(sent.stack).toContain('at f (<inline>:1:2)');
+    expect(sent.stack).toContain('at f (inline:/redacted:1:2)');
     expect(sent.stack).toContain(
       `at g (${location.origin}/_next/static/chunks/x.js:5:6)`,
     );
-    expect(sent.stack).toContain('h@<inline>:7:8');
+    expect(sent.stack).toContain('h@inline:/redacted:7:8');
   });
 });
