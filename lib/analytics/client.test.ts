@@ -531,6 +531,76 @@ describe('exception frames', () => {
     ).toEqual([{ function: 'f', lineno: 1 }, { filename: undefined }]);
   });
 
+  async function stackOf(lines: string[]) {
+    await client.loadSdk();
+    const error = new Error('Jane');
+    error.stack = ['Error: Jane', ...lines].join('\n');
+    client.reportError(error);
+    return (sdk.captureException.mock.calls.at(-1)?.[0] as Error).stack ?? '';
+  }
+
+  it('drops a whole query that holds parentheses or spaces, in a stack string', async () => {
+    const stack = await stackOf([
+      '    at fn (https://host/contacts?q=(jane):10:5)',
+      'fn@https://host/contacts?q=(jane doe):10:5',
+      '    at fn (https://host/contacts?q=a) b (c):10:5)',
+      '    at https://host/contacts?q=(jane):10',
+      `    at k (${location.origin}/_next/static/chunks/a.js?v=1:10:5)`,
+    ]);
+    expect(stack).not.toMatch(/jane|q=|doe|\) b/);
+    expect(stack).toContain('at fn (<inline>:10:5)');
+    expect(stack).toContain('fn@<inline>:10:5');
+    expect(stack).toContain('at <inline>:10');
+    expect(stack).toContain(
+      `at k (${location.origin}/_next/static/chunks/a.js:10:5)`,
+    );
+  });
+
+  it('drops a whole query that holds parentheses or spaces, in a parsed frame', async () => {
+    expect(
+      await send([
+        { filename: 'https://host/contacts?q=(jane doe)', lineno: 10 },
+        { filename: `${location.origin}/_next/static/chunks/a.js?v=1` },
+      ]),
+    ).toEqual([
+      { filename: '<inline>', lineno: 10 },
+      { filename: `${location.origin}/_next/static/chunks/a.js` },
+    ]);
+  });
+
+  it('treats a location with no scheme as the placeholder, except a bare /_next/ path', async () => {
+    const stack = await stackOf([
+      '    at x (/contacts/abc:3:4)',
+      'y@/contacts/abc?q=jane:5:6',
+      '    at z (/_next/static/chunks/b.js?v=1:7:8)',
+    ]);
+    expect(stack).not.toMatch(/contacts|abc|jane/);
+    expect(stack).toContain('at x (<inline>:3:4)');
+    expect(stack).toContain('y@<inline>:5:6');
+    expect(stack).toContain('at z (/_next/static/chunks/b.js:7:8)');
+    expect(
+      await send([
+        { filename: '/contacts/abc', lineno: 1 },
+        { filename: '/_next/static/chunks/b.js?v=1', lineno: 2 },
+      ]),
+    ).toEqual([
+      { filename: '<inline>', lineno: 1 },
+      { filename: '/_next/static/chunks/b.js', lineno: 2 },
+    ]);
+  });
+
+  it('rejects a percent-encoded dot segment in a /_next/ path', async () => {
+    const stack = await stackOf([
+      `    at x (${location.origin}/_next/static/%2e%2E/contacts/abc:1:2)`,
+    ]);
+    expect(stack).toContain('at x (<inline>:1:2)');
+    expect(
+      await send([
+        { filename: `${location.origin}/_next/static/%2e%2e/contacts/abc` },
+      ]),
+    ).toEqual([{ filename: '<inline>' }]);
+  });
+
   it('strips URLs out of the stack string it hands the SDK', async () => {
     await client.loadSdk();
     const error = new Error('Jane');
