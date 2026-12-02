@@ -1,7 +1,8 @@
 import 'server-only';
 
 import { headers } from 'next/headers';
-import type { PostHog } from 'posthog-node';
+import { after } from 'next/server';
+import type { PostHog, PostHogOptions } from 'posthog-node';
 import { z } from 'zod';
 
 import { NoProfileError } from '@/lib/auth/viewer';
@@ -22,26 +23,55 @@ export type ServerClient = Pick<
   'captureImmediate' | 'captureExceptionImmediate'
 >;
 
+// The SDK defaults (10 s timeout, 3 retries) could hold a Server Action for about 40 s when PostHog is down.
+const REQUEST_TIMEOUT_MS = 2000;
+const MAX_RETRIES = 0;
+
+type ClientConstructor = new (
+  apiKey: string,
+  options: PostHogOptions,
+) => ServerClient;
+
 let client: ServerClient | null = null;
 let pending: Promise<ServerClient | null> | null = null;
+let factory: () => Promise<ServerClient | null> = () => createClient();
 
-/** Test seam: a fake client, or null to reset. */
+/** TEST SEAM ONLY: a fake client, or null to reset. */
 export function setClientForTest(next: ServerClient | null) {
   client = next;
   pending = null;
 }
 
-async function createClient(): Promise<ServerClient | null> {
-  const config = analyticsConfig();
-  if (!config) return null;
-  const { PostHog } = await import('posthog-node');
-  return new PostHog(config.token, { host: SERVER_HOST });
+/** TEST SEAM ONLY: replaces how the client is created, or null to restore. */
+export function setClientFactoryForTest(
+  next: (() => Promise<ServerClient | null>) | null,
+) {
+  factory = next ?? (() => createClient());
+  client = null;
+  pending = null;
 }
 
-// One client per server instance; concurrent first sends share one creation.
+/** Exported so a test can see the constructor options. `PostHogClass` defaults to the real SDK. */
+export async function createClient(
+  PostHogClass?: ClientConstructor,
+): Promise<ServerClient | null> {
+  const config = analyticsConfig();
+  if (!config) return null;
+  const Ctor = PostHogClass ?? (await import('posthog-node')).PostHog;
+  return new Ctor(config.token, {
+    host: SERVER_HOST,
+    requestTimeout: REQUEST_TIMEOUT_MS,
+    captureMaxRetries: MAX_RETRIES,
+  });
+}
+
+// One client per server instance; concurrent first sends share one creation, and a failed creation is retried.
 async function getClient(): Promise<ServerClient | null> {
   if (client) return client;
-  pending ??= createClient();
+  pending ??= factory().catch((error: unknown) => {
+    pending = null;
+    throw error;
+  });
   client = await pending;
   return client;
 }
@@ -129,20 +159,43 @@ export function trackServer<E extends EventName>(
   });
 }
 
+/**
+ * A sink call is synchronous, so the send is handed to `after()` to keep the function alive past the response.
+ * Outside a request scope (module load, `register`) `after()` throws; there the send is fire-and-forget,
+ * which is fine because the process is long-lived at that point and not about to freeze.
+ */
+function keepAlive(send: Promise<void>) {
+  try {
+    after(send);
+  } catch (error) {
+    // Only the out-of-scope error is expected here; anything else is a real fault and propagates.
+    if (
+      !(error instanceof Error) ||
+      !error.message.startsWith('`after` was called outside a request scope')
+    ) {
+      throw error;
+    }
+  }
+}
+
 // The sink has no viewer, so it reports without a person. The returned promises never reject.
 export const serverSink: LogSink = {
   error: (operation, cause, context?: LogContext) => {
-    void sendException(
-      cause,
-      { ...scrubContext(context), operation, runtime: 'server' },
-      null,
+    keepAlive(
+      sendException(
+        cause,
+        { ...scrubContext(context), operation, runtime: 'server' },
+        null,
+      ),
     );
   },
   warn: (operation) => {
-    void trackServer('warning_logged', { operation }, null, {
-      userAgent: null,
-      country: null,
-    });
+    keepAlive(
+      trackServer('warning_logged', { operation }, null, {
+        userAgent: null,
+        country: null,
+      }),
+    );
   },
 };
 
