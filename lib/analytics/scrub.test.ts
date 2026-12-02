@@ -142,3 +142,69 @@ describe('scrub ZodError', () => {
     expect(JSON.stringify(out)).not.toContain('lopez');
   });
 });
+
+describe('scrub round 2', () => {
+  it('does not keep a stack whose message looks like a frame (host:port)', () => {
+    const out = scrub(new Error('lookup failed for maria@x.com:25'));
+    expect(JSON.stringify(out)).not.toContain('maria');
+    expect(out.stack?.startsWith('Error')).toBe(true);
+    expect(out.stack).toMatch(/\n\s+at /);
+  });
+
+  it('does not keep a message line that starts with "at "', () => {
+    const out = scrub(new Error('Maria\nat Lopez'));
+    expect(JSON.stringify(out)).not.toMatch(/Maria|Lopez/);
+  });
+
+  it('keeps the frames of a headerless (Firefox/Safari) stack', () => {
+    const e = new Error('secret Maria');
+    e.stack = 'fn@https://x/app.js:1:2\nother@https://x/app.js:3:4';
+    expect(scrub(e).stack).toBe(e.stack);
+  });
+
+  it('falls back to the bare name when the guard still finds the message', () => {
+    const e = new Error('secret Maria');
+    e.stack = 'weird header secret Maria\n    at f (a.js:1:1)';
+    expect(scrub(e).stack).toBe('Error');
+  });
+
+  it('replaces an unsafe name with Error everywhere', () => {
+    for (const name of ['x'.repeat(300), 'Maria Lopez <maria@x.com>']) {
+      const e = new Error('m');
+      e.name = name;
+      const out = scrub(e);
+      expect(out.name).toBe('Error');
+      expect(out.message).toBe('Error');
+      expect(JSON.stringify(out)).not.toMatch(/Maria|xxxxx/);
+    }
+  });
+});
+
+describe('scrubContext round 2', () => {
+  it('keeps ids and route patterns, drops emails and long values', () => {
+    expect(
+      scrubContext({
+        id: 'a'.repeat(64),
+        long: 'a'.repeat(65),
+        email: 'maria@x.com',
+        route: '/contacts/[id]',
+        n: 1,
+        b: true,
+        z: null,
+      }),
+    ).toEqual({ id: 'a'.repeat(64), route: '/contacts/[id]', n: 1, b: true, z: null });
+  });
+});
+
+describe('scrub ZodError round 2', () => {
+  it('masks a path segment that is not a plain key and an odd code', () => {
+    const e = Object.assign(new Error('m'), {
+      name: 'ZodError',
+      issues: [
+        { code: 'invalid_type', path: ['maria@x.com', 2, 'ok'] },
+        { code: 'Maria Lopez', path: [] },
+      ],
+    });
+    expect(scrub(e).message).toBe('invalid_type at *.2.ok; invalid');
+  });
+});
