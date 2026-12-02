@@ -140,12 +140,12 @@ Where each is sent: writes are tracked on the server, inside the Server Action a
 
 | Unknown | How Task 1 settles it |
 |---|---|
-| Size of `posthog-js`, and that a dynamic import keeps it out of first-load JS | `pnpm size` before and after on a spike branch |
+| Size of `posthog-js`, and that a dynamic import keeps it out of first-load JS | **Settled 2026-12-02.** The SDK chunk is 129.7 kB gzipped and stays out of first load. Every route grows by 0.2 kB. See the Task 1 section |
 | Country through a Next rewrite: PostHog must see the visitor's IP, not Vercel's | Send one event from the live preview and read `$geoip_country_code` |
-| Whether a rewrite can strip the `Cookie` header | Read the proxied request in a test. Fall back to a route handler |
-| That `onRequestError` fires for Server Action errors in 16.4.6 | A failing action in a test app route under `/dev` |
+| Whether a rewrite can strip the `Cookie` header | **Settled 2026-12-02.** A rewrite cannot. `proxy.ts` can, and the route handler is the fallback. See the Task 1 section |
+| That `onRequestError` fires for Server Action errors in 16.4.6 | **Settled 2026-12-02.** It fires, in dev and in a production build. See the Task 1 section |
 | That the source-map upload matches the served chunks in our Actions build | One deliberate error on a preview deploy, read the stack in PostHog |
-| PostHog free-tier event and exception limits | PostHog's pricing page, read at build time |
+| PostHog free-tier event and exception limits | **Settled 2026-12-02.** 1,000,000 events and 100,000 exceptions a month. See the Task 1 section |
 
 ## Decisions for Khubaib
 
@@ -166,3 +166,68 @@ Where each is sent: writes are tracked on the server, inside the Server Action a
 
 - Next.js rewrites as a reverse proxy: the three rewrites, `skipTrailingSlashRedirect`, the middleware matcher warning, and that cookies are forwarded by default. `https://posthog.com/docs/advanced/proxy/nextjs`
 - Source maps for Next.js: `@posthog/nextjs-config`, its environment variables and the chunk id check. `https://posthog.com/docs/error-tracking/upload-source-maps/nextjs`
+
+## Verified on 2026-12-02 (Task 1 spike)
+
+Steps 1, 2, 4 and 6 were run and observed. Steps 3 and 5 are desk research only. The spike code was removed and none of it is kept. Raw evidence is in `.superpowers/sdd/2026-12-02-posthog-analytics/task-1-report.md` (git-ignored).
+
+### 1. Bundle size
+
+A dynamic `import('posthog-js')` keeps the SDK out of first-load JS. Every route grows by 0.2 kB gzipped and no more. The SDK sits in its own chunk of 387,640 bytes raw and 129,723 bytes gzipped.
+
+Evidence: `pnpm build` then `pnpm size`, before and after adding a temporary `instrumentation-client.ts`. `/contacts` went from 220.9 to 221.2 kB. `/pipeline` went from 236.8 to 237.0 kB, so it keeps 13 kB of room. `/dev/components` is 244.7 kB and has no budget. The 0.2 kB is the loader stub in the root client chunk. The SDK chunk is in no route's manifest. The chunk is 129.7 kB gzipped, so it loads after first paint and costs real bytes on the wire.
+
+Changes for later tasks: Task 3 can load the SDK with a dynamic import and expects `/pipeline` to land near 237 kB. Task 9 should check the same number after the real code is in.
+
+### 2. Stripping the `Cookie` header
+
+A `next.config.ts` rewrite to an external host cannot drop `Cookie`. It forwards `Cookie` and `Authorization` unchanged. `proxy.ts` can drop them, by returning `NextResponse.next({ request: { headers } })` with the two headers deleted. The external rewrite then sends the cleaned set.
+
+Evidence: the Next docs on rewrites (`node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/rewrites.md`) say nothing about stripping headers, so it was tested. A local echo server on port 4411 received requests through a rewrite. With a rewrite only, it received `cookie: sb-fake-auth-token=FAKESESSION; other=1` and `authorization: Bearer FAKE`. With the `proxy.ts` change, it received neither, and a header set in `proxy.ts` did arrive. Same result under `next dev` and under `next build` plus `next start`. PostHog's own middleware proxy guide does the same thing (`requestHeaders.delete('cookie')`) at `https://posthog.com/docs/advanced/proxy/nextjs-middleware.md`. Next also added `x-forwarded-for` itself. The echo server saw `::1` for a local curl.
+
+This contradicts design section 1, which says the matcher must exclude `/cf-ingest` from `proxy.ts`. If the rewrite is kept, `proxy.ts` must handle `/cf-ingest`: strip the headers and return before the auth and CSP code. If `proxy.ts` must stay out of that path, the route handler variant is the only way to strip. This is Khubaib's decision for Task 3.
+
+One more observation: a request to `/cf-ingest/e/?x=1` reached the echo server as `/e?x=1`. The trailing slash was dropped, with `skipTrailingSlashRedirect: true` set. Task 9 should confirm PostHog accepts the capture path without the slash.
+
+### 3. Country through the proxy (NOT VERIFIED LIVE: needs a deploy and Khubaib's PostHog login)
+
+Desk research only. PostHog geolocates the client IP it receives. Its proxy reference says to "Forward `X-Forwarded-For` to preserve client IPs for geolocation" and warns that a proxy which does not will show the same location for every user (`https://posthog.com/docs/advanced/proxy/proxy-reference.md`). The Next.js proxy guide does not mention IPs or `X-Forwarded-For` at all (`https://posthog.com/docs/advanced/proxy/nextjs.md`). So whether a rewrite on Vercel carries the visitor's IP is unconfirmed. Locally, Next did add `x-forwarded-for` to the proxied request, which is a good sign and not proof.
+
+Property names, as listed by PostHog: `$browser`, `$browser_version`, `$os`, `$os_version`, `$device_type`, `$ip` (`https://posthog.com/docs/data/events.md`). GeoIP adds `$geoip_country_code`, `$geoip_country_name` and city and region fields (`https://posthog.com/docs/product-analytics/person-properties.md`). With "discard client IP data" on, PostHog drops `$ip` but keeps the location, because enrichment runs first (`https://posthog.com/docs/privacy/data-collection.md`). `$geoip_disable: true` turns GeoIP off for one event.
+
+Changes for later tasks: Task 4 uses those exact names. Server events (design section 3) set country from `x-vercel-ip-country`, so they do not depend on this. Task 9 must send one browser event from a preview deploy and read `$geoip_country_code` in PostHog. If it shows the server's country, set `X-Forwarded-For` in the `proxy.ts` header step.
+
+### 4. `onRequestError` in 16.4.6
+
+`onRequestError` fires for a Server Action error, in `next dev` and in a production build. The arguments:
+
+- `error`: an `Error` with `name`, `message` and `stack`. A `digest` is present for some and absent for others (see below).
+- `request`: `{ path, method, headers }`. `headers` is a plain object and includes `cookie` when the request had one, and the `content-security-policy` header set by `proxy.ts`.
+- `context`: `{ routerKind: 'App Router', routePath, routeType, renderSource? }`.
+
+Observed by trigger:
+
+| Trigger | `routePath` | `routeType` | `renderSource` | `error.digest` |
+|---|---|---|---|---|
+| Action called by fetch with `Next-Action` (what the browser does) | `/dev/boom` | `action` | `react-server-components-payload` | present |
+| Action called by a plain form post (no JavaScript) | `/dev/boom/page` | `render` | absent | absent |
+| Server Component render | `/dev/boom-render` | `render` | `react-server-components` | present |
+| Route handler | `/dev/boom-route` | `route` | absent | absent |
+
+Evidence: a temporary `instrumentation.ts` logged its arguments for four temporary routes under `app/dev/`. Both dev and the production build gave the same fields.
+
+Changes for later tasks: Task 4 maps `routeType` and `routePath` to properties and must not rely on `renderSource` or `digest`. A no-JavaScript form post shows up as `render`, not `action`. Task 4 must send only an allowlist of request headers, never `request.headers` whole, because it carries the cookie.
+
+### 5. Source maps (NOT VERIFIED LIVE: needs a deploy and Khubaib's PostHog login)
+
+Desk research only (`https://posthog.com/docs/error-tracking/upload-source-maps/nextjs`). `withPostHogConfig` needs `POSTHOG_API_KEY` (a personal API key with write access on error tracking) and `POSTHOG_PROJECT_ID` at build time. `NEXT_PUBLIC_POSTHOG_HOST` is optional and defaults to the US cloud host. Options: `sourcemaps.enabled` (on for production builds), `releaseName`, `releaseVersion` (defaults to the git commit) and `deleteAfterUpload` (default true). The vars must also be set in the hosting project, or production builds upload nothing.
+
+PostHog gives two checks. In error tracking settings, the symbol sets page lists the uploaded maps. In the served production JS, each file ends with a `chunkId` comment. The page does not describe a way to tell, in the UI, that one stack trace was symbolicated. The practical check is to throw a known error and see the original file name and line in the exception.
+
+Changes for later tasks: Task 8 sets both secrets in GitHub Actions and Vercel from piped values. Task 9 confirms with one deliberate browser error on the deploy, the symbol sets page and the `chunkId` comment.
+
+### 6. Free-tier limits
+
+Free each month: 1,000,000 product analytics events and 100,000 error tracking exceptions. The free plan keeps one project and one year of data. Source: `https://posthog.com/pricing.md`, read on 2026-12-02.
+
+Changes for later tasks: none. These are far above what a demo with a few reviewers sends.
