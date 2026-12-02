@@ -100,6 +100,16 @@ What `deploy.yml` does, in order:
 
 `keep-alive.yml` calls the `ping()` RPC with the publishable key daily so the project does not pause (anon cannot read tables, so it never queries one).
 
+## Analytics and exception reporting (ADR-0015, proposed)
+
+Not built yet. These are the environment variables it will use. Set them only through `gh secret set` and `vercel env add` from piped values. Never paste a value in chat, code or a commit. With no token set, reporting is off and only the console logger runs.
+
+| Name | What it is for | Where it is set |
+|---|---|---|
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | The PostHog project token for the browser and server SDKs. Public by design | GitHub Actions secret and Vercel env |
+| `POSTHOG_API_KEY` | A personal API key with error-tracking write. The build uses it to upload source maps. Build time only | GitHub Actions secret and Vercel env |
+| `POSTHOG_PROJECT_ID` | The PostHog project id. The build uses it to upload source maps | GitHub Actions secret and Vercel env |
+
 ## Security
 
 - **XSS:** React escapes every value; there is no `innerHTML` or `dangerouslySetInnerHTML`. Rich text is stored and rendered through an allowlist of nodes and marks, never raw HTML.
