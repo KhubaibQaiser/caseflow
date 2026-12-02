@@ -9,10 +9,12 @@ import { NextResponse, type NextRequest } from 'next/server';
 // Every response path gets the CSP; Next reads the nonce back from the request header.
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Next matches rewrites case-insensitively, so the test must too or a case variant skips the cleaning.
+  const lower = pathname.toLowerCase();
   // Before the CSP and sign-in: a capture request must never be redirected, and must not carry the session on.
   if (
     analyticsConfig() &&
-    (pathname === INGEST_PATH || pathname.startsWith(`${INGEST_PATH}/`))
+    (lower === INGEST_PATH || lower.startsWith(`${INGEST_PATH}/`))
   )
     return NextResponse.next({
       request: { headers: forwardHeaders(request.headers) },
@@ -33,8 +35,12 @@ async function route(request: NextRequest) {
   const here = (path: string) => new URL(path, request.url);
 
   // next.config skips Next's own trailing-slash redirect when analytics is on; this restores it.
-  if (analyticsConfig() && pathname !== '/' && pathname.endsWith('/'))
-    return NextResponse.redirect(here(pathname.slice(0, -1) + search), 308);
+  if (analyticsConfig() && pathname !== '/' && pathname.endsWith('/')) {
+    // Set the path on a parsed URL, never re-parse it: a doubled slash would otherwise name another host.
+    const url = new URL(request.url);
+    url.pathname = pathname.slice(0, -1);
+    return NextResponse.redirect(url, 308);
+  }
 
   if (
     (pathname === '/dev' || pathname.startsWith('/dev/')) &&
@@ -94,8 +100,9 @@ async function route(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Literal: Next needs a static matcher, so this cannot use INGEST_PATH. Covers the .js assets the entry below skips.
-    '/cf-ingest/:path*',
+    // Literal: Next needs a static matcher, so this cannot use INGEST_PATH. Rewrites match case-insensitively
+    // and the entry below skips .js, so it spells out both cases.
+    '/:ingest([cC][fF]-[iI][nN][gG][eE][sS][tT])/:path*',
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|woff2?)$).*)',
   ],
 };
