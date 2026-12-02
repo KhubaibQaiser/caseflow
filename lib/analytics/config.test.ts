@@ -10,12 +10,12 @@ describe('analyticsConfig', () => {
     expect(analyticsConfig()).toBeNull();
   });
 
-  it('returns the EU hosts with the proxy path as apiHost', () => {
+  it('returns the US hosts with the proxy path as apiHost', () => {
     vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
     expect(analyticsConfig()).toEqual({
       token: 'phc_test',
       apiHost: INGEST_PATH,
-      uiHost: 'https://eu.posthog.com',
+      uiHost: 'https://us.posthog.com',
     });
   });
 });
