@@ -19,7 +19,7 @@ Index of every ADR in this repo. One row per record, newest at the bottom. Each 
 | 0012 | [Theme: System default, per-device cookie, server-rendered data-theme](0012-theme-system-default-cookie.md) | accepted | 2026-11-17 |
 | 0013 | [Virtualize the phone contact cards, with the window as the scroll element](0013-mobile-cards-virtualized.md) | accepted | 2026-11-27 |
 | 0014 | [Drag pipeline cards between columns from 768px, on top of the Move menu](0014-pipeline-drag-and-drop.md) | accepted | 2026-11-28 |
-| 0015 | [Send analytics and exception reports to PostHog (US), through our own path](0015-posthog-analytics.md) | proposed | 2026-12-02 |
+| 0015 | [Send analytics and exception reports to PostHog (US), through our own path](0015-posthog-analytics.md) | accepted | 2026-12-02 |
 
 ## Conventions
 

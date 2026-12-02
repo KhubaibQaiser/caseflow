@@ -6,7 +6,7 @@ Add PostHog for exception reporting and journey analytics, in the US region, rea
 
 ## Status
 
-`proposed`. Only Khubaib accepts it.
+`accepted` (Khubaib, 2026-12-02).
 
 ## Date
 
@@ -117,7 +117,7 @@ Option 1, chosen by Khubaib on 2026-12-02. It keeps the CSP strict and does not 
 - **Tests.** A fake sink for unit tests (`tests/log-sink.ts` exists) and no network in tests.
 - **Docs change when it ships.** README moves analytics from "With more time" to a built feature, and RUNBOOK gains its setup notes.
 - **Dashboards and alerts** in PostHog are set up by hand after events flow.
-- **Lifecycle.** This ADR stays `proposed` until Khubaib accepts it. The unknowns above are checked in Task 1, and an unfavourable result comes back to Khubaib before more is built.
+- **Lifecycle.** Khubaib accepted this ADR on 2026-12-02, before Task 1 ran. The unknowns above are checked in Task 1, and an unfavourable result comes back to Khubaib before more is built.
 
 ## Rejected and why
 

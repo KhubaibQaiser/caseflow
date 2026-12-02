@@ -263,7 +263,7 @@ export const QUEUE_LIMIT = 50;
 - [ ] **Step 1:** README: move "Error tracking and analytics" out of "With more time" into one line under the quality paragraph. Keep the README to one page.
 - [ ] **Step 2:** RUNBOOK: replace the "To add a tracker" paragraph with how it works now, the env names, the off state, and how to find an error in PostHog. REVIEWER-GUIDE section 7: drop the item. `lib/logger.ts` header: the two instrumentation files now exist.
 - [ ] **Step 3:** After the deploy, on the live site: open `/contacts`, search, move a card, then visit a `/dev`-free failing path Task 1 chose. In PostHog confirm the events, the country and browser on them, one exception with original file names, and that no event holds a name, email, phone or search text. Record what was seen, with the date, in the PR.
-- [ ] **Step 4:** Ask Khubaib to accept or reject ADR-0015.
+- [x] **Step 4:** Ask Khubaib to accept or reject ADR-0015. Done early: Khubaib accepted it on 2026-12-02.
 
 ## Order
 

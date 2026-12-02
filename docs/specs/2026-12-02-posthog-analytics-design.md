@@ -59,7 +59,7 @@ Today the app only writes failures to the console (`lib/logger.ts`), so a failur
 - `next.config.ts` gets the three rewrites from PostHog's Next.js proxy guide (static assets, remote config, then the catch-all) and `skipTrailingSlashRedirect: true`. The path is not an obvious name such as `/analytics`. Working name: `/cf-ingest`.
 - `proxy.ts` must not handle that path: its matcher gets the path added to the negative lookahead. Otherwise the auth redirect swallows the capture requests while the static files still load, which looks connected and sends nothing.
 - **The proxy must not forward the session cookie.** PostHog's guide says rewrites forward all headers, cookies included. The capture path strips `Cookie` and `Authorization` before the request leaves. If a rewrite cannot strip headers, the path becomes a small route handler that forwards the body with a clean header set. This is settled in Task 1 by test, before anything else is built.
-- Region (US or EU) is a decision for Khubaib, item 1.
+- Region is US, see decision 1.
 
 ### 2. Browser
 
@@ -150,7 +150,7 @@ Where each is sent: writes are tracked on the server, inside the Server Action a
 ## Decisions for Khubaib
 
 1. **Region:** **US** _(Khubaib, 2026-12-02)_. The hosts are `us.i.posthog.com` and `us-assets.i.posthog.com`. Khubaib first ruled EU, then re-ruled US the same day, before any event was sent: the PostHog project he created is in the US cloud. Claude's recommendation was EU, since client data rules are stricter there. What is sent holds no contact data (see Scrubbing and Identity). One-way door once events exist.
-2. **ADR:** this adds a third party that receives usage data. Recommendation: ADR-0015, written as `proposed`, covering the vendor, what is sent and the scrubbing rule. Only Khubaib accepts it.
+2. **ADR:** this adds a third party that receives usage data. Recommendation: ADR-0015, written as `proposed`, covering the vendor, what is sent and the scrubbing rule. **Accepted** _(Khubaib, 2026-12-02)_.
 3. **Consent:** with id-and-role identity and no personal data, a consent banner is left out. Recommendation: confirm that this is acceptable for where the users are, or add `opt_out_capturing_by_default` plus a banner as its own task.
 4. **Scope:** the brief does not ask for this, and README lists it under "With more time". Recommendation: a DECISIONS row that moves it into scope, and the README line changes from future work to a built feature.
 5. **Dependencies:** `posthog-js`, `posthog-node` and `@posthog/nextjs-config`, pinned exactly. Khubaib adds them.

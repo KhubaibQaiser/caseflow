@@ -100,7 +100,7 @@ What `deploy.yml` does, in order:
 
 `keep-alive.yml` calls the `ping()` RPC with the publishable key daily so the project does not pause (anon cannot read tables, so it never queries one).
 
-## Analytics and exception reporting (ADR-0015, proposed)
+## Analytics and exception reporting (ADR-0015)
 
 Not built yet. These are the environment variables it will use. Set them only through `gh secret set` and `vercel env add` from piped values. Never paste a value in chat, code or a commit. With no token set, reporting is off and only the console logger runs.
 
