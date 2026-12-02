@@ -47,7 +47,7 @@ export function warnOnce(operation: string, error: unknown) {
   if (warned) return;
   warned = true;
   console.warn(
-    `[caseflow] analytics ${operation} failed: ${error instanceof Error ? error.name : 'NonError'}`,
+    `analytics ${operation} failed: ${error instanceof Error ? error.name : 'NonError'}`,
   );
 }
 
@@ -63,10 +63,10 @@ function enqueue(op: Op) {
 }
 
 /** Loads the SDK once, then sends what queued. A blocked chunk (ad blocker) turns reporting off for good. Never rejects. */
-export function loadSdk(): Promise<void> {
+export async function loadSdk(): Promise<void> {
   const config = analyticsConfig();
-  if (!config || failed) return Promise.resolve();
-  return (loading ??= (async () => {
+  if (!config || failed) return;
+  await (loading ??= (async () => {
     try {
       // One lazy chunk holds the SDK and the scrub rules, so first load carries only this file's queue.
       send = await (
@@ -84,13 +84,11 @@ export function loadSdk(): Promise<void> {
   })());
 }
 
-/** Loads the SDK in the first idle moment after the page has loaded. */
+/** Loads the SDK in the first idle moment once the page has loaded (now, if it already has). */
 export function startSdkLoad() {
-  window.addEventListener(
-    'load',
-    () => (window.requestIdleCallback ?? setTimeout)(() => void loadSdk()),
-    { once: true },
-  );
+  const idle = () => (window.requestIdleCallback ?? setTimeout)(loadSdk);
+  if (document.readyState === 'complete') idle();
+  else window.addEventListener('load', idle);
 }
 
 export function track<E extends EventName>(

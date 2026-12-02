@@ -9,12 +9,32 @@ import { scrub, scrubContext } from './scrub';
 /** Loaded with the SDK, never in first load: the scrub rules and the SDK-facing gates. */
 
 /** A fresh error built from `scrub`'s output, so the original's message, `cause` and extra fields never leave. */
+const INLINE = '<inline>';
+
+// Only our own build output is useful to source-map symbolication; any other URL can hold a page path, an id or a query.
+function frameUrl(url: string): string {
+  const own = new RegExp(`^${escapeRegExp(location.origin)}/_next/[^?#]*`);
+  const match = own.exec(url)?.[0];
+  return match && !match.includes('..') ? match : INLINE;
+}
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Replaces every URL in a stack string, keeping the `:line:col` that follows it. */
+function stackWithoutUrls(stack: string): string {
+  return stack.replace(/[a-z][a-z0-9+.-]*:\/\/[^\s()]+/gi, (found) => {
+    const [, url = found, position = ''] =
+      /^(.*?)((?::\d+){0,2})$/.exec(found) ?? [];
+    return frameUrl(url) + position;
+  });
+}
+
 export function freshError(cause: unknown): Error {
   const s = scrub(cause);
   const error = new Error(s.message);
   error.name = s.name;
   // With no stack the SDK would parse this file's own frames; a header-only stack has none.
-  error.stack = s.stack ?? `${s.name}: ${s.message}`;
+  error.stack = s.stack ? stackWithoutUrls(s.stack) : `${s.name}: ${s.message}`;
   return error;
 }
 
@@ -29,6 +49,7 @@ const DROPPED_KEYS = new Set([
   'ph_keyword',
   'title',
   '$exception_values',
+  '$raw_user_agent',
   'gclid',
   'fbclid',
   'msclkid',
@@ -52,13 +73,38 @@ type ExceptionEntry = Record<string, unknown>;
 const isEntry = (v: unknown): v is ExceptionEntry =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
+const FRAME_DROPPED = ['context_line', 'pre_context', 'post_context', 'vars'];
+
+// `filename` and `abs_path` are the frame fields that hold a URL; `module` is only set by the Node parser.
+function scrubStacktrace(stacktrace: ExceptionEntry): ExceptionEntry {
+  if (!Array.isArray(stacktrace.frames)) return stacktrace;
+  return {
+    ...stacktrace,
+    frames: stacktrace.frames.map((frame: unknown) => {
+      if (!isEntry(frame)) return frame;
+      const out = Object.fromEntries(
+        Object.entries(frame).filter(([key]) => !FRAME_DROPPED.includes(key)),
+      );
+      for (const key of ['filename', 'abs_path'])
+        if (typeof out[key] === 'string') out[key] = frameUrl(out[key]);
+      return out;
+    }),
+  };
+}
+
 /** The second gate: an exception's message passes the same rule as everything else. */
 function scrubExceptionList(list: unknown): ExceptionEntry[] | null {
   if (!Array.isArray(list) || !list.every(isEntry)) return null;
   return list.map((entry) => {
     const shape = new Error(typeof entry.value === 'string' ? entry.value : '');
     shape.name = typeof entry.type === 'string' ? entry.type : 'Error';
-    return { ...entry, value: scrub(shape).message };
+    return {
+      ...entry,
+      value: scrub(shape).message,
+      ...(isEntry(entry.stacktrace)
+        ? { stacktrace: scrubStacktrace(entry.stacktrace) }
+        : {}),
+    };
   });
 }
 
@@ -113,6 +159,11 @@ export function sdkOptions(config: NonNullable<AnalyticsConfig>) {
 }
 
 /** Initialises the SDK and returns the function that sends one op. Reporting must never break the page, so a throw becomes one warning line. */
+// Operation names are written in code ("save contact"); one built from data (an email) is replaced.
+const SAFE_OPERATION = /^[A-Za-z0-9_.:/[\] -]{1,64}$/;
+const safeOperation = (operation: string) =>
+  SAFE_OPERATION.test(operation) ? operation : '(unsafe)';
+
 export async function start(
   config: NonNullable<AnalyticsConfig>,
   warn: (operation: string, error: unknown) => void,
@@ -126,12 +177,19 @@ export async function start(
     try {
       switch (op.kind) {
         case 'track':
-          sdk.capture(op.event, op.props);
+          sdk.capture(
+            op.event,
+            op.event === 'warning_logged' && 'operation' in op.props
+              ? { operation: safeOperation(op.props.operation) }
+              : op.props,
+          );
           break;
         case 'error':
           sdk.captureException(freshError(op.cause), {
             ...scrubContext(op.context),
-            ...(op.operation === undefined ? {} : { operation: op.operation }),
+            ...(op.operation === undefined
+              ? {}
+              : { operation: safeOperation(op.operation) }),
           });
           break;
         case 'pageview':
@@ -162,7 +220,30 @@ export async function start(
   };
 }
 
-/** `/contacts/abc` with `{ id: 'abc' }` becomes `/contacts/[id]`. A value it cannot place fails closed, never leaks. */
+/** Every page under app/ as a route pattern. A test walks app/ and keeps this list exact. */
+export const ROUTES: ReadonlySet<string> = new Set([
+  '/',
+  '/[...missing]',
+  '/contacts',
+  '/contacts/[id]',
+  '/contacts/[id]/edit',
+  '/contacts/new',
+  '/dev/auth',
+  '/dev/components',
+  '/dev/contact-form',
+  '/dev/forbidden',
+  '/dev/skeleton/[name]',
+  '/dev/toast',
+  '/login',
+  '/pipeline',
+]);
+
+const UNMATCHED = '/(unmatched)';
+
+/**
+ * `/contacts/abc` with `{ id: 'abc' }` becomes `/contacts/[id]`. The result is a listed route or `/(unmatched)`,
+ * never the real path: with no params, a value that cannot be placed, or a segment left over, it fails closed.
+ */
 export function routePattern(pathname: string, params: PageParams): string {
   const segments = pathname.split('/');
   let from = 0;
@@ -177,7 +258,7 @@ export function routePattern(pathname: string, params: PageParams): string {
           return seg === p || seg === encodeURIComponent(p);
         }),
     );
-    if (at === -1) return '/(unmatched)';
+    if (at === -1) return UNMATCHED;
     segments.splice(
       at,
       parts.length,
@@ -185,5 +266,6 @@ export function routePattern(pathname: string, params: PageParams): string {
     );
     from = at + 1;
   }
-  return segments.join('/');
+  const route = segments.join('/');
+  return ROUTES.has(route) ? route : UNMATCHED;
 }

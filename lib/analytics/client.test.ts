@@ -491,16 +491,16 @@ describe('exception frames', () => {
     expect(
       await send([
         {
-          filename: 'https://app.test/_next/static/chunks/x.js?dpl=abc#h',
-          abs_path: 'https://app.test/_next/static/chunks/x.js?dpl=abc',
+          filename: `${location.origin}/_next/static/chunks/x.js?dpl=abc#h`,
+          abs_path: `${location.origin}/_next/static/chunks/x.js?dpl=abc`,
           lineno: 3,
           colno: 9,
         },
       ]),
     ).toEqual([
       {
-        filename: 'https://app.test/_next/static/chunks/x.js',
-        abs_path: 'https://app.test/_next/static/chunks/x.js',
+        filename: `${location.origin}/_next/static/chunks/x.js`,
+        abs_path: `${location.origin}/_next/static/chunks/x.js`,
         lineno: 3,
         colno: 9,
       },
@@ -512,7 +512,7 @@ describe('exception frames', () => {
       { filename: 'https://app.test/contacts/abc?q=jane', lineno: 1 },
       { filename: 'https://evil.test/_next/x.js', lineno: 2 },
       { filename: 'chrome-extension://abc/inject.js', lineno: 3 },
-      { filename: 'https://app.test/_next/../contacts/abc', lineno: 4 },
+      { filename: `${location.origin}/_next/../contacts/abc`, lineno: 4 },
     ]);
     expect(frames).toEqual([
       { filename: '<inline>', lineno: 1 },
@@ -537,7 +537,7 @@ describe('exception frames', () => {
     error.stack = [
       'Error: Jane',
       '    at f (https://app.test/contacts/abc?q=jane:1:2)',
-      '    at g (https://app.test/_next/static/chunks/x.js?dpl=abc:5:6)',
+      `    at g (${location.origin}/_next/static/chunks/x.js?dpl=abc:5:6)`,
       'h@https://app.test/contacts/abc?q=jane:7:8',
     ].join('\n');
     client.reportError(error);
@@ -545,7 +545,7 @@ describe('exception frames', () => {
     expect(sent.stack).not.toMatch(/contacts\/abc|q=jane|dpl=abc/);
     expect(sent.stack).toContain('at f (<inline>:1:2)');
     expect(sent.stack).toContain(
-      'at g (https://app.test/_next/static/chunks/x.js:5:6)',
+      `at g (${location.origin}/_next/static/chunks/x.js:5:6)`,
     );
     expect(sent.stack).toContain('h@<inline>:7:8');
   });
