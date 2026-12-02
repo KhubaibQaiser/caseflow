@@ -11,22 +11,31 @@ import { scrub, scrubContext } from './scrub';
 /** A fresh error built from `scrub`'s output, so the original's message, `cause` and extra fields never leave. */
 const INLINE = '<inline>';
 
-// Only our own build output is useful to source-map symbolication; any other URL can hold a page path, an id or a query.
+// Only our own build output is useful to source-map symbolication; any other URL or path can hold a page path, an id or a query.
 function frameUrl(url: string): string {
-  const own = new RegExp(`^${escapeRegExp(location.origin)}/_next/[^?#]*`);
+  const own = new RegExp(`^(?:${escapeRegExp(location.origin)})?/_next/[^?#]*`);
   const match = own.exec(url)?.[0];
-  return match && !match.includes('..') ? match : INLINE;
+  return match && !/\.\.|%2e/i.test(match) ? match : INLINE;
 }
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Replaces every URL in a stack string, keeping the `:line:col` that follows it. */
+// A stack line ends in its location, `:line` or `:line:col`: everything before that, back to the frame's
+// prefix, is the URL, whatever characters (spaces, parentheses) a query holds. The header line has no location.
+const CHROME_LINE = /^(\s+at (?:.*? \()?)(.+?)((?::\d+){1,2}\)?)$/;
+const GECKO_LINE = /^([^@\n]*@)(.+?)((?::\d+){1,2})$/;
+
+/** Replaces the location of every stack line, keeping the `:line:col`. */
 function stackWithoutUrls(stack: string): string {
-  return stack.replace(/[a-z][a-z0-9+.-]*:\/\/[^\s()]+/gi, (found) => {
-    const [, url = found, position = ''] =
-      /^(.*?)((?::\d+){0,2})$/.exec(found) ?? [];
-    return frameUrl(url) + position;
-  });
+  return stack
+    .split('\n')
+    .map((line) => {
+      const match = CHROME_LINE.exec(line) ?? GECKO_LINE.exec(line);
+      if (!match) return line;
+      const [, prefix = '', url = '', position = ''] = match;
+      return prefix + frameUrl(url) + position;
+    })
+    .join('\n');
 }
 
 export function freshError(cause: unknown): Error {
@@ -158,12 +167,12 @@ export function sdkOptions(config: NonNullable<AnalyticsConfig>) {
   return options;
 }
 
-/** Initialises the SDK and returns the function that sends one op. Reporting must never break the page, so a throw becomes one warning line. */
-// Operation names are written in code ("save contact"); one built from data (an email) is replaced.
+// ponytail: a guard against an email in a name only. Operation names are code constants ("save contact"); this would not stop a name or a phone number built from data.
 const SAFE_OPERATION = /^[A-Za-z0-9_.:/[\] -]{1,64}$/;
 const safeOperation = (operation: string) =>
   SAFE_OPERATION.test(operation) ? operation : '(unsafe)';
 
+/** Initialises the SDK and returns the function that sends one op. Reporting must never break the page, so a throw becomes one warning line. */
 export async function start(
   config: NonNullable<AnalyticsConfig>,
   warn: (operation: string, error: unknown) => void,
