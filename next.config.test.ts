@@ -38,3 +38,37 @@ describe('server actions', () => {
     expect(config.experimental?.serverActions?.bodySizeLimit).toBe('1mb');
   });
 });
+
+describe('analytics rewrites', () => {
+  async function load(token?: string) {
+    vi.resetModules();
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', token ?? '');
+    const { default: config } = await import('./next.config');
+    return config;
+  }
+
+  it('has none and keeps trailing-slash redirects with no token', async () => {
+    const config = await load();
+    expect(await config.rewrites?.()).toEqual([]);
+    expect(config.skipTrailingSlashRedirect).toBeUndefined();
+  });
+
+  it('forwards static, array and the rest to PostHog US, in order', async () => {
+    const config = await load('phc_test');
+    expect(await config.rewrites?.()).toEqual([
+      {
+        source: '/cf-ingest/static/:path*',
+        destination: 'https://us-assets.i.posthog.com/static/:path*',
+      },
+      {
+        source: '/cf-ingest/array/:path*',
+        destination: 'https://us-assets.i.posthog.com/array/:path*',
+      },
+      {
+        source: '/cf-ingest/:path*',
+        destination: 'https://us.i.posthog.com/:path*',
+      },
+    ]);
+    expect(config.skipTrailingSlashRedirect).toBe(true);
+  });
+});

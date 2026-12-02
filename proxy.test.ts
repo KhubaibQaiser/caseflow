@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 type SetAll = (
@@ -34,7 +35,8 @@ vi.mock('@supabase/ssr', () => ({
   }),
 }));
 
-import { proxy } from './proxy';
+import { INGEST_PATH } from '@/lib/analytics/config';
+import { config, proxy } from './proxy';
 
 const req = (path: string, cookie?: string) =>
   new NextRequest(`http://localhost:3000${path}`, {
@@ -224,5 +226,60 @@ describe('Content-Security-Policy', () => {
     const r = await proxy(req('/contacts'));
     const fwd = r.headers.get('x-middleware-request-content-security-policy');
     expect(fwd).toBe(csp(r));
+  });
+});
+
+describe('analytics transport', () => {
+  const ingest = `${INGEST_PATH}/e/`;
+  const capture = () =>
+    new NextRequest(`http://localhost:3000${ingest}`, {
+      method: 'POST',
+      headers: {
+        cookie: 'sb-x-auth-token=stale',
+        authorization: 'Bearer secret',
+        'content-type': 'application/json',
+      },
+    });
+  const sent = (r: Response, name: string) =>
+    r.headers.get(`x-middleware-request-${name}`);
+
+  it('matcher covers the whole ingest path, including .js files', () => {
+    const matches = (url: string) =>
+      unstable_doesMiddlewareMatch({ config, url });
+    expect(matches(ingest)).toBe(true);
+    expect(matches(`${INGEST_PATH}/flags/`)).toBe(true);
+    expect(matches(`${INGEST_PATH}/static/array.js`)).toBe(true);
+    expect(matches('/contacts')).toBe(true);
+    expect(matches('/_next/static/x.js')).toBe(false);
+    expect(matches('/favicon.ico')).toBe(false);
+  });
+
+  it('passes a capture request through, cleaned, with no sign-in and no CSP', async () => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
+    const r = await proxy(capture());
+    expect(loc(r)).toBeNull();
+    expect(r.headers.has('content-security-policy')).toBe(false);
+    expect(sent(r, 'cookie')).toBeNull();
+    expect(sent(r, 'authorization')).toBeNull();
+    expect(sent(r, 'content-type')).toBe('application/json');
+  });
+
+  it('is off with no token: the same request is sent to /login', async () => {
+    expect(loc(await proxy(capture()))).toContain('/login');
+  });
+
+  it('keeps the 308 for trailing slashes outside the ingest path', async () => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
+    const r = await proxy(req('/contacts/?q=ana'));
+    expect(r.status).toBe(308);
+    expect(loc(r)).toBe('http://localhost:3000/contacts?q=ana');
+    expect((await proxy(req('/'))).status).not.toBe(308);
+    expect((await proxy(capture())).status).not.toBe(308);
+  });
+
+  it('leaves trailing slashes to Next with no token', async () => {
+    const r = await proxy(req('/contacts/'));
+    expect(r.status).toBe(307);
+    expect(loc(r)).toContain('/login');
   });
 });
