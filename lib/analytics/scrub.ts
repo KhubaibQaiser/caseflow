@@ -16,41 +16,90 @@ const MAX_CONTEXT_VALUE_LENGTH = 64;
 
 type PostgresShaped = { code: string; message?: string };
 
+// A real SQLSTATE: exactly five digits and capital letters. Node's ENOENT and friends are not.
+const SQLSTATE = /^[0-9A-Z]{5}$/;
+
 const isPostgresShaped = (v: unknown): v is PostgresShaped =>
   typeof v === 'object' &&
   v !== null &&
   'code' in v &&
-  typeof v.code === 'string';
+  typeof v.code === 'string' &&
+  SQLSTATE.test(v.code);
+
+const isDataException = (e: PostgresShaped) => e.code.startsWith('22');
 
 function pgMessage(e: PostgresShaped): string {
   // Class 22 (data exception): the message echoes the offending value, so the code alone is sent.
-  if (e.code.startsWith('22') || typeof e.message !== 'string') return e.code;
+  if (isDataException(e) || typeof e.message !== 'string') return e.code;
   return `${e.code}: ${e.message}`;
 }
 
+const FRAME = /^\s*at\s|@.*:\d+/;
+
+/** Replaces everything before the first frame line (V8 and others put "Name: message" there) with the name. */
+function stackWithoutMessage(stack: string | undefined, name: string) {
+  if (stack === undefined) return undefined;
+  const lines = stack.split('\n');
+  const first = lines.findIndex((l) => FRAME.test(l));
+  return first === -1 ? name : [name, ...lines.slice(first)].join('\n');
+}
+
+type ZodShaped = { issues: { code?: unknown; path?: unknown }[] };
+
+const isZodShaped = (v: unknown): v is Error & ZodShaped =>
+  v instanceof Error &&
+  v.name === 'ZodError' &&
+  'issues' in v &&
+  Array.isArray(v.issues);
+
+// Codes and key paths only. Never an issue's message, received value or input.
+function zodMessage(e: ZodShaped): string {
+  return e.issues
+    .map((i) => {
+      const code = typeof i.code === 'string' ? i.code : 'unknown';
+      const path = Array.isArray(i.path)
+        ? i.path
+            .filter((p) => typeof p === 'string' || typeof p === 'number')
+            .join('.')
+        : '';
+      return path ? `${code} at ${path}` : code;
+    })
+    .join('; ');
+}
+
 function scrubUnsafe(cause: unknown): ScrubbedError {
-  const isError = cause instanceof Error;
-  const stack = isError ? cause.stack : undefined;
-  if (isPostgresShaped(cause)) {
-    return {
-      name: isError ? cause.name : 'PostgresError',
-      message: pgMessage(cause),
-      stack,
-    };
-  }
-  if (isError) {
-    const keep = OWN_ERROR_NAMES.includes(cause.name);
+  const stack = cause instanceof Error ? cause.stack : undefined;
+  if (isZodShaped(cause)) {
     return {
       name: cause.name,
-      message: keep ? cause.message : cause.name,
-      stack,
+      message: zodMessage(cause),
+      stack: stackWithoutMessage(stack, cause.name),
+    };
+  }
+  if (isPostgresShaped(cause)) {
+    const name = cause instanceof Error ? cause.name : 'PostgresError';
+    // Class 22 drops the message, so it must leave the stack too.
+    return {
+      name,
+      message: pgMessage(cause),
+      stack: isDataException(cause) ? stackWithoutMessage(stack, name) : stack,
+    };
+  }
+  if (cause instanceof Error) {
+    if (OWN_ERROR_NAMES.includes(cause.name)) {
+      return { name: cause.name, message: cause.message, stack };
+    }
+    return {
+      name: cause.name,
+      message: cause.name,
+      stack: stackWithoutMessage(stack, cause.name),
     };
   }
   const name =
     typeof cause === 'object' && cause !== null
       ? 'UnknownError'
       : 'NonErrorThrown';
-  return { name, message: name, stack };
+  return { name, message: name, stack: undefined };
 }
 
 /** Strips anything the code did not choose from an error before it leaves the machine. Never throws. */

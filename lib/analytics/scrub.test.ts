@@ -123,7 +123,12 @@ describe('scrub ZodError', () => {
     Object.assign(new Error('"lopez@example.com" is not valid'), {
       name: 'ZodError',
       issues: [
-        { code: 'invalid_type', path: ['email'], message: 'bad lopez@example.com', received: 'lopez@example.com' },
+        {
+          code: 'invalid_type',
+          path: ['email'],
+          message: 'bad lopez@example.com',
+          received: 'lopez@example.com',
+        },
         { code: 'too_small', path: ['notes', 0, 'body'], message: 'x' },
       ],
     });
