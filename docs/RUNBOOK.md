@@ -106,7 +106,7 @@ Not built yet. These are the environment variables it will use. Set them only th
 
 | Name | What it is for | Where it is set |
 |---|---|---|
-| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | The PostHog project token for the browser and server SDKs. Public by design | GitHub Actions secret and Vercel env |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | The PostHog project token for the browser and server SDKs. Public by design | GitHub Actions secret. The Deploy workflow copies it to Vercel's production env on every deploy |
 | `POSTHOG_API_KEY` | A personal API key with error-tracking write. The build uses it to upload source maps. Build time only | GitHub Actions secret and Vercel env |
 | `POSTHOG_PROJECT_ID` | The PostHog project id. The build uses it to upload source maps | GitHub Actions secret and Vercel env |
 
