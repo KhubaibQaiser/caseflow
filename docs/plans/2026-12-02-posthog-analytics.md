@@ -220,8 +220,8 @@ export const QUEUE_LIMIT = 50;
   - `signInAction` success sends `signed_in`; a failure sends `sign_in_failed` with code and status only; `signOutAction` sends `signed_out`.
   - a validation failure or a permission failure sends no success event.
 - [ ] **Step 2:** `moveContactAction(id, to, how)` gains a third argument `how: { by: 'menu' | 'drag'; input: 'pointer' | 'keyboard' }`. Thread it from where it is known:
-  - `features/pipeline/use-board-drag.ts:199` calls `onMove(id, to)` on a drop. It passes `{ by: 'drag', input }`, where `input` is `'keyboard'` when the drag started from the keyboard sensor and `'pointer'` otherwise.
-  - the Move menu's call passes `{ by: 'menu', input }`, where `input` comes from the click's `detail` (`0` is the keyboard), which `move-menu.tsx` already receives.
+  - `features/pipeline/use-board-drag.ts:199` calls `onMove(id, to)` on a drop. It passes `{ by: 'drag', input }`. `input` is `'keyboard'` when the drag was started by the keyboard sensor and `'pointer'` otherwise: read it from the drag operation's activator event in `onDragEnd`, and confirm the field's name in the installed `@dnd-kit/dom` 0.5.3 type declarations before writing the test.
+  - `features/contacts/detail/move-menu.tsx` widens its `onMove` prop from `(to)` to `(to, how)` and passes `{ by: 'menu', input }`. It already knows how the menu was opened (its `opened` state, set from the click's `detail`, where `0` is the keyboard). `ContactDetailView`'s `onMove` prop type widens the same way.
   - `features/pipeline/use-board-moves.ts:42` widens `onMove` to `(id, to, how)` and passes it through, including on Retry.
   - `app/(app)/pipeline/page.tsx:70` passes the action directly, so it needs no change beyond the type. `app/(app)/contacts/[id]/(detail)/page.tsx:51` binds `id` and keeps working.
   - `how` is validated with Zod in the action like every other input.
@@ -237,7 +237,7 @@ export const QUEUE_LIMIT = 50;
 **Where things live:**
 
 - `resultCount` is not in `use-list-query.ts`, which only owns URL state. The count arrives with the server render. `list_searched` and `filters_applied` are sent from the hook that receives the rendered total (find it from `features/contacts/list/contacts-view.tsx`), when the total for a new query arrives.
-- `viewer_blocked`: find every control with a `disabledReason` (`git grep disabledReason`). If one shared primitive handles the blocked activation, send the event there once, with the action name passed in. If not, list every file in the report before changing any.
+- `viewer_blocked`: `components/ui/button.tsx` is the one shared primitive that handles a `disabledReason` (line 82). Send the event there once when a blocked button is activated, with the action name passed in by a new optional prop. `git grep disabledReason` lists the callers that must pass the name. Since `button.tsx` is a component file, the call goes through a `use-*.ts` hook.
 
 - [ ] **Step 1: Failing tests** in each hook's test file with `track` mocked:
   - a search for `maria` sends `list_searched` with `queryLength: 5` and the text nowhere in the call.
