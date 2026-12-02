@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 type SetAll = (
   c: { name: string; value: string; options: object }[],
@@ -34,7 +35,8 @@ vi.mock('@supabase/ssr', () => ({
   }),
 }));
 
-import { proxy } from './proxy';
+import { INGEST_PATH } from '@/lib/analytics/config';
+import { config, proxy } from './proxy';
 
 const req = (path: string, cookie?: string) =>
   new NextRequest(`http://localhost:3000${path}`, {
@@ -225,4 +227,148 @@ describe('Content-Security-Policy', () => {
     const fwd = r.headers.get('x-middleware-request-content-security-policy');
     expect(fwd).toBe(csp(r));
   });
+});
+
+describe('analytics transport', () => {
+  const ingest = `${INGEST_PATH}/e/`;
+  const capture = () =>
+    new NextRequest(`http://localhost:3000${ingest}`, {
+      method: 'POST',
+      headers: {
+        cookie: 'sb-x-auth-token=stale',
+        authorization: 'Bearer secret',
+        'content-type': 'application/json',
+      },
+    });
+  const sent = (r: Response, name: string) =>
+    r.headers.get(`x-middleware-request-${name}`);
+
+  it('matcher covers the whole ingest path, including .js files', () => {
+    const matches = (url: string) =>
+      unstable_doesMiddlewareMatch({ config, url });
+    expect(matches(ingest)).toBe(true);
+    expect(matches(`${INGEST_PATH}/flags/`)).toBe(true);
+    expect(matches(`${INGEST_PATH}/static/array.js`)).toBe(true);
+    expect(matches('/contacts')).toBe(true);
+    expect(matches('/_next/static/x.js')).toBe(false);
+    expect(matches('/favicon.ico')).toBe(false);
+  });
+
+  it('passes a capture request through, cleaned, with no sign-in and no CSP', async () => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
+    const r = await proxy(capture());
+    expect(loc(r)).toBeNull();
+    expect(r.headers.has('content-security-policy')).toBe(false);
+    expect(sent(r, 'cookie')).toBeNull();
+    expect(sent(r, 'authorization')).toBeNull();
+    expect(sent(r, 'content-type')).toBe('application/json');
+  });
+
+  it('is off with no token: the same request is sent to /login', async () => {
+    expect(loc(await proxy(capture()))).toContain('/login');
+  });
+
+  it('keeps the 308 for trailing slashes outside the ingest path', async () => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
+    const r = await proxy(req('/contacts/?q=ana'));
+    expect(r.status).toBe(308);
+    expect(loc(r)).toBe('http://localhost:3000/contacts?q=ana');
+    expect((await proxy(req('/'))).status).not.toBe(308);
+    expect((await proxy(capture())).status).not.toBe(308);
+  });
+
+  it('leaves trailing slashes to Next with no token', async () => {
+    const r = await proxy(req('/contacts/'));
+    expect(r.status).toBe(307);
+    expect(loc(r)).toContain('/login');
+  });
+});
+
+describe('analytics transport: path variants', () => {
+  const sent = (r: Response, name: string) =>
+    r.headers.get(`x-middleware-request-${name}`);
+  const withSession = (path: string, init: { method?: string } = {}) =>
+    new NextRequest(`http://localhost:3000${path}`, {
+      ...init,
+      headers: {
+        cookie: 'sb-x-auth-token=stale',
+        authorization: 'Bearer secret',
+      },
+    });
+
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('the matcher covers case variants, so a .js asset path cannot skip the proxy', () => {
+    const matches = (url: string) =>
+      unstable_doesMiddlewareMatch({ config, url });
+    expect(matches('/CF-INGEST/static/array.js')).toBe(true);
+    expect(matches('/Cf-Ingest/e/')).toBe(true);
+    expect(matches('/cf-ingest')).toBe(true);
+  });
+
+  it.each([
+    '/CF-INGEST/e',
+    '/Cf-Ingest/e/',
+    '/CF-INGEST/static/array.js',
+    '/cf-ingest',
+    '/cf-ingest/',
+  ])('cleans %s like the lower-case path', async (path) => {
+    const r = await proxy(withSession(path));
+    expect(loc(r)).toBeNull();
+    expect(r.status).toBe(200);
+    expect(r.headers.has('content-security-policy')).toBe(false);
+    expect(sent(r, 'cookie')).toBeNull();
+    expect(sent(r, 'authorization')).toBeNull();
+  });
+
+  it.each(['/cf-ingestx/e', '/%63f-ingest/e', '/cf-ingest%2Fe'])(
+    'treats %s as an ordinary app path',
+    async (path) => {
+      const r = await proxy(withSession(path));
+      expect(loc(r)).toContain('/login');
+    },
+  );
+
+  it('redirects /cf-ingestx/ like any other slash path', async () => {
+    const r = await proxy(req('/cf-ingestx/'));
+    expect(r.status).toBe(308);
+    expect(loc(r)).toBe('http://localhost:3000/cf-ingestx');
+  });
+});
+
+describe('trailing-slash redirect', () => {
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('handles a deeper path', async () => {
+    const r = await proxy(req('/contacts/1/'));
+    expect(r.status).toBe(308);
+    expect(loc(r)).toBe('http://localhost:3000/contacts/1');
+  });
+
+  it('redirects a Server Action POST too, as Next does by default (308 keeps the method)', async () => {
+    const r = await proxy(
+      new NextRequest('http://localhost:3000/contacts/new/', {
+        method: 'POST',
+        headers: { 'next-action': 'abc' },
+      }),
+    );
+    expect(r.status).toBe(308);
+    expect(loc(r)).toBe('http://localhost:3000/contacts/new');
+  });
+
+  it.each(['//evil.example/', '/\\evil.example/'])(
+    'never leaves the origin for %s',
+    async (path) => {
+      const r = await proxy(req(path));
+      const location = loc(r);
+      if (location !== null)
+        expect(new URL(location).origin).toBe('http://localhost:3000');
+    },
+  );
 });
