@@ -76,14 +76,19 @@ async function getClient(): Promise<ServerClient | null> {
   return client;
 }
 
+// Not routed through `logger` (that would loop); name only, the message can hold user text.
+function logFailure(operation: string, error: unknown) {
+  console.error(
+    `[caseflow] analytics ${operation} failed: ${error instanceof Error ? error.name : 'NonError'}`,
+  );
+}
+
 async function safely(operation: string, send: () => Promise<void>) {
   try {
     await send();
   } catch (error) {
-    // Reporting must never break a request. Not routed through `logger` (that would loop); name only, the message can hold user text.
-    console.error(
-      `[caseflow] analytics ${operation} failed: ${error instanceof Error ? error.name : 'NonError'}`,
-    );
+    // Reporting must never break a request; the console line is the only trace.
+    logFailure(operation, error);
   }
 }
 
@@ -164,17 +169,15 @@ export function trackServer<E extends EventName>(
  * Outside a request scope (module load, `register`) `after()` throws; there the send is fire-and-forget,
  * which is fine because the process is long-lived at that point and not about to freeze.
  */
-function keepAlive(send: Promise<void>) {
+function keepAlive(operation: string, send: Promise<void>) {
   try {
     after(send);
   } catch (error) {
-    // Only the out-of-scope error is expected here; anything else is a real fault and propagates.
-    if (
-      !(error instanceof Error) ||
-      !error.message.startsWith('`after` was called outside a request scope')
-    ) {
-      throw error;
-    }
+    // A sink must never throw into app code: the send already runs, so after() failing costs only the keep-alive.
+    const expected =
+      error instanceof Error &&
+      error.message.startsWith('`after` was called outside a request scope');
+    if (!expected) logFailure(`${operation} keep-alive`, error);
   }
 }
 
@@ -182,6 +185,7 @@ function keepAlive(send: Promise<void>) {
 export const serverSink: LogSink = {
   error: (operation, cause, context?: LogContext) => {
     keepAlive(
+      'error sink',
       sendException(
         cause,
         { ...scrubContext(context), operation, runtime: 'server' },
@@ -191,6 +195,7 @@ export const serverSink: LogSink = {
   },
   warn: (operation) => {
     keepAlive(
+      'warn sink',
       trackServer('warning_logged', { operation }, null, {
         userAgent: null,
         country: null,
