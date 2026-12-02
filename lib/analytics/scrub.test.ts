@@ -77,3 +77,63 @@ describe('scrubContext', () => {
     expect(scrubContext(undefined)).toEqual({});
   });
 });
+
+describe('scrub stack and codes', () => {
+  it('drops the message from the stack when the message is replaced', () => {
+    const out = scrub(new Error('Unexpected token in "Maria Lopez"'));
+    expect(out.stack).not.toContain('Maria');
+    expect(out.stack?.startsWith('Error')).toBe(true);
+    expect(out.stack).toMatch(/\n\s+at /);
+  });
+
+  it('drops a multi-line message from the stack', () => {
+    const out = scrub(new Error('line one Maria\nline two lopez@example.com'));
+    expect(out.stack).not.toMatch(/Maria|lopez/);
+    expect(out.stack).toMatch(/\n\s+at /);
+  });
+
+  it('turns a stack with no frames into the name', () => {
+    const e = new Error('secret Maria');
+    e.stack = 'Error: secret Maria';
+    expect(scrub(e).stack).toBe('Error');
+  });
+
+  it('leaves the stack alone when the message is kept', () => {
+    const e = new DataError('conflict');
+    expect(scrub(e).stack).toBe(e.stack);
+  });
+
+  it('treats a non-SQLSTATE code as not Postgres', () => {
+    const e = Object.assign(new Error("no such file '/Users/maria/x'"), {
+      code: 'ENOENT',
+    });
+    const out = scrub(e);
+    expect(out.message).toBe('Error');
+    expect(JSON.stringify(out)).not.toContain('maria');
+  });
+
+  it('drops the stack message for a class 22 error that is an Error', () => {
+    const e = Object.assign(new Error('bad value "Maria"'), { code: '22P02' });
+    expect(JSON.stringify(scrub(e))).not.toContain('Maria');
+  });
+});
+
+describe('scrub ZodError', () => {
+  const zodLike = () =>
+    Object.assign(new Error('"lopez@example.com" is not valid'), {
+      name: 'ZodError',
+      issues: [
+        { code: 'invalid_type', path: ['email'], message: 'bad lopez@example.com', received: 'lopez@example.com' },
+        { code: 'too_small', path: ['notes', 0, 'body'], message: 'x' },
+      ],
+    });
+
+  it('builds the message from issue codes and paths only', () => {
+    const out = scrub(zodLike());
+    expect(out.name).toBe('ZodError');
+    expect(out.message).toBe(
+      'invalid_type at email; too_small at notes.0.body',
+    );
+    expect(JSON.stringify(out)).not.toContain('lopez');
+  });
+});
