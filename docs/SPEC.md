@@ -506,7 +506,7 @@ ETAs are focused agent hours. "Wall" is elapsed time with the tracks running in 
 - Starting Docker Desktop.
 
 ## 13. README outline (at most one page)
-1. **Live link** and the **demo accounts** (Admin and Viewer, with credentials) and what each can do.
+1. **Live link** and the **demo accounts** (Admin and Viewer, logins on request) and what each can do.
 2. **Component structure and state management:** the layers; RSC reads and Server Actions writes; URL state with nuqs; `useOptimistic`; the shared Zod contracts.
 3. **UI/UX decisions:**
    - Urgency first, and warm colours only for urgency

@@ -25,7 +25,7 @@ A small, lightweight CRM for the intake team of a law firm, deployed so that oth
 
 ## Deliverables
 
-- A live deployment on Vercel that a reviewer can open and use.
+- A live, fully working deployment on Vercel that a reviewer can open and use. Nothing else is looked at without it.
 - A GitHub repository whose history shows the work in meaningful commits, not one squashed commit.
 - A README no longer than a page. It covers how the components are organised and where state lives, why the main UI and UX choices were made, one trade-off plus what would come next given more time, and how AI was used.
 
