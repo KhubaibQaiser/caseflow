@@ -1,8 +1,17 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+} from 'vitest';
 
 import { consoleSink, setLogSink } from '@/lib/logger';
 
+import type { Sdk } from './client';
 import { INGEST_PATH } from './config';
 
 type Client = typeof import('./client');
@@ -17,6 +26,7 @@ function fakeSdk() {
     init: vi.fn(),
     capture: vi.fn((event: string, props: unknown) => {
       captured.push({ event, props, distinctId: state.distinctId });
+      return undefined;
     }),
     captureException: vi.fn(),
     identify: vi.fn((id: string) => {
@@ -30,14 +40,14 @@ function fakeSdk() {
 
 let client: Client;
 let sdk: ReturnType<typeof fakeSdk>;
-let loader: ReturnType<typeof vi.fn>;
+let loader: Mock<() => Promise<Sdk>>;
 
 beforeEach(async () => {
   vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
   vi.resetModules();
   client = await import('./client');
   sdk = fakeSdk();
-  loader = vi.fn(async () => sdk);
+  loader = vi.fn<() => Promise<Sdk>>(async () => sdk);
   client.setSdkLoader(loader);
 });
 
@@ -54,9 +64,9 @@ const sentErrors = () =>
 describe('before the SDK has loaded', () => {
   it('sends an error and an unhandled rejection once it resolves, scrubbed', async () => {
     const leaky = new Error('Jane Doe <jane@example.com> not found');
-    client.reportError(leaky, { operation: 'window.onerror' });
+    client.reportError(leaky, { operation: 'onerror' });
     client.reportError(new TypeError('phone 555-0100'), {
-      operation: 'window.onunhandledrejection',
+      operation: 'onunhandledrejection',
     });
     expect(sdk.captureException).not.toHaveBeenCalled();
 
@@ -73,7 +83,7 @@ describe('before the SDK has loaded', () => {
       /jane|555-0100/i,
     );
     expect(sdk.captureException.mock.calls[0]?.[1]).toMatchObject({
-      operation: 'window.onerror',
+      operation: 'onerror',
     });
   });
 
@@ -134,6 +144,26 @@ describe('identity', () => {
     expect(sdk.identify).toHaveBeenCalledExactlyOnceWith('u1', {
       role: 'viewer',
     });
+  });
+});
+
+describe('session expiry', () => {
+  it('sends session_expired with the identified role, then resets, before or after load', async () => {
+    client.identify('u1', 'viewer');
+    client.sessionExpired();
+    await client.loadSdk();
+    expect(sdk.capture).toHaveBeenCalledExactlyOnceWith('session_expired', {
+      role: 'viewer',
+    });
+    expect(sdk.capture.mock.invocationCallOrder[0]).toBeLessThan(
+      sdk.reset.mock.invocationCallOrder[0] ?? 0,
+    );
+    expect(sdk.state.distinctId).toBeUndefined();
+
+    // The role is forgotten: a second expiry with nobody identified only resets.
+    client.sessionExpired();
+    expect(sdk.capture).toHaveBeenCalledTimes(1);
+    expect(sdk.reset).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -393,7 +423,27 @@ describe('startSdkLoad', () => {
     vi.useFakeTimers();
     client.startSdkLoad();
     expect(loader).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event('load'));
+    expect(loader).not.toHaveBeenCalled();
     await vi.runAllTimersAsync();
     expect(loader).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('routePattern', () => {
+  it('names each param and leaves static segments', async () => {
+    const { routePattern } = await import('./browser-scrub');
+    expect(routePattern('/contacts/abc/edit', { id: 'abc' })).toBe(
+      '/contacts/[id]/edit',
+    );
+    expect(routePattern('/a/b', { missing: ['a', 'b'] })).toBe('/[...missing]');
+    expect(routePattern('/contacts/a%20b', { id: 'a b' })).toBe(
+      '/contacts/[id]',
+    );
+  });
+
+  it('never leaks a value it cannot place', async () => {
+    const { routePattern } = await import('./browser-scrub');
+    expect(routePattern('/contacts/abc', { id: 'zzz' })).toBe('/(unmatched)');
   });
 });

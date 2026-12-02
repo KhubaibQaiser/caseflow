@@ -31,7 +31,10 @@ it('reports an error and an unhandled rejection that happen before the SDK loads
   await import('./instrumentation-client');
 
   window.dispatchEvent(
-    new ErrorEvent('error', { error: new RangeError('Jane Doe'), message: 'x' }),
+    new ErrorEvent('error', {
+      error: new RangeError('Jane Doe'),
+      message: 'x',
+    }),
   );
   const rejection = new Event('unhandledrejection');
   Object.assign(rejection, { reason: new TypeError('jane@example.com') });
@@ -40,9 +43,11 @@ it('reports an error and an unhandled rejection that happen before the SDK loads
 
   await client.loadSdk();
 
-  expect(captureException.mock.calls.map(([e, p]) => [e.name, e.message, p])).toEqual([
-    ['RangeError', 'RangeError', { operation: 'window.onerror' }],
-    ['TypeError', 'TypeError', { operation: 'window.onunhandledrejection' }],
+  expect(
+    captureException.mock.calls.map(([e, p]) => [e.name, e.message, p]),
+  ).toEqual([
+    ['RangeError', 'RangeError', { operation: 'onerror' }],
+    ['TypeError', 'TypeError', { operation: 'onunhandledrejection' }],
   ]);
 });
 

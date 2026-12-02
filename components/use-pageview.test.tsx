@@ -10,21 +10,36 @@ vi.mock('next/navigation', () => ({
   usePathname: () => nav.pathname,
   useParams: () => nav.params,
 }));
-const track = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/analytics/client', () => ({ track }));
 
-import { routePattern, usePageview } from './use-pageview';
+import * as client from '@/lib/analytics/client';
 
-beforeEach(() => {
-  track.mockClear();
+import { usePageview } from './use-pageview';
+
+const capture = vi.fn();
+
+beforeEach(async () => {
+  vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
+  capture.mockClear();
   nav.pathname = '/contacts/abc';
   nav.params = { id: 'abc' };
+  // The real client with a stub SDK: the route pattern is built where the SDK is.
+  client.setSdkLoader(async () => ({
+    init: vi.fn(),
+    capture: (event, props) => {
+      capture(event, props);
+      return undefined;
+    },
+    captureException: vi.fn(),
+    identify: vi.fn(),
+    reset: vi.fn(),
+  }));
+  await client.loadSdk();
 });
 
 describe('usePageview', () => {
-  it('sends the route pattern once on first load', () => {
+  it('sends $pageview with the route pattern once on first load', () => {
     renderHook(() => usePageview());
-    expect(track).toHaveBeenCalledExactlyOnceWith('$pageview', {
+    expect(capture).toHaveBeenCalledExactlyOnceWith('$pageview', {
       route: '/contacts/[id]',
     });
   });
@@ -33,7 +48,7 @@ describe('usePageview', () => {
     const { rerender } = renderHook(() => usePageview());
     rerender();
     rerender();
-    expect(track).toHaveBeenCalledTimes(1);
+    expect(capture).toHaveBeenCalledTimes(1);
   });
 
   it('sends once more per path change', () => {
@@ -44,34 +59,10 @@ describe('usePageview', () => {
     nav.pathname = '/pipeline';
     nav.params = {};
     rerender();
-    expect(track.mock.calls.map((c) => c[1])).toEqual([
+    expect(capture.mock.calls.map((c) => c[1])).toEqual([
       { route: '/contacts/[id]' },
       { route: '/contacts/[id]' },
       { route: '/pipeline' },
     ]);
-  });
-});
-
-describe('routePattern', () => {
-  it('names each param and leaves static segments', () => {
-    expect(routePattern('/contacts/abc/edit', { id: 'abc' })).toBe(
-      '/contacts/[id]/edit',
-    );
-  });
-
-  it('names a catch-all param', () => {
-    expect(routePattern('/a/b', { missing: ['a', 'b'] })).toBe(
-      '/[...missing]',
-    );
-  });
-
-  it('matches an encoded segment', () => {
-    expect(routePattern('/contacts/a%20b', { id: 'a b' })).toBe(
-      '/contacts/[id]',
-    );
-  });
-
-  it('never leaks a value it cannot place', () => {
-    expect(routePattern('/contacts/abc', { id: 'zzz' })).toBe('/(unmatched)');
   });
 });
