@@ -82,7 +82,9 @@ jobs:
           set_env SUPABASE_PUBLISHABLE_KEY "$SUPABASE_PUBLISHABLE_KEY"
           set_env SUPABASE_SECRET_KEY "$SUPABASE_SECRET_KEY" --sensitive
           # Public by design: the browser bundle holds it. Without it reporting is off.
-          set_env NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN "$NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN"
+          # --type config: the CLI refuses a NEXT_PUBLIC_ name that looks like a credential unless the
+          # exposure is explicit, and `vercel pull` only hands the build a Config value, not a Secret.
+          set_env NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN "$NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN" --type config
 
       - run: pnpm dlx "$VERCEL_CLI" pull --yes --environment=production
         env:
