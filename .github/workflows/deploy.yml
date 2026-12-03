@@ -73,6 +73,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ secrets.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           set_env() { printf %s "$2" | pnpm dlx "$VERCEL_CLI" env add "$1" --environment production --force --yes "${@:3}"; }
@@ -80,6 +81,8 @@ jobs:
           set_env AUTH_ENFORCED true
           set_env SUPABASE_PUBLISHABLE_KEY "$SUPABASE_PUBLISHABLE_KEY"
           set_env SUPABASE_SECRET_KEY "$SUPABASE_SECRET_KEY" --sensitive
+          # Public by design: the browser bundle holds it. Without it reporting is off.
+          set_env NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN "$NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN"
 
       - run: pnpm dlx "$VERCEL_CLI" pull --yes --environment=production
         env:
