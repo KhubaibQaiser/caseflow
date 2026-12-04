@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { stubMedia } from '@/tests/stub-media';
 
 import { ContactsView } from './contacts-view';
-import { BusyRegion } from './busy-region';
-import { FACETS, rows, wrapper } from './test-utils';
+import { BusyRegion } from '../busy-region';
+import { FACETS, rows, wrapper } from '../test-utils';
 
 afterEach(() => {
   cleanup(); // unmount before the stubbed matchMedia goes away

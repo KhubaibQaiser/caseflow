@@ -1,6 +1,6 @@
 'use client';
 
-import { ListTransition } from '../list-transition';
+import { ListTransition } from '../../list-transition';
 import { Results } from './results';
 import type { ContactsViewProps } from './results';
 

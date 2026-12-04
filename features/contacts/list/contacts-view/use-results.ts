@@ -5,11 +5,11 @@ import { useRef } from 'react';
 import { useDelayedFlag } from '@/components/use-delayed-flag';
 import { serializeListQuery } from '@/lib/contracts/list-query';
 
-import { useFiltersPanel } from '../filters/use-filters-panel';
-import { useListQuery } from '../use-list-query';
-import { nextSort } from './columns';
-import type { SortKey } from './columns';
-import type { ListRow } from './list-rows';
+import { useFiltersPanel } from '../../filters/use-filters-panel';
+import { useListQuery } from '../../use-list-query';
+import { nextSort } from '../columns';
+import type { SortKey } from '../columns';
+import type { ListRow } from '../list-rows';
 
 /** A screenful: a longer skeleton would only scroll. */
 const SKELETON_ROWS = 12;

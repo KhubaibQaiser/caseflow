@@ -8,20 +8,20 @@ import { Headroom } from '@/components/shell/headroom';
 
 import type { ContactFacets } from '@/lib/contracts/facets';
 
-import { BusyRegion } from './busy-region';
-import { CardsSkeleton } from './cards-skeleton';
-import { ContactCards } from './contact-cards';
-import { ContactsTable } from './contacts-table';
-import { Filtered } from './filtered';
-import { FirstRun } from './first-run';
-import type { ListRow } from './list-rows';
-import { MobileFooter } from './mobile-footer';
-import { Pagination } from './pagination';
-import { Toolbar } from './toolbar';
+import { BusyRegion } from '../busy-region';
+import { CardsSkeleton } from '../cards-skeleton';
+import { ContactCards } from '../contact-cards';
+import { ContactsTable } from '../contacts-table';
+import { Filtered } from '../filtered';
+import { FirstRun } from '../first-run';
+import type { ListRow } from '../list-rows';
+import { MobileFooter } from '../mobile-footer';
+import { Pagination } from '../pagination';
+import { Toolbar } from '../toolbar';
 import { useResults } from './use-results';
 
 // The panel (calendar, date helpers) stays out of first load; it is fetched on hover, focus or first open.
-const loadPanel = () => import('../filters/filters-panel');
+const loadPanel = () => import('../../filters/filters-panel');
 const FiltersPanel = lazy(() =>
   loadPanel().then((m) => ({ default: m.FiltersPanel })),
 );
