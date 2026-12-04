@@ -2,10 +2,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Checkbox } from './choice';
-import { CheckboxGroup } from './choice';
-import { ErrorSummary } from './error-summary';
-import { RadioGroup } from './choice';
+import { Checkbox } from './choice/checkbox';
+import { CheckboxGroup } from './choice/checkbox-group';
+import { ErrorSummary } from './error-summary/error-summary';
+import { RadioGroup } from './choice/radio-group';
 import { Segmented } from './segmented';
 
 const options = [

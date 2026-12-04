@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import UserRound from 'lucide-react/icons/user-round';
 
-import type { SignOut } from '../account-block';
+import type { SignOut } from '../account-block/account-block';
 import { useAccountTab } from './use-account-tab';
 import { useNavItems } from '../nav/use-nav-items';
 

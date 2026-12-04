@@ -2,7 +2,7 @@ import LogOut from 'lucide-react/icons/log-out';
 
 import { Button } from '@/components/ui/button';
 
-import type { SignOut } from './account-block';
+import type { SignOut } from './account-block/account-block';
 
 /** The bordered Sign out button for the mobile Account sheet. */
 export function SignOutForm({

@@ -1,6 +1,6 @@
 'use client';
 
-import { ContactForm } from '@/features/contacts/form/contact-form';
+import { ContactForm } from '@/features/contacts/form/contact-form/contact-form-lazy';
 import type { ContactDetail } from '@/lib/contracts/contact';
 import { fail, ok } from '@/lib/contracts/result';
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { ButtonLink } from '@/components/ui/button-link';
-import { ErrorState } from '@/components/ui/state-shell';
+import { ErrorState } from '@/components/ui/state-shell/error-state';
 import { PageState } from '@/components/ui/page-state';
 
 import type { ReasonClass } from '../../../reason-class';

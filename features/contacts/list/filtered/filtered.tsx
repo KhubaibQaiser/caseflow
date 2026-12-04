@@ -3,7 +3,7 @@
 import SearchX from 'lucide-react/icons/search-x';
 
 import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/state-shell';
+import { EmptyState } from '@/components/ui/state-shell/empty-state';
 
 import { listFrame } from '../frame';
 import { useFiltered } from './use-filtered';

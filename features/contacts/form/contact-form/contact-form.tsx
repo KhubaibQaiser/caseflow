@@ -4,11 +4,11 @@ import { lazy, Suspense } from 'react';
 import { Controller } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
-import { DatePicker } from '@/components/form/date-picker';
+import { DatePicker } from '@/components/form/date-picker/date-picker';
 import { Field } from '@/components/form/field';
-import { ErrorSummary } from '@/components/form/error-summary';
+import { ErrorSummary } from '@/components/form/error-summary/error-summary';
 import { Input } from '@/components/form/input';
-import { PhoneInput } from '@/components/form/phone-input';
+import { PhoneInput } from '@/components/form/phone-input/phone-input';
 import { Segmented } from '@/components/form/segmented';
 import { Textarea } from '@/components/form/textarea';
 import { ErrorText } from '@/components/form/error-text';

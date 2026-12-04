@@ -9,7 +9,7 @@ import { cn } from '@/utils/cn';
 import type { SortDir, SortKey } from '../columns';
 import type { ListRow } from '../list-rows';
 import { SORT_BY_COLUMN, WIDTH, columns } from './table-columns';
-import { TableSkeletonRows } from '../table-skeleton';
+import { TableSkeletonRows } from '../table-skeleton/table-skeleton-rows';
 import { useContactsTable } from './use-contacts-table';
 
 // Waiting shows days, which run opposite to the created date it sorts by.

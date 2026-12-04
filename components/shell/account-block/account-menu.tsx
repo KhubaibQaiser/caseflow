@@ -6,10 +6,10 @@ import LogOut from 'lucide-react/icons/log-out';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { LazyTooltip } from '@/components/ui/tooltip';
+} from '@/components/ui/dropdown-menu/dropdown-menu';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu/dropdown-menu-content';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu/dropdown-menu-item';
+import { LazyTooltip } from '@/components/ui/tooltip/lazy-tooltip';
 
 import { AccountTrigger } from './account-trigger';
 import type { SignOut } from './account-block';

@@ -6,11 +6,11 @@ import type { FocusEvent, ReactElement } from 'react';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { DropdownMenuLabel } from '@/components/ui/dropdown-menu';
-import { StatusPill } from '@/components/ui/pill';
+} from '@/components/ui/dropdown-menu/dropdown-menu';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu/dropdown-menu-content';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu/dropdown-menu-item';
+import { DropdownMenuLabel } from '@/components/ui/dropdown-menu/dropdown-menu-label';
+import { StatusPill } from '@/components/ui/pill/status-pill';
 import { STATUSES, type Status } from '@/lib/contracts/enums';
 
 /** The Radix menu itself, split from MoveMenu so its ~25 kB loads on the first click, not with the page. */

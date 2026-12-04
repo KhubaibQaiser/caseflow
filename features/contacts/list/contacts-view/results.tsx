@@ -4,20 +4,20 @@ import { formatCount } from '@/utils/format-count';
 import { Suspense, lazy } from 'react';
 import type { ReactNode } from 'react';
 
-import { Headroom } from '@/components/shell/headroom';
+import { Headroom } from '@/components/shell/headroom/headroom';
 
 import type { ContactFacets } from '@/lib/contracts/facets';
 
 import { BusyRegion } from '../busy-region';
 import { CardsSkeleton } from '../cards-skeleton';
-import { ContactCards } from '../contact-cards';
-import { ContactsTable } from '../contacts-table';
-import { Filtered } from '../filtered';
+import { ContactCards } from '../contact-cards/contact-cards';
+import { ContactsTable } from '../contacts-table/contacts-table';
+import { Filtered } from '../filtered/filtered';
 import { FirstRun } from '../first-run';
 import type { ListRow } from '../list-rows';
-import { MobileFooter } from '../mobile-footer';
-import { Pagination } from '../pagination';
-import { Toolbar } from '../toolbar';
+import { MobileFooter } from '../mobile-footer/mobile-footer';
+import { Pagination } from '../pagination/pagination';
+import { Toolbar } from '../toolbar/toolbar';
 import { useResults } from './use-results';
 
 // The panel (calendar, date helpers) stays out of first load; it is fetched on hover, focus or first open.

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
-import { ThemeToggle } from '@/components/shell/theme-toggle';
+import { ThemeToggle } from '@/components/shell/theme-toggle/theme-toggle';
 import { signInAction } from '@/features/auth/actions';
-import { LoginForm } from '@/features/auth/login-form';
+import { LoginForm } from '@/features/auth/login-form/login-form';
 
 export const metadata: Metadata = { title: 'Sign in · Caseflow' };
 

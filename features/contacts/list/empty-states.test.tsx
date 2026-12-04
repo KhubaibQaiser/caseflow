@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Filtered } from './filtered';
+import { Filtered } from './filtered/filtered';
 import { FirstRun } from './first-run';
 import { NewContactLink } from './new-contact-link';
 import { VIEWER, wrapper } from './test-utils';

@@ -5,7 +5,7 @@ import Inbox from 'lucide-react/icons/inbox';
 
 import { Button } from '@/components/ui/button';
 import { footerBar } from '@/components/shell/footer-bar';
-import { EmptyState } from '@/components/ui/state-shell';
+import { EmptyState } from '@/components/ui/state-shell/empty-state';
 import type { ContactRow } from '@/lib/contracts/contact';
 import { STATUS_LABEL } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
@@ -16,9 +16,9 @@ import { cn } from '@/utils/cn';
 import { useDelayedFlag } from '@/components/use-delayed-flag';
 
 import { CardSkeleton } from '../card-skeleton';
-import { DraggableCard } from '../board-drag';
+import { DraggableCard } from '../board-drag/draggable-card';
 import { PAGE_SIZE } from '../rows';
-import { SortControl } from '../sort-control';
+import { SortControl } from '../sort-control/sort-control';
 import { useColumnLoadMore } from './use-column-load-more';
 import type { PipelineRow } from '../rows';
 

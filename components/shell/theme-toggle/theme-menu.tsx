@@ -6,11 +6,11 @@ import {
   DropdownMenu,
   DropdownMenuRadioGroup,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
-import { DropdownMenuLabel } from '@/components/ui/dropdown-menu';
-import { DropdownMenuRadioItem } from '@/components/ui/dropdown-menu';
-import { LazyTooltip } from '@/components/ui/tooltip';
+} from '@/components/ui/dropdown-menu/dropdown-menu';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu/dropdown-menu-content';
+import { DropdownMenuLabel } from '@/components/ui/dropdown-menu/dropdown-menu-label';
+import { DropdownMenuRadioItem } from '@/components/ui/dropdown-menu/dropdown-menu-radio-item';
+import { LazyTooltip } from '@/components/ui/tooltip/lazy-tooltip';
 import { ThemeSchema, themeAttr, themeCookie } from '@/lib/theme';
 import { type Theme } from '@/lib/theme-label';
 

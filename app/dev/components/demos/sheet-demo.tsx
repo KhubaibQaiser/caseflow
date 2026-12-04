@@ -1,7 +1,11 @@
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/form/choice';
-import { CheckboxGroup } from '@/components/form/choice';
-import { Dialog, DialogClose, DialogTrigger } from '@/components/ui/dialog';
+import { Checkbox } from '@/components/form/choice/checkbox';
+import { CheckboxGroup } from '@/components/form/choice/checkbox-group';
+import {
+  Dialog,
+  DialogClose,
+  DialogTrigger,
+} from '@/components/ui/dialog/dialog';
 import { Sheet } from '@/components/ui/sheet';
 
 export function SheetDemo() {

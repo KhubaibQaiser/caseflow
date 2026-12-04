@@ -3,7 +3,7 @@
 import { Suspense, lazy, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { UrgencyPill } from '@/components/ui/pill';
+import { UrgencyPill } from '@/components/ui/pill/urgency-pill';
 import type { ContactRow } from '@/lib/contracts/contact';
 import type { Result } from '@/lib/contracts/result';
 
@@ -12,7 +12,7 @@ import { Panel } from '../panel';
 import { useFollowUpCard } from './use-follow-up-card';
 
 // The calendar (react-day-picker) is a third of the route's JS and only a click away from needed.
-const load = () => import('@/components/form/date-picker');
+const load = () => import('@/components/form/date-picker/date-picker');
 const DatePicker = lazy(() => load().then((m) => ({ default: m.DatePicker })));
 
 type FollowUpCardProps = {

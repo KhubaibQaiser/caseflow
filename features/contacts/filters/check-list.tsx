@@ -1,6 +1,6 @@
 'use client';
 
-import { Checkbox } from '@/components/form/choice';
+import { Checkbox } from '@/components/form/choice/checkbox';
 
 import type { FilterDraft, FilterDraftState } from './use-filter-draft';
 import { useCheckList } from './use-check-list';

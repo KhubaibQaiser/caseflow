@@ -13,7 +13,7 @@ import { countActiveFilterGroups, toFilters } from '@/lib/contracts/list-query';
 
 import type { FiltersPanelState } from '../../filters/use-filters-panel';
 import { FilterChips } from './filter-chips';
-import { QuickViews } from '../quick-views';
+import { QuickViews } from '../quick-views/quick-views';
 import { sortLabel } from '../columns';
 import { SortButton } from './sort-button';
 import { useToolbarSearch } from './use-toolbar-search';

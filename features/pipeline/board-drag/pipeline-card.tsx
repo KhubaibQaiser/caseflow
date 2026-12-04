@@ -3,13 +3,13 @@ import { memo } from 'react';
 import type { ReactNode } from 'react';
 
 import { PhoneLink } from '@/components/ui/phone-link';
-import { UrgencyPill } from '@/components/ui/pill';
+import { UrgencyPill } from '@/components/ui/pill/urgency-pill';
 import { MATTER_TYPE_LABEL } from '@/lib/contracts/enums';
 import type { ContactRow } from '@/lib/contracts/contact';
 import type { Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
 
-import { MoveMenu } from '../../contacts/detail/move-menu';
+import { MoveMenu } from '../../contacts/detail/move-menu/move-menu';
 import { followUpOf } from '../rows';
 import type { PipelineRow } from '../rows';
 

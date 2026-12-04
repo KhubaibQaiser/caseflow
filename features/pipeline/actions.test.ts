@@ -4,7 +4,7 @@ import type { ContactRow } from '@/lib/contracts/contact';
 import { ROLE_PERMISSIONS } from '@/lib/contracts/permissions';
 
 const getPipelineColumn = vi.fn();
-vi.mock('@/lib/data', () => ({
+vi.mock('@/lib/data/supabase', () => ({
   getPipelineColumn: (...a: unknown[]) => getPipelineColumn(...a),
 }));
 vi.mock('@/lib/dates/server', () => ({

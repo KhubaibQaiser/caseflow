@@ -7,10 +7,10 @@ import type { Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
 import type { RichDoc } from '@/lib/contracts/rich-text-core';
 
-import { ContactHeader } from '../contact-header';
-import { DetailsList } from '../details-list';
-import { FollowUpCard } from '../follow-up-card';
-import { Notes } from '../notes';
+import { ContactHeader } from '../contact-header/contact-header';
+import { DetailsList } from '../details-list/details-list';
+import { FollowUpCard } from '../follow-up-card/follow-up-card';
+import { Notes } from '../notes/notes';
 import { useContactDetail } from './use-contact-detail';
 
 type ContactDetailViewProps = {

@@ -5,9 +5,9 @@ import { useId, useState } from 'react';
 import type { Ref } from 'react';
 import Link2 from 'lucide-react/icons/link-2';
 
-import { LazyTooltip } from '@/components/ui/tooltip';
+import { LazyTooltip } from '@/components/ui/tooltip/lazy-tooltip';
 
-import { LinkForm } from './link-form';
+import { LinkForm } from './link-form/link-form';
 import { TOOLS } from './note-editor-tools';
 import { useNoteEditor } from './use-note-editor';
 import type { NoteDraft, NoteEditorHandle } from './use-note-editor';

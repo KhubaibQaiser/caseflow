@@ -4,7 +4,7 @@ import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { ErrorText } from '@/components/form/error-text';
 import { Field } from '@/components/form/field';
-import { ErrorSummary } from '@/components/form/error-summary';
+import { ErrorSummary } from '@/components/form/error-summary/error-summary';
 import { Input } from '@/components/form/input';
 import { Segmented } from '@/components/form/segmented';
 import { Textarea } from '@/components/form/textarea';

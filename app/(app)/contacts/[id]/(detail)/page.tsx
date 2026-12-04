@@ -2,15 +2,15 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
-import { Breadcrumb } from '@/components/shell/page-header';
+import { Breadcrumb } from '@/components/shell/page-header/breadcrumb';
 import {
   addNoteAction,
   moveContactAction,
   rescheduleAction,
 } from '@/features/contacts/actions';
 import { Timeline } from '@/features/contacts/detail/timeline';
-import { ContactDetailView } from '@/features/contacts/detail/contact-detail';
-import { getContact } from '@/lib/data';
+import { ContactDetailView } from '@/features/contacts/detail/contact-detail/contact-detail';
+import { getContact } from '@/lib/data/supabase';
 import { todayIn } from '@/lib/dates/date-only';
 import { getRequestTimeZone } from '@/lib/dates/server';
 import { formatPhone } from '@/lib/phone';

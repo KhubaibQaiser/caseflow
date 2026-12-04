@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { DatePicker } from '@/components/form/date-picker';
+import { DatePicker } from '@/components/form/date-picker/date-picker';
 import { toast } from '@/components/ui/toaster';
 import { toDateOnly } from '@/lib/dates/date-only';
 import { formatDateShort } from '@/lib/dates/labels';

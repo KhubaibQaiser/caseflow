@@ -1,4 +1,4 @@
-import { stickyTop } from '@/components/shell/page-header';
+import { stickyTop } from '@/components/shell/page-header/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /** Heading row of the loading screens; `titleWidth` is the heading's Tailwind width. */

@@ -1,4 +1,4 @@
-import { stickyTop } from '@/components/shell/page-header';
+import { stickyTop } from '@/components/shell/page-header/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { FieldSkeleton } from '../../../components/form/field-skeleton';

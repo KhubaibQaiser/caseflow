@@ -4,10 +4,10 @@ import {
   DropdownMenu,
   DropdownMenuRadioGroup,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
-import { DropdownMenuLabel } from '@/components/ui/dropdown-menu';
-import { DropdownMenuRadioItem } from '@/components/ui/dropdown-menu';
+} from '@/components/ui/dropdown-menu/dropdown-menu';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu/dropdown-menu-content';
+import { DropdownMenuLabel } from '@/components/ui/dropdown-menu/dropdown-menu-label';
+import { DropdownMenuRadioItem } from '@/components/ui/dropdown-menu/dropdown-menu-radio-item';
 import { STATUS_LABEL } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
 import {

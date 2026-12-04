@@ -1,8 +1,8 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogClose } from '@/components/ui/dialog';
-import { DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogClose } from '@/components/ui/dialog/dialog';
+import { DialogContent } from '@/components/ui/dialog/dialog-content';
 
 // Loaded on demand: most saves never open it.
 export function DiscardDialog({

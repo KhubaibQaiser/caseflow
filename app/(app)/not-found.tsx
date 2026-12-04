@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import RouteOff from 'lucide-react/icons/route-off';
 
 import { ButtonLink } from '@/components/ui/button-link';
-import { EmptyState } from '@/components/ui/state-shell';
+import { EmptyState } from '@/components/ui/state-shell/empty-state';
 import { PageState } from '@/components/ui/page-state';
 
 import { RequestedPath } from './requested-path';

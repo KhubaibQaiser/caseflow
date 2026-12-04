@@ -12,7 +12,7 @@ vi.mock('next/headers', () => ({
 }));
 let tz = 'UTC';
 vi.mock('@/lib/dates/server', () => ({ getRequestTimeZone: async () => tz }));
-vi.mock('@/lib/data', () => ({
+vi.mock('@/lib/data/supabase', () => ({
   getPipelineColumn: async () => ({ rows: [], matching: 0 }),
   getContactFacets: async () => FACETS,
 }));

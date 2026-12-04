@@ -2,10 +2,10 @@ import { redirect } from 'next/navigation';
 
 import { MobileTopBar } from '@/components/shell/mobile-top-bar';
 import { Sidebar } from '@/components/shell/sidebar';
-import { ThemeToggle } from '@/components/shell/theme-toggle';
-import { TabBar } from '@/components/shell/tab-bar';
+import { ThemeToggle } from '@/components/shell/theme-toggle/theme-toggle';
+import { TabBar } from '@/components/shell/tab-bar/tab-bar';
 import { AnalyticsIdentity } from '@/components/shell/analytics-identity';
-import { TimezoneSync } from '@/components/shell/timezone-sync';
+import { TimezoneSync } from '@/components/shell/timezone-sync/timezone-sync';
 import { NoAccessState } from '@/components/shell/no-access-state';
 import { signOutAction as signOut } from '@/features/auth/actions';
 import { expiredSignInUrl } from '@/lib/auth/sign-in-url';

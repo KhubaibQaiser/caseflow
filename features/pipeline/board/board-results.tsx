@@ -4,15 +4,15 @@ import { formatCount } from '@/utils/format-count';
 import { Suspense, lazy } from 'react';
 
 import { STATUSES } from '@/lib/contracts/enums';
-import { Headroom } from '@/components/shell/headroom';
+import { Headroom } from '@/components/shell/headroom/headroom';
 
-import { Filtered } from '../../contacts/list/filtered';
+import { Filtered } from '../../contacts/list/filtered/filtered';
 import { FirstRun } from '../../contacts/list/first-run';
 import { BusyRegion } from '../../contacts/list/busy-region';
-import { Toolbar } from '../../contacts/list/toolbar';
-import { BoardDrag } from '../board-drag';
+import { Toolbar } from '../../contacts/list/toolbar/toolbar';
+import { BoardDrag } from '../board-drag/board-drag';
 import type { BoardProps } from './board-props';
-import { DroppableColumn } from '../column';
+import { DroppableColumn } from '../column/droppable-column';
 import { MobileTabs } from './mobile-tabs';
 import { emptyReason } from './empty-reason';
 import { hasMore } from '../rows';

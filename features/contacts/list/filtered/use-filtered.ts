@@ -2,7 +2,7 @@
 
 import { useListQuery } from '../../use-list-query';
 import { CLEAR_ALL, activeFilters } from '../active-filters';
-import { SEARCH_ID } from '../toolbar';
+import { SEARCH_ID } from '../toolbar/toolbar';
 
 /** What the filtered-out list says about the query, and the way back from it. */
 export function useFiltered() {

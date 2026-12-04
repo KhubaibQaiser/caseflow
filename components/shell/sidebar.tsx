@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 
-import { LazyTooltip } from '@/components/ui/tooltip';
+import { LazyTooltip } from '@/components/ui/tooltip/lazy-tooltip';
 
-import { AccountBlock } from './account-block';
-import type { SignOut } from './account-block';
+import { AccountBlock } from './account-block/account-block';
+import type { SignOut } from './account-block/account-block';
 import { BrandMark } from './brand-mark';
 import { useNavItems } from './nav/use-nav-items';
 

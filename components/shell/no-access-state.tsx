@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ErrorState } from '@/components/ui/state-shell';
+import { ErrorState } from '@/components/ui/state-shell/error-state';
 import { PageState } from '@/components/ui/page-state';
 
 /**

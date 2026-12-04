@@ -1,7 +1,7 @@
 import UserRoundX from 'lucide-react/icons/user-round-x';
 
 import { ButtonLink } from '@/components/ui/button-link';
-import { EmptyState } from '@/components/ui/state-shell';
+import { EmptyState } from '@/components/ui/state-shell/empty-state';
 import { PageState } from '@/components/ui/page-state';
 
 const TITLE = 'Contact not found · Caseflow';
