@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 
 import { initials } from '@/utils/initials';
 
-import { useAccountViewer } from './use-account-viewer';
+import { useAccountViewer } from '../use-account-viewer';
 
 /** The menu trigger, and its stand-in while the menu code loads. */
 export function AccountTrigger(props: ComponentProps<'button'>) {
