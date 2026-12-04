@@ -4,11 +4,11 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import UserRound from 'lucide-react/icons/user-round';
 
-import type { SignOut } from './account-block';
+import type { SignOut } from '../account-block';
 import { useAccountTab } from './use-account-tab';
-import { useNavItems } from './use-nav-items';
+import { useNavItems } from '../use-nav-items';
 
-const AccountSheet = dynamic(() => import('./account-sheet'), { ssr: false });
+const AccountSheet = dynamic(() => import('../account-sheet'), { ssr: false });
 
 const TAB =
   'text-ink-2 aria-[current=page]:text-accent forced-colors:aria-[current=page]:bg-forced-selected forced-colors:aria-[current=page]:text-forced-on-selected forced-colors:aria-[current=page]:forced-color-adjust-none flex flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 border-0 bg-transparent text-xs font-semibold no-underline';
