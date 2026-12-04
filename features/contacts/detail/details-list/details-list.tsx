@@ -7,7 +7,7 @@ import {
 import { telHref } from '@/utils/tel-href';
 
 import { DetailsRow } from './details-row';
-import { Panel } from './panel';
+import { Panel } from '../panel';
 
 const link = 'text-accent underline-offset-3 hover:underline wrap-anywhere';
 
