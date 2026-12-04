@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { CheckboxGroup } from '@/components/ui/checkbox-group';
+import { Checkbox } from '@/components/form/choice';
+import { CheckboxGroup } from '@/components/form/choice';
 import { Dialog, DialogClose, DialogTrigger } from '@/components/ui/dialog';
 import { Sheet } from '@/components/ui/sheet';
 

@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { RadioGroup } from './radio-group';
-import { Segmented } from '../form/segmented';
+import { RadioGroup } from './choice';
+import { Segmented } from './segmented';
 
 const options = [
   { value: 'lead', label: 'Lead' },

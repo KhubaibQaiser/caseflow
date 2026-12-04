@@ -2,11 +2,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Checkbox } from './checkbox';
-import { CheckboxGroup } from './checkbox-group';
-import { ErrorSummary } from './error-summary';
-import { RadioGroup } from './radio-group';
-import { Segmented } from '../form/segmented';
+import { Checkbox } from './choice';
+import { CheckboxGroup } from './choice';
+import { ErrorSummary } from '../ui/error-summary';
+import { RadioGroup } from './choice';
+import { Segmented } from './segmented';
 
 const options = [
   { value: 'lead', label: 'Lead' },

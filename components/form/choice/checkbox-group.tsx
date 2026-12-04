@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { ErrorText, groupErrorProps } from '../form/error-text';
+import { ErrorText, groupErrorProps } from '../error-text';
 
 type CheckboxGroupProps = {
   id: string;

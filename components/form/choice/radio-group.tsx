@@ -4,7 +4,7 @@ import type { ChangeEvent, FocusEvent } from 'react';
 
 import { optionMark, optionRow } from './checkbox';
 import { legendClass } from './checkbox-group';
-import { ErrorText, groupErrorProps } from '../form/error-text';
+import { ErrorText, groupErrorProps } from '../error-text';
 
 type Option = { value: string; label: string; disabled?: boolean };
 

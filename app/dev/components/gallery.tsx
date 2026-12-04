@@ -9,8 +9,8 @@ import Search from 'lucide-react/icons/search';
 import Users from 'lucide-react/icons/users';
 
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { CheckboxGroup } from '@/components/ui/checkbox-group';
+import { Checkbox } from '@/components/form/choice';
+import { CheckboxGroup } from '@/components/form/choice';
 import { Chip } from '@/components/ui/chip';
 import {
   DropdownMenu,
@@ -24,7 +24,7 @@ import { Field } from '@/components/form/field';
 import { Input } from '@/components/form/input';
 import { StatusPill } from '@/components/ui/pill';
 import { UrgencyPill } from '@/components/ui/pill';
-import { RadioGroup } from '@/components/ui/radio-group';
+import { RadioGroup } from '@/components/form/choice';
 import { Segmented } from '@/components/form/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/form/textarea';

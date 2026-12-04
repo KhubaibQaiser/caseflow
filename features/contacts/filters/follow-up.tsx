@@ -1,7 +1,7 @@
 import { formatCount } from '@/utils/format-count';
 import { cn } from '@/utils/cn';
 
-import { optionMark, optionRow } from '@/components/ui/checkbox';
+import { optionMark, optionRow } from '@/components/form/choice';
 import { FOLLOW_UP_LABEL } from '@/lib/contracts/enums';
 import type { ContactFacets } from '@/lib/contracts/facets';
 
