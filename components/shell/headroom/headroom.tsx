@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/utils/cn';
 
-import { headroomLayout } from './headroom-layout';
+import { headroomLayout } from '../headroom-layout';
 import { useHeadroomBar } from './use-headroom-bar';
 
 /**

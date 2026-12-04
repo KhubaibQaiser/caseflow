@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { RefObject } from 'react';
 
-import { MEDIA_REDUCED_MOTION, MEDIA_WIDE } from '../media';
+import { MEDIA_REDUCED_MOTION, MEDIA_WIDE } from '../../media';
 
 export type HeadroomState = { hidden: boolean; peak: number; lastY: number };
 
