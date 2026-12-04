@@ -16,10 +16,13 @@ import { useNotes } from './use-notes';
 
 // Tiptap is large and the composer is not needed for first paint, so it loads after hydration.
 // The placeholder holds the editor's height, so nothing shifts when it lands.
-const NoteEditor = dynamic(() => import('../note-editor'), {
-  ssr: false,
-  loading: () => <div aria-hidden className="h-28.25" />,
-});
+const NoteEditor = dynamic(
+  () => import('../note-editor').then((m) => m.NoteEditor),
+  {
+    ssr: false,
+    loading: () => <div aria-hidden className="h-28.25" />,
+  },
+);
 
 /** Newest first. The composer is for roles with notes.write; everyone else reads. */
 export function Notes({

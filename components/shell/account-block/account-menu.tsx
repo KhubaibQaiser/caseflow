@@ -16,7 +16,7 @@ import type { SignOut } from './account-block';
 import { useAccountViewer } from '../use-account-viewer';
 
 /** Radix menu + floating-ui: loaded lazily by AccountBlock, so it stays out of every page's first load. */
-export default function AccountMenu({
+export function AccountMenu({
   signOut,
   defaultOpen = false,
 }: {

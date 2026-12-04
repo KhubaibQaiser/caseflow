@@ -10,7 +10,9 @@ import { SortButton } from './sort-button';
 
 /** Starts loading the menu code; the stand-in calls it on hover and focus. */
 const preloadSortMenu = () => import('./sort-menu');
-const SortMenu = lazy(preloadSortMenu);
+const SortMenu = lazy(() =>
+  preloadSortMenu().then((m) => ({ default: m.SortMenu })),
+);
 
 /** A column's sort button and menu. A click before the menu's code arrives opens it as soon as it mounts. */
 export function SortControl({

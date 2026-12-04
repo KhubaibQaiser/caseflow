@@ -10,7 +10,9 @@ export type SignOut = () => Promise<void>;
 
 /** Radix menu + floating-ui load on first hover, focus or click; the stand-in trigger shows until then. */
 const preloadAccountMenu = () => import('./account-menu');
-const AccountMenu = lazy(preloadAccountMenu);
+const AccountMenu = lazy(() =>
+  preloadAccountMenu().then((m) => ({ default: m.AccountMenu })),
+);
 
 /**
  * Sidebar footer: one menu trigger. From lg it is a "Name · Role" row; on the rail it is

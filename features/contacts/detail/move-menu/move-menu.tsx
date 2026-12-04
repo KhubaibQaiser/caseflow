@@ -9,7 +9,7 @@ import type { Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
 import { logger } from '@/lib/logger';
 
-type Popup = typeof import('./move-menu-popup').default;
+type Popup = typeof import('./move-menu-popup').MoveMenuPopup;
 const load = () => import('./move-menu-popup');
 
 type MoveMenuProps = {
@@ -68,7 +68,7 @@ export function MoveMenu({
   function open(kind: 'pointer' | 'keyboard') {
     setOpened(kind);
     load().then(
-      (m) => setPopup({ C: m.default }),
+      (m) => setPopup({ C: m.MoveMenuPopup }),
       // Back to the plain trigger; the next click imports again.
       () => setOpened(null),
     );

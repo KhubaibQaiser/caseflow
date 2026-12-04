@@ -5,7 +5,7 @@ import { Dialog, DialogClose } from '@/components/ui/dialog';
 import { DialogContent } from '@/components/ui/dialog';
 
 // Loaded on demand: most saves never open it.
-export default function DiscardDialog({
+export function DiscardDialog({
   onDiscard,
   onClose,
 }: {

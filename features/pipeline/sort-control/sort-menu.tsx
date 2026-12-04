@@ -21,7 +21,7 @@ import { PipelineSortSchema } from '@/lib/contracts/pipeline-sort-schema';
 import { SortButton } from './sort-button';
 
 /** Radix menu + floating-ui: loaded lazily by SortControl, so it stays out of first load. */
-export default function SortMenu({
+export function SortMenu({
   status,
   sort,
   onChange,

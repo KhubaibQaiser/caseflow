@@ -33,7 +33,7 @@ type NoteEditorProps = {
 };
 
 /** The note composer: a small formatting toolbar over a contenteditable. Loaded on demand (Tiptap is large). */
-export default function NoteEditor({
+export function NoteEditor({
   label,
   placeholder,
   describedBy,

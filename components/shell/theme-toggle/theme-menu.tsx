@@ -26,7 +26,7 @@ function apply(theme: Theme) {
 }
 
 /** Radix menu + floating-ui: loaded lazily by ThemeToggle, so it stays out of every page's first load. */
-export default function ThemeMenu({
+export function ThemeMenu({
   theme,
   label,
   className,

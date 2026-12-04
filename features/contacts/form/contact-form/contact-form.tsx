@@ -32,7 +32,9 @@ import { useContactForm } from './use-contact-form';
 import { useContactLeave } from './use-contact-leave';
 import { useContactSave } from './use-contact-save';
 
-const DiscardDialog = lazy(() => import('./discard-dialog'));
+const DiscardDialog = lazy(() =>
+  import('./discard-dialog').then((m) => ({ default: m.DiscardDialog })),
+);
 
 type Props = {
   mode: 'create' | 'edit';
