@@ -768,7 +768,7 @@ it('viewer sees no New contact button', () => {})
 
 **Files:**
 - Create: `features/contacts/form/{contact-form.tsx,conflict-banner.tsx,use-unsaved-guard.ts}`, `app/(app)/contacts/new/page.tsx`, `app/(app)/contacts/[id]/edit/{page,loading}.tsx` (the loading file is a skeleton shaped like the form)
-- Test: `features/contacts/form/contact-form.test.tsx`
+- Test: `features/contacts/form/contact-form/contact-form.test.tsx`
 
 **Interfaces:**
 - **Consumes:** `makeContactInputSchema` (T2), `todayIn` (T3), `Field`, `ErrorSummary`, `DatePicker`, `Segmented` (T11–T12), and `createContactAction` / `updateContactAction` (T10, as props).

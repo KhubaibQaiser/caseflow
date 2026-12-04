@@ -228,7 +228,7 @@ Postgres triggers stamp `created_by`, `created_at`, `updated_by` and `updated_at
 
 ## Contact form (T17)
 
-- `features/contacts/form/contact-form.tsx` serves `/contacts/new` and `/contacts/[id]/edit`, imported through `contact-form-lazy.tsx`. The pages pass the T10 actions in as props (`updateContactAction.bind(null, id)`).
+- `features/contacts/form/contact-form/contact-form.tsx` serves `/contacts/new` and `/contacts/[id]/edit`, imported through `contact-form-lazy.tsx`. The pages pass the T10 actions in as props (`updateContactAction.bind(null, id)`).
 - The form is loaded with `next/dynamic` and `ssr: false`: RHF, zod and the calendar stay out of the route's first load (183 to 184 kB gzipped, budget 250 kB), and nothing server-rendered can be submitted natively before hydration. A form-shaped skeleton fills the gap.
 - Validation: blur after first touch, everything on submit. The error summary shows the errors of the last failed submit while they stay unfixed and takes focus on every failed attempt (RHF's own focus-first-error is off). Email and phone share one error under the pair.
 - Save: a ref guard makes a double-click send one request. `updatedAt` goes back to the action verbatim. A failed or thrown save keeps the input and offers Retry.

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 
-import { Banner } from '../../../components/form/banner';
+import { Banner } from '../../../../components/form/banner';
 
 export function ConflictBanner({
   busy,

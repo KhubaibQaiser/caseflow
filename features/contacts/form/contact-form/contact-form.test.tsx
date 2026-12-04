@@ -25,7 +25,7 @@ vi.mock('@/components/ui/toaster', () => ({
   toast: { success: (m: string) => success(m) },
 }));
 
-import { ContactForm } from './contact-form';
+import { ContactFormBody } from './contact-form';
 
 const logs = captureLogs();
 
@@ -56,7 +56,7 @@ type Submit = (
 function renderForm(onSubmit: Submit, mode: 'create' | 'edit' = 'create') {
   const props =
     mode === 'edit' ? { mode, initial, today: TODAY } : { mode, today: TODAY };
-  return render(<ContactForm {...props} onSubmit={onSubmit} />);
+  return render(<ContactFormBody {...props} onSubmit={onSubmit} />);
 }
 
 beforeEach(() => {
@@ -250,7 +250,7 @@ describe('ContactForm', () => {
 
     // The refresh lands: the page re-renders with the newer contact.
     view.rerender(
-      <ContactForm
+      <ContactFormBody
         mode="edit"
         today={TODAY}
         onSubmit={onSubmit}
@@ -328,7 +328,7 @@ describe('ContactForm', () => {
     render(
       <>
         <Link href="/contacts">Contacts</Link>
-        <ContactForm
+        <ContactFormBody
           mode="edit"
           initial={initial}
           today={TODAY}
@@ -368,7 +368,7 @@ describe('ContactForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save contact' }));
     await screen.findByRole('button', { name: 'Reload latest' });
     view.rerender(
-      <ContactForm
+      <ContactFormBody
         mode="edit"
         today={TODAY}
         onSubmit={onSubmit}
@@ -396,7 +396,7 @@ describe('ContactForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save contact' }));
     await screen.findByRole('button', { name: 'Reload latest' });
     view.rerender(
-      <ContactForm
+      <ContactFormBody
         mode="edit"
         today={TODAY}
         onSubmit={onSubmit}

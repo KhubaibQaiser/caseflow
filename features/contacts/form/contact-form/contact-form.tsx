@@ -26,8 +26,8 @@ import {
 import { ConflictBanner } from './conflict-banner';
 import { SaveFailedBanner } from './save-failed-banner';
 import type { SubmitContact } from './contact-form-values';
-import { Legend } from '../../../components/form/legend';
-import { NativeSelect } from '../../../components/form/native-select';
+import { Legend } from '../../../../components/form/legend';
+import { NativeSelect } from '../../../../components/form/native-select';
 import { useContactForm } from './use-contact-form';
 import { useContactLeave } from './use-contact-leave';
 import { useContactSave } from './use-contact-save';
@@ -45,7 +45,7 @@ type Props = {
 const fieldset =
   'rounded-surface border-line bg-surface m-0 flex min-w-0 flex-col gap-3 border px-4 pt-3 pb-4';
 
-export function ContactForm({ mode, initial, today, onSubmit }: Props) {
+export function ContactFormBody({ mode, initial, today, onSubmit }: Props) {
   const {
     form,
     stamp,
