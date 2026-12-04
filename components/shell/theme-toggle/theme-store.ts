@@ -1,4 +1,4 @@
-import { MEDIA_DARK } from '../../media';
+import { MEDIA_DARK } from '@/lib/media';
 import { readMedia, subscribeMedia } from '@/hooks/use-media-query';
 import type { Theme } from '@/lib/theme-label';
 

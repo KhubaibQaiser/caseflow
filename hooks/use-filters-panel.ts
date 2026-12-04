@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import type { RefObject } from 'react';
 
-import { MEDIA_DESKTOP } from '@/components/media';
+import { MEDIA_DESKTOP } from '@/lib/media';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { FILTERS_OPEN_COOKIE, cookieString } from '@/lib/cookie';
 

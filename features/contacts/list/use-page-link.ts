@@ -2,7 +2,7 @@
 
 import type { MouseEvent } from 'react';
 
-import { MEDIA_WIDE } from '@/components/media';
+import { MEDIA_WIDE } from '@/lib/media';
 import { serializeListQuery } from '@/lib/contracts/list-query';
 
 import { useListQuery } from '@/hooks/use-list-query';
