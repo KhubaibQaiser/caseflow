@@ -198,9 +198,9 @@ export const QUEUE_LIMIT = 50;
   - `identify('u1','admin')`, then `reset()`, then `track(...)`: the event after reset carries no `u1` (Review focus 5).
   - SDK init options: `api_host === INGEST_PATH`, autocapture off, session recording off, `person_profiles: 'identified_only'`, a `before_send` that applies `scrub`.
   - `usePageview` on `/contacts/abc` with params `{ id: 'abc' }` sends `$pageview` with `route: '/contacts/[id]'`, once on first load and once per path change, and nothing when only the query string changes. The pattern is rebuilt from `usePathname()` and `useParams()` by replacing each param value with its name in brackets. `onRouterTransitionStart` is not used: in 16.4.6 it receives the destination URL only, and it does not fire on first load.
-  - the identity hook sends `session_expired` with the role, then `reset()`, when `components/use-session-expired.ts` reports expiry.
+  - the identity hook sends `session_expired` with the role, then `reset()`, when `hooks/use-session-expired.ts` reports expiry.
 - [ ] **Step 2:** Run. Expected: FAIL.
-- [ ] **Step 3:** Implement. The SDK loads with `import('posthog-js')` after the `load` event or first idle callback. `use-analytics-identity.ts` calls `identify` when the viewer is known and `reset` on sign-out and on session expiry (`components/use-session-expired.ts` is where expiry is seen).
+- [ ] **Step 3:** Implement. The SDK loads with `import('posthog-js')` after the `load` event or first idle callback. `use-analytics-identity.ts` calls `identify` when the viewer is known and `reset` on sign-out and on session expiry (`hooks/use-session-expired.ts` is where expiry is seen).
 - [ ] **Step 4:** Gate plus `pnpm build && pnpm size`. Expected: PASS, no route's first-load size up by more than 1 kB.
 
 ### Task 6: Server-side events

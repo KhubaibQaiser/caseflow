@@ -1040,7 +1040,7 @@ Everything in this plan's Global Constraints applies. In addition:
 1. **A click on a card, its phone link or its Move button** must do what it does today (open the contact, call, open the menu), never start a drag. Test: T18c e2e "a click still opens the contact and the Move menu still opens".
 2. **Two drags in quick succession, or a drag right after a menu move,** must leave the card in the last column it was dropped on, with correct counts after a reload. Test: T18c e2e "two quick drags end in the second column after a reload".
 3. **A 120-character name** must truncate in the dragged copy, which is no wider than the card it came from. Test: T18c e2e "a 120-character name stays inside the dragged copy".
-4. **Crossing 768px** (resizing a window, rotating a tablet) must turn dragging on or off without a reload. Tests: unit "useMediaQuery follows matchMedia changes" (`components/use-media-query.test.tsx`) and e2e "after resizing below 768px, cards don't drag".
+4. **Crossing 768px** (resizing a window, rotating a tablet) must turn dragging on or off without a reload. Tests: unit "useMediaQuery follows matchMedia changes" (`hooks/use-media-query.test.tsx`) and e2e "after resizing below 768px, cards don't drag".
 5. **Tab or Escape during a keyboard drag** must cancel it and leave the card where it was. Test: T18d e2e "Escape and Tab cancel a keyboard drag".
 
 ### Task 18b: Drag-and-drop mockup (approval gate)
@@ -1262,7 +1262,7 @@ Split in two by Khubaib on 2026-11-28. Part 1 shipped the feature with its docs 
 
 **As built (T18c and T18d).** The code differs from the interfaces above in five places. The first four are in PR #68's description, the fifth in PR #73's, and all are in DECISIONS row 41:
 - `DraggableCard` renders the plain `PipelineCard` unless dragging is on, and a new `DragCard` holds `useDraggable`. There is no `disabled: !enabled`: dnd-kit's Accessibility plugin marks every registered card as a button, disabled ones too.
-- The width query is `(min-width: 48rem)`, Tailwind's `md`, not `768px`. Since PR #86 the names in this task's steps have moved: `useMedia` is `useMediaQuery` in `components/use-media-query.ts`, and `WIDE_BOARD` and `REDUCED_MOTION` are `MEDIA_WIDE` and `MEDIA_REDUCED_MOTION` in `components/media.ts`.
+- The width query is `(min-width: 48rem)`, Tailwind's `md`, not `768px`. Since PR #86 the names in this task's steps have moved: `useMedia` is `useMediaQuery` in `hooks/use-media-query.ts`, and `WIDE_BOARD` and `REDUCED_MOTION` are `MEDIA_WIDE` and `MEDIA_REDUCED_MOTION` in `components/media.ts`.
 - `PointerSensor` gets `preventActivation: (event) => blocksDrag(event.target)`, because dnd-kit won't start a drag on a link and the card's name link covers the card.
 - `dragAnnouncer()` in `drag-announcements.ts` skips the first report of the card over its own column, so "Picked up…" is read. `useBoardDrag` owns the grid ref and returns it.
 - A card's dnd-kit id is `dragId(row)`, `{status}:{id}`, not the contact id, and a drop moves `source.data.row.id` (PR #73). After a keyboard drop dnd-kit focuses whatever is registered under the dragged id. With the contact id that was the moved card's Drag button, so focus hopped a second time.
