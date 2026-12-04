@@ -20,8 +20,8 @@ import type {
 } from '@/lib/contracts/pipeline-sort';
 import type { Result } from '@/lib/contracts/result';
 
-import { appendRows, applyMove } from './rows';
-import type { Columns, PipelineRow } from './rows';
+import { appendRows, applyMove } from '../rows';
+import type { Columns, PipelineRow } from '../rows';
 
 const URGENCY: PipelineSorts = {
   lead: 'urgency',

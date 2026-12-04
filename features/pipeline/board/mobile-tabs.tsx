@@ -9,8 +9,8 @@ import type {
   PipelineSort,
 } from '@/lib/contracts/pipeline-sort';
 
-import type { Columns } from './rows';
-import { SortControl } from './sort-control';
+import type { Columns } from '../rows';
+import { SortControl } from '../sort-control';
 
 /** Below 768px the board shows one column at a time; the counts keep the other two in view. */
 export function MobileTabs({

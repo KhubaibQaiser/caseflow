@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { board } from './test-utils';
+import { board } from '../test-utils';
 import { MobileTabs } from './mobile-tabs';
 
 const urgency = {

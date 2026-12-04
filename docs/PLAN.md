@@ -119,7 +119,7 @@ features/contacts/list/{toolbar,quick-views,filter-chips,contacts-table,contact-
 features/contacts/filters/{filters-panel.tsx,use-filter-draft.ts}
 features/contacts/detail/{contact-header,follow-up-card,details-list,notes,timeline,move-menu}.tsx
 features/contacts/form/{contact-form.tsx,conflict-banner.tsx,use-unsaved-guard.ts}
-features/pipeline/{board,column,pipeline-card,mobile-tabs}.tsx, features/pipeline/use-board-moves.ts
+features/pipeline/{board,column,pipeline-card,mobile-tabs}.tsx, features/pipeline/board/use-board-moves.ts
 components/ui/{button,input,textarea,field,checkbox,radio-group,segmented,pill,chip,skeleton,empty-state,error-state,dialog,sheet,popover,dropdown-menu,tooltip,date-picker,toaster}.tsx
 components/shell/{sidebar,tab-bar,account-block,page-header,timezone-sync,forbidden-state}.tsx
 supabase/config.toml, supabase/migrations/2026111601_rbac.sql … 2026111605_queries.sql
@@ -798,8 +798,8 @@ it('viewer sees no New contact button', () => {})
 ### Task 18: Pipeline board
 
 **Files:**
-- Create: `features/pipeline/{board,column,pipeline-card,mobile-tabs}.tsx`, `features/pipeline/use-board-moves.ts`, `app/(app)/pipeline/{page,loading,error}.tsx`
-- Test: `features/pipeline/use-board-moves.test.tsx`, `features/pipeline/column.test.tsx`
+- Create: `features/pipeline/{board,column,pipeline-card,mobile-tabs}.tsx`, `features/pipeline/board/use-board-moves.ts`, `app/(app)/pipeline/{page,loading,error}.tsx`
+- Test: `features/pipeline/board/use-board-moves.test.tsx`, `features/pipeline/column.test.tsx`
 
 **Interfaces:**
 - **Consumes:** `getPipelineColumn`, `getContactFacets` (T4), `MoveMenu` (T16), `FiltersPanel` with `hideStatus` (T15), `moveContactAction` (T10, as a prop).
@@ -1028,7 +1028,7 @@ Needs ADR-0011 accepted by Khubaib. Read it first. Spec: §7.5, §8.9, §8.14.
 Everything in this plan's Global Constraints applies. In addition:
 - **Versions.** `@dnd-kit/react` and `@dnd-kit/dom` are exactly `0.5.3` in `package.json`, with no `^`.
 - **Dependencies.** Khubaib adds them. The dependency guard blocks agents.
-- **Structure ratchet.** `features/pipeline/board.tsx` and `features/pipeline/column.tsx` gain no logic hooks, because `scripts/frontend-structure-baseline.json` may only shrink. dnd-kit hooks go in the new files below.
+- **Structure ratchet.** `features/pipeline/board/board.tsx` and `features/pipeline/column.tsx` gain no logic hooks, because `scripts/frontend-structure-baseline.json` may only shrink. dnd-kit hooks go in the new files below.
 - **Styling.** Tokens and native Tailwind steps only. State styling uses `data-[…]:` variants on `data-drop-target` and `data-dragging` (DECISIONS row 36). The highlight and the dimming are the approved mock's, and the highlight is not colour alone.
 - **Bundle.** `/pipeline` first-load JS ≤ 250 kB gzipped (`pnpm size`). It was 200.4 kB before this work.
 - **Accessibility.** Targets are at least 24px, focus is visible, and the Move menu stays on every card at every width.
@@ -1071,7 +1071,7 @@ Done 2026-11-28 (PR #67). Khubaib approved the recommended options, and DECISION
 **Files:**
 - Modify: `package.json`, `pnpm-lock.yaml`
 - Create: `features/pipeline/use-board-drag.ts`, `features/pipeline/drag-enabled.ts`, `features/pipeline/board-drag.tsx`, `features/pipeline/draggable-card.tsx`, `features/pipeline/droppable-column.tsx`
-- Modify: `features/pipeline/pipeline-card.tsx`, `features/pipeline/column.tsx`, `features/pipeline/board.tsx`
+- Modify: `features/pipeline/pipeline-card.tsx`, `features/pipeline/column.tsx`, `features/pipeline/board/board.tsx`
 - Test: `features/pipeline/use-board-drag.test.ts`, `features/pipeline/pipeline-card.test.tsx`, `features/pipeline/column.test.tsx`, `tests/e2e/pipeline-drag.spec.ts`
 
 **Interfaces:**

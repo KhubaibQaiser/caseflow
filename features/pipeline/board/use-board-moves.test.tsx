@@ -9,7 +9,7 @@ import type { ContactRow } from '@/lib/contracts/contact';
 
 import { captureLogs } from '@/tests/log-sink';
 
-import { board, pipelineRow } from './test-utils';
+import { board, pipelineRow } from '../test-utils';
 import { useBoardMoves } from './use-board-moves';
 
 vi.mock('@/components/ui/toaster', () => ({

@@ -18,8 +18,8 @@ vi.mock('@/components/ui/toaster', () => ({
 }));
 
 import { Board } from './board';
-import { pipelineRow } from './test-utils';
-import type { Columns } from './rows';
+import { pipelineRow } from '../test-utils';
+import type { Columns } from '../rows';
 
 beforeEach(() => {
   vi.clearAllMocks();

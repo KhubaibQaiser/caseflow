@@ -5,8 +5,8 @@ import type { ContactRow } from '@/lib/contracts/contact';
 import type { Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
 
-import { columnOf } from './rows';
-import type { Columns } from './rows';
+import { columnOf } from '../rows';
+import type { Columns } from '../rows';
 
 /**
  * `move` that hands the keyboard on. A card that leaves takes the keyboard's place with it: focus its

@@ -6,20 +6,20 @@ import { Suspense, lazy } from 'react';
 import { STATUSES } from '@/lib/contracts/enums';
 import { Headroom } from '@/components/shell/headroom';
 
-import { Filtered } from '../contacts/list/filtered';
-import { FirstRun } from '../contacts/list/first-run';
-import { BusyRegion } from '../contacts/list/busy-region';
-import { Toolbar } from '../contacts/list/toolbar';
-import { BoardDrag } from './board-drag';
+import { Filtered } from '../../contacts/list/filtered';
+import { FirstRun } from '../../contacts/list/first-run';
+import { BusyRegion } from '../../contacts/list/busy-region';
+import { Toolbar } from '../../contacts/list/toolbar';
+import { BoardDrag } from '../board-drag';
 import type { BoardProps } from './board-props';
-import { DroppableColumn } from './droppable-column';
+import { DroppableColumn } from '../droppable-column';
 import { MobileTabs } from './mobile-tabs';
 import { emptyReason } from './empty-reason';
-import { hasMore } from './rows';
+import { hasMore } from '../rows';
 import { useBoardResults } from './use-board-results';
 
 // Same as the list: the panel's code waits for hover, focus or the first open.
-const loadPanel = () => import('../contacts/filters/filters-panel');
+const loadPanel = () => import('../../contacts/filters/filters-panel');
 const FiltersPanel = lazy(() =>
   loadPanel().then((m) => ({ default: m.FiltersPanel })),
 );

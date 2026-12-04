@@ -26,8 +26,8 @@ vi.mock('@/components/ui/pill', async (original) => ({
 }));
 
 import { Board } from './board';
-import { pipelineRow } from './test-utils';
-import type { Columns, PipelineRow } from './rows';
+import { pipelineRow } from '../test-utils';
+import type { Columns, PipelineRow } from '../rows';
 
 const card = (id: string, status: PipelineRow['status']) =>
   pipelineRow(id, status, {

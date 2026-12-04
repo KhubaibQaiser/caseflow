@@ -10,7 +10,7 @@ import type {
 } from '@/lib/contracts/pipeline-sort';
 import type { Result } from '@/lib/contracts/result';
 
-import type { ColumnData, Columns } from './rows';
+import type { ColumnData, Columns } from '../rows';
 
 export type BoardProps = {
   columns: Columns;
