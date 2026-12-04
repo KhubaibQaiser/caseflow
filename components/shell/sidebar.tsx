@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 
-import { LazyTooltip } from '@/components/ui/lazy-tooltip';
+import { LazyTooltip } from '@/components/ui/tooltip';
 
 import { AccountBlock } from './account-block';
 import type { SignOut } from './account-block';

@@ -6,7 +6,7 @@ import LoaderCircle from 'lucide-react/icons/loader-circle';
 
 import { cn } from '@/utils/cn';
 
-import { LazyTooltip } from './lazy-tooltip';
+import { LazyTooltip } from './tooltip';
 
 type ButtonProps = ComponentProps<'button'> & {
   variant: 'primary' | 'ghost' | 'link';

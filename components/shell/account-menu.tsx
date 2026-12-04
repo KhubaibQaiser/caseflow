@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { DropdownMenuContent } from '@/components/ui/dropdown-menu-content';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu-item';
-import { LazyTooltip } from '@/components/ui/lazy-tooltip';
+import { LazyTooltip } from '@/components/ui/tooltip';
 
 import { AccountTrigger } from './account-trigger';
 import type { SignOut } from './account-block';

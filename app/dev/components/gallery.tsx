@@ -29,7 +29,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toaster';
-import { Tooltip } from '@/components/ui/tooltip';
+import { LazyTooltip } from '@/components/ui/tooltip';
 import { STATUS_OPTIONS } from './demos/status-options';
 import { VIEWER_REASON } from './demos/viewer-reason';
 import { Section } from './demos/section';
@@ -305,7 +305,7 @@ export function Gallery() {
           </span>
         </Row>
         <Row label="Tooltip">
-          <Tooltip content="Pipeline">
+          <LazyTooltip content="Pipeline">
             <a
               href="#pipeline"
               aria-label="Pipeline"
@@ -313,7 +313,7 @@ export function Gallery() {
             >
               <Columns3 aria-hidden className="size-4" />
             </a>
-          </Tooltip>
+          </LazyTooltip>
           <span className="text-ink-2 text-xs">Icon rail label on tablet.</span>
         </Row>
         <Row label="Dialog">

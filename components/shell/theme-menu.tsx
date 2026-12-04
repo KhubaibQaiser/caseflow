@@ -10,7 +10,7 @@ import {
 import { DropdownMenuContent } from '@/components/ui/dropdown-menu-content';
 import { DropdownMenuLabel } from '@/components/ui/dropdown-menu-label';
 import { DropdownMenuRadioItem } from '@/components/ui/dropdown-menu-radio-item';
-import { LazyTooltip } from '@/components/ui/lazy-tooltip';
+import { LazyTooltip } from '@/components/ui/tooltip';
 import { ThemeSchema, themeAttr, themeCookie } from '@/lib/theme';
 import { type Theme } from '@/lib/theme-label';
 

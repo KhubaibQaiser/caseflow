@@ -5,7 +5,7 @@ import { useId, useState } from 'react';
 import type { Ref } from 'react';
 import Link2 from 'lucide-react/icons/link-2';
 
-import { Tooltip } from '@/components/ui/tooltip';
+import { LazyTooltip } from '@/components/ui/tooltip';
 
 import { LinkForm } from './link-form';
 import { TOOLS } from './note-editor-tools';
@@ -83,7 +83,7 @@ export default function NoteEditor({
         className="border-line-soft flex flex-wrap items-center gap-0.5 border-b px-1.5 py-1 max-md:gap-1"
       >
         {TOOLS.map((t, i) => (
-          <Tooltip key={t.name} content={`${t.label} (${t.shortcut})`}>
+          <LazyTooltip key={t.name} content={`${t.label} (${t.shortcut})`}>
             <button
               type="button"
               aria-label={t.label}
@@ -99,9 +99,9 @@ export default function NoteEditor({
             >
               <t.icon aria-hidden className="size-4" />
             </button>
-          </Tooltip>
+          </LazyTooltip>
         ))}
-        <Tooltip content="Link (Ctrl or Cmd+K)">
+        <LazyTooltip content="Link (Ctrl or Cmd+K)">
           <button
             type="button"
             aria-label="Link"
@@ -117,7 +117,7 @@ export default function NoteEditor({
           >
             <Link2 aria-hidden className="size-4" />
           </button>
-        </Tooltip>
+        </LazyTooltip>
       </div>
       {linkOpen && (
         <LinkForm
