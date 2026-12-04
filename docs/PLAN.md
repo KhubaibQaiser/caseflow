@@ -741,7 +741,7 @@ it('viewer sees no New contact button', () => {})
 
 **Files:**
 - Create: `features/contacts/detail/{contact-header,follow-up-card,details-list,notes,timeline,move-menu}.tsx`, `app/(app)/contacts/[id]/{page,loading,error,not-found}.tsx`
-- Test: `features/contacts/detail/notes.test.tsx`, `features/contacts/detail/move-menu/move-menu.test.tsx`
+- Test: `features/contacts/detail/notes/notes.test.tsx`, `features/contacts/detail/move-menu/move-menu.test.tsx`
 
 **Interfaces:**
 - **Consumes:** `getContact` (T4), the action signatures from T10 (passed as props: `onMove`, `onReschedule`, `onAddNote`), `<Can>` and `usePermission` (T13).

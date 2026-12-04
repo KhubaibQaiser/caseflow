@@ -7,8 +7,8 @@ import type { Note } from '@/lib/contracts/contact';
 import type { Result } from '@/lib/contracts/result';
 import { NOTE_MAX_CHARS, type RichDoc } from '@/lib/contracts/rich-text-core';
 
-import { attemptWrite } from './action-result';
-import type { NoteDraft, NoteEditorHandle } from './note-editor';
+import { attemptWrite } from '../action-result';
+import type { NoteDraft, NoteEditorHandle } from '../note-editor';
 
 const COUNTER_FROM = Math.floor(NOTE_MAX_CHARS * 0.8) + 1;
 const DRAFT_KEY = 'caseflowNoteDraft';

@@ -11,12 +11,12 @@ import type { Result } from '@/lib/contracts/result';
 import { NOTE_MAX_CHARS, type RichDoc } from '@/lib/contracts/rich-text-core';
 
 import { NoteItem } from './note-item';
-import { Panel } from './panel';
+import { Panel } from '../panel';
 import { useNotes } from './use-notes';
 
 // Tiptap is large and the composer is not needed for first paint, so it loads after hydration.
 // The placeholder holds the editor's height, so nothing shifts when it lands.
-const NoteEditor = dynamic(() => import('./note-editor'), {
+const NoteEditor = dynamic(() => import('../note-editor'), {
   ssr: false,
   loading: () => <div aria-hidden className="h-28.25" />,
 });

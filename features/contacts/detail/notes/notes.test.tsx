@@ -9,7 +9,7 @@ import { docFromText } from '@/lib/contracts/rich-text';
 import { captureLogs } from '@/tests/log-sink';
 
 import { Notes } from './notes';
-import { note, renderAs } from './test-utils';
+import { note, renderAs } from '../test-utils';
 
 const logs = captureLogs();
 const push = vi.fn();
