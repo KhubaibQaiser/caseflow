@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { stubMedia } from '@/tests/stub-media';
 
 import { Pagination, pageItems } from './pagination';
-import { wrapper } from './test-utils';
+import { wrapper } from '../test-utils';
 
 describe('pageItems', () => {
   it('always shows the first and last page with gaps as ellipses', () => {
