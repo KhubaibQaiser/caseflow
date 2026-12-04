@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/utils/cn';
 
-import { COLUMN_WIDTH } from './columns';
+import { COLUMN_WIDTH } from '../columns';
 import { TableSkeletonRows } from './table-skeleton-rows';
 
 const COLUMNS = Object.values(COLUMN_WIDTH);
