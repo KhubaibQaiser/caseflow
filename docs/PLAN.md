@@ -666,7 +666,7 @@ Every component uses tokens only and is shown in `/dev/components` with every st
 
 **Files:**
 - Create: `features/contacts/url-state.ts`, `features/contacts/list/{toolbar,quick-views,filter-chips,contacts-table,contact-cards,pagination,sort-menu,empty-states}.tsx`, `app/(app)/contacts/(list)/{page,loading,error}.tsx`
-- Test: `features/contacts/list/contacts-table.test.tsx`, `features/contacts/list/toolbar.test.tsx`
+- Test: `features/contacts/list/contacts-table.test.tsx`, `features/contacts/list/toolbar/toolbar.test.tsx`
 
 **Interfaces:**
 - **Consumes:** `listQueryParsers`, `loadListQuery`, `clampPage`, `countActiveFilterGroups` (T2); `followUpView`, `formatDateShort`, `waitingLabel` (T3); `searchContacts`, `getContactFacets` (T4); the primitives (T11–T12).

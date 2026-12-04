@@ -9,7 +9,7 @@ import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
 import { DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { DropdownMenuRadioItem } from '@/components/ui/dropdown-menu';
 
-import { SORT_OPTIONS } from './columns';
+import { SORT_OPTIONS } from '../columns';
 import { SortButton } from './sort-button';
 import { useSortMenu } from './use-sort-menu';
 

@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 
 import { Button } from '@/components/ui/button';
 
-import type { sortLabel } from './columns';
+import type { sortLabel } from '../columns';
 
 /** The Sort menu's trigger, and its stand-in while the menu code loads. */
 export function SortButton({
