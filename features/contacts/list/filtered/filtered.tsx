@@ -5,7 +5,7 @@ import SearchX from 'lucide-react/icons/search-x';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/state-shell';
 
-import { listFrame } from './frame';
+import { listFrame } from '../frame';
 import { useFiltered } from './use-filtered';
 
 export function Filtered() {
