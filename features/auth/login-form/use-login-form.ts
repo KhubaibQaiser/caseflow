@@ -13,7 +13,7 @@ import { clearReturn, hasReturn } from '@/lib/auth/return-marker';
 import { SignInSchema } from '@/lib/contracts/auth';
 import { zodFieldErrors, type Result } from '@/lib/contracts/result';
 
-import { safeNext } from './safe-next';
+import { safeNext } from '../safe-next';
 
 const subscribe = () => () => {};
 const browserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;

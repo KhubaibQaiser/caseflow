@@ -826,8 +826,8 @@ it('viewer sees no New contact button', () => {})
 ### Task 19: Login page
 
 **Files:**
-- Create: `features/auth/login-form.tsx`, `app/(auth)/login/page.tsx`
-- Test: `features/auth/login-form.test.tsx`
+- Create: `features/auth/login-form/login-form.tsx`, `app/(auth)/login/page.tsx`
+- Test: `features/auth/login-form/login-form.test.tsx`
 
 **Interfaces:**
 - **Consumes:** `signInAction` (T10; a stub action returning fixtures until T22a), `SignInSchema` (T2).
