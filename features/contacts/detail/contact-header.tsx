@@ -6,7 +6,7 @@ import Phone from 'lucide-react/icons/phone';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
 import { PageHeading } from '@/components/ui/page-heading';
-import { StatusPill } from '@/components/ui/status-pill';
+import { StatusPill } from '@/components/ui/pill';
 import type { ContactRow } from '@/lib/contracts/contact';
 import { MATTER_TYPE_LABEL, type Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';

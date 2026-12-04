@@ -3,7 +3,7 @@ import { memo } from 'react';
 import type { ReactNode } from 'react';
 
 import { PhoneLink } from '@/components/ui/phone-link';
-import { UrgencyPill } from '@/components/ui/urgency-pill';
+import { UrgencyPill } from '@/components/ui/pill';
 import { MATTER_TYPE_LABEL } from '@/lib/contracts/enums';
 import type { ContactRow } from '@/lib/contracts/contact';
 import type { Status } from '@/lib/contracts/enums';

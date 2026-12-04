@@ -6,8 +6,8 @@ import {
 import Link from 'next/link';
 
 import { PhoneLink } from '@/components/ui/phone-link';
-import { StatusPill } from '@/components/ui/status-pill';
-import { UrgencyPill } from '@/components/ui/urgency-pill';
+import { StatusPill } from '@/components/ui/pill';
+import { UrgencyPill } from '@/components/ui/pill';
 
 import { COLUMN_WIDTH, matterLabel, sourceLabel } from './columns';
 import type { SortKey } from './columns';

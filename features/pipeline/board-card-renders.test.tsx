@@ -17,8 +17,8 @@ vi.mock('@/components/ui/toaster', () => ({
 
 // Each card's follow-up text is unique to it, so the pill's renders count its card's.
 const renders = new Map<string, number>();
-vi.mock('@/components/ui/urgency-pill', async (original) => ({
-  ...(await original<typeof import('@/components/ui/urgency-pill')>()),
+vi.mock('@/components/ui/pill', async (original) => ({
+  ...(await original<typeof import('@/components/ui/pill')>()),
   UrgencyPill: ({ text }: { text: string }) => {
     renders.set(text, (renders.get(text) ?? 0) + 1);
     return <span>{text}</span>;

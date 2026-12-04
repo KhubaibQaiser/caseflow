@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { memo } from 'react';
 
 import { PhoneLink } from '@/components/ui/phone-link';
-import { StatusPill } from '@/components/ui/status-pill';
-import { UrgencyPill } from '@/components/ui/urgency-pill';
+import { StatusPill } from '@/components/ui/pill';
+import { UrgencyPill } from '@/components/ui/pill';
 
 import { matterLabel } from './columns';
 import type { ListRow } from './list-rows';

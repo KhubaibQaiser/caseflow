@@ -10,7 +10,7 @@ import {
 import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { DropdownMenuLabel } from '@/components/ui/dropdown-menu';
-import { StatusPill } from '@/components/ui/status-pill';
+import { StatusPill } from '@/components/ui/pill';
 import { STATUSES, type Status } from '@/lib/contracts/enums';
 
 /** The Radix menu itself, split from MoveMenu so its ~25 kB loads on the first click, not with the page. */
