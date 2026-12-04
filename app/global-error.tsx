@@ -5,7 +5,7 @@ import { Figtree } from 'next/font/google';
 import './globals.css';
 
 import { Button } from '@/components/ui/button';
-import { ErrorState } from '@/components/ui/error-state';
+import { ErrorState } from '@/components/ui/state-shell';
 import { PageState } from '@/components/ui/page-state';
 import { useLogError } from '@/components/use-log-error';
 

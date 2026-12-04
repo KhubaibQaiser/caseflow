@@ -3,7 +3,7 @@
 import { Suspense, lazy } from 'react';
 
 import { PageHeader } from '@/components/shell/page-header';
-import { ErrorState } from '@/components/ui/error-state';
+import { ErrorState } from '@/components/ui/state-shell';
 import { listFrame } from '@/features/contacts/list/frame';
 import { NewContactLink } from '@/features/contacts/list/new-contact-link';
 import { ResetOnNavigate } from '@/features/contacts/list/reset-on-navigate';

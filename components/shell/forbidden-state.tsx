@@ -1,7 +1,7 @@
 import Lock from 'lucide-react/icons/lock';
 
 import { ButtonLink } from '@/components/ui/button-link';
-import { EmptyState } from '@/components/ui/empty-state';
+import { EmptyState } from '@/components/ui/state-shell';
 import { PageState } from '@/components/ui/page-state';
 
 /** The whole page, for a Viewer who reached a write screen. Rendered by the server, not hidden by the UI. */

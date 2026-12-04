@@ -18,8 +18,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { EmptyState } from '@/components/ui/empty-state';
-import { ErrorState } from '@/components/ui/error-state';
+import { EmptyState } from '@/components/ui/state-shell';
+import { ErrorState } from '@/components/ui/state-shell';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { StatusPill } from '@/components/ui/status-pill';

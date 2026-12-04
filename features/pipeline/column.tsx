@@ -5,7 +5,7 @@ import Inbox from 'lucide-react/icons/inbox';
 
 import { Button } from '@/components/ui/button';
 import { footerBar } from '@/components/shell/footer-bar';
-import { EmptyState } from '@/components/ui/empty-state';
+import { EmptyState } from '@/components/ui/state-shell';
 import type { ContactRow } from '@/lib/contracts/contact';
 import { STATUS_LABEL } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';

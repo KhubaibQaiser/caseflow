@@ -2,7 +2,7 @@
 
 import UsersRound from 'lucide-react/icons/users-round';
 
-import { EmptyState } from '@/components/ui/empty-state';
+import { EmptyState } from '@/components/ui/state-shell';
 import { Can } from '@/lib/auth/permissions-context';
 
 import { listFrame } from './frame';

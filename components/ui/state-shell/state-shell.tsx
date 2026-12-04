@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react/types';
 
 import { cn } from '@/utils/cn';
 
-import { PageHeading } from './page-heading';
+import { PageHeading } from '../page-heading';
 
 type StateShellProps = {
   icon: LucideIcon;

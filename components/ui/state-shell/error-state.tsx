@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import CircleAlert from 'lucide-react/icons/circle-alert';
 
-import { Button } from './button';
+import { Button } from '../button';
 import { StateShell } from './state-shell';
 
 type ErrorStateProps = {
