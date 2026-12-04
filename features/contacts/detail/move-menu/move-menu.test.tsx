@@ -6,7 +6,7 @@ import type { ContactRow } from '@/lib/contracts/contact';
 import { ok, type Result } from '@/lib/contracts/result';
 
 import { MoveMenu } from './move-menu';
-import { contact } from './test-utils';
+import { contact } from '../test-utils';
 
 const trigger = () => screen.getByRole('button', { name: /Move to/ });
 
