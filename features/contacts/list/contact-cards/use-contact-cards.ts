@@ -3,7 +3,7 @@ import { useCallback, useRef } from 'react';
 
 import { useDocumentTop } from '@/components/use-document-top';
 
-import type { ListRow } from './list-rows';
+import type { ListRow } from '../list-rows';
 
 /** The height a card is assumed to have until it is measured: about 72px, with its padding and divider. */
 const CARD_HEIGHT = 72;

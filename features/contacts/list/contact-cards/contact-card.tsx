@@ -5,8 +5,8 @@ import { PhoneLink } from '@/components/ui/phone-link';
 import { StatusPill } from '@/components/ui/pill';
 import { UrgencyPill } from '@/components/ui/pill';
 
-import { matterLabel } from './columns';
-import type { ListRow } from './list-rows';
+import { matterLabel } from '../columns';
+import type { ListRow } from '../list-rows';
 
 /** One contact on the phone card list: the name and urgency, then matter, status and phone. */
 export const ContactCard = memo(function ContactCard({

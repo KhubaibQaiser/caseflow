@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ContactCards } from './contact-cards';
-import { row, rows } from './test-utils';
+import { row, rows } from '../test-utils';
 
 // The mobile list scrolls with the window, so the tests drive window.scrollY and fire the scroll event.
 const CARD = 72;

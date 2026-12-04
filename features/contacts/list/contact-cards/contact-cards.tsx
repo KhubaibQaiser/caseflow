@@ -3,7 +3,7 @@
 import { cn } from '@/utils/cn';
 
 import { ContactCard } from './contact-card';
-import type { ListRow } from './list-rows';
+import type { ListRow } from '../list-rows';
 import { useContactCards } from './use-contact-cards';
 
 type ContactCardsProps = {
