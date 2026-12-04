@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Checkbox } from './choice';
 import { CheckboxGroup } from './choice';
-import { ErrorSummary } from '../ui/error-summary';
+import { ErrorSummary } from './error-summary';
 import { RadioGroup } from './choice';
 import { Segmented } from './segmented';
 
