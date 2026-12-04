@@ -4,7 +4,7 @@ import { lazy, Suspense } from 'react';
 import { Controller } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
-import { DatePicker } from '@/components/ui/date-picker';
+import { DatePicker } from '@/components/form/date-picker';
 import { Field } from '@/components/form/field';
 import { ErrorSummary } from '@/components/ui/error-summary';
 import { Input } from '@/components/form/input';

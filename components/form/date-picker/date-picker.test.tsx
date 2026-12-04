@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { Button } from './button';
+import { Button } from '../../ui/button';
 import { DatePicker } from './date-picker';
 
 // UTC+14: a toISOString() conversion would land on the previous day here.

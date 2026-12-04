@@ -597,7 +597,7 @@ Every component uses tokens only and is shown in `/dev/components` with every st
 
 **Files:**
 - Create: `components/ui/{dialog,sheet,popover,dropdown-menu,tooltip,date-picker,toaster}.tsx`
-- Test: `components/ui/date-picker.test.tsx`, `components/ui/dropdown-menu/dropdown-menu.test.tsx`
+- Test: `components/form/date-picker/date-picker.test.tsx`, `components/ui/dropdown-menu/dropdown-menu.test.tsx`
 
 **Interfaces (produces):**
 - Thin styled wrappers over `@radix-ui/react-{dialog,popover,dropdown-menu,tooltip}`, animated with CSS `data-state` keyframes (150–200ms, ease-out) and disabled under `prefers-reduced-motion`.

@@ -1,4 +1,4 @@
-import { DatePicker } from '@/components/ui/date-picker';
+import { DatePicker } from '@/components/form/date-picker';
 import { Field } from '@/components/form/field';
 
 export function DateRange({

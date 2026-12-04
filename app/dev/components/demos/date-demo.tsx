@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { DatePicker } from '@/components/ui/date-picker';
+import { DatePicker } from '@/components/form/date-picker';
 import { Field } from '@/components/form/field';
 import { toDateOnly } from '@/lib/dates/date-only';
 
