@@ -11,9 +11,9 @@ import type { ContactRow } from '@/lib/contracts/contact';
 import { MATTER_TYPE_LABEL, type Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
 
-import { VIEWER_EDIT_REASON } from '../reasons';
+import { VIEWER_EDIT_REASON } from '../../reasons';
 import { telHref } from '@/utils/tel-href';
-import { MoveMenu } from './move-menu';
+import { MoveMenu } from '../move-menu';
 import { useContactHeader } from './use-contact-header';
 
 type ContactHeaderProps = {
