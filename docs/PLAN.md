@@ -1070,9 +1070,9 @@ Done 2026-11-28 (PR #67). Khubaib approved the recommended options, and DECISION
 
 **Files:**
 - Modify: `package.json`, `pnpm-lock.yaml`
-- Create: `features/pipeline/use-board-drag.ts`, `features/pipeline/drag-enabled.ts`, `features/pipeline/board-drag.tsx`, `features/pipeline/draggable-card.tsx`, `features/pipeline/column/droppable-column.tsx`
-- Modify: `features/pipeline/pipeline-card.tsx`, `features/pipeline/column/column.tsx`, `features/pipeline/board/board.tsx`
-- Test: `features/pipeline/use-board-drag.test.ts`, `features/pipeline/pipeline-card.test.tsx`, `features/pipeline/column/column.test.tsx`, `tests/e2e/pipeline-drag.spec.ts`
+- Create: `features/pipeline/board-drag/use-board-drag.ts`, `features/pipeline/board-drag/drag-enabled.ts`, `features/pipeline/board-drag/board-drag.tsx`, `features/pipeline/board-drag/draggable-card.tsx`, `features/pipeline/column/droppable-column.tsx`
+- Modify: `features/pipeline/board-drag/pipeline-card.tsx`, `features/pipeline/column/column.tsx`, `features/pipeline/board/board.tsx`
+- Test: `features/pipeline/board-drag/use-board-drag.test.ts`, `features/pipeline/board-drag/pipeline-card.test.tsx`, `features/pipeline/column/column.test.tsx`, `tests/e2e/pipeline-drag.spec.ts`
 
 **Interfaces:**
 - **Consumes:**
@@ -1110,7 +1110,7 @@ Done 2026-11-28 (PR #67). Khubaib approved the recommended options, and DECISION
 - [x] **Step 2: Write the failing unit tests.**
 
 ```ts
-// features/pipeline/use-board-drag.test.ts
+// features/pipeline/board-drag/use-board-drag.test.ts
 test('dropStatus moves only to another column, and never on cancel', () => {
   expect(dropStatus('lead', 'active', false)).toBe('active');
   expect(dropStatus('lead', 'lead', false)).toBeNull();
@@ -1136,7 +1136,7 @@ test('useMedia follows matchMedia changes', () => {
   act(() => { matches = true; onChange(); });
   expect(result.current).toBe(true);
 });
-// features/pipeline/pipeline-card.test.tsx
+// features/pipeline/board-drag/pipeline-card.test.tsx
 test('a dragged card is marked so it can dim in place', () => {
   render(<ul><PipelineCard row={row} onMove={vi.fn()} dragging /></ul>);
   expect(screen.getByRole('listitem')).toHaveAttribute('data-dragging');
@@ -1189,9 +1189,9 @@ async function dragCard(page: Page, name: string, to: 'Lead' | 'Active' | 'Close
 ### Task 18d: Keyboard drag with announcements
 
 **Files:**
-- Create: `features/pipeline/drag-handle.tsx`, `features/pipeline/drag-announcements.ts`
-- Modify: `features/pipeline/use-board-drag.ts`, `features/pipeline/board-drag.tsx`, `features/pipeline/draggable-card.tsx`
-- Test: `features/pipeline/drag-announcements.test.ts`, `features/pipeline/use-board-drag.test.ts`, `features/pipeline/drag-handle.test.tsx`, `tests/e2e/pipeline-drag.spec.ts`
+- Create: `features/pipeline/board-drag/drag-handle.tsx`, `features/pipeline/board-drag/drag-announcements.ts`
+- Modify: `features/pipeline/board-drag/use-board-drag.ts`, `features/pipeline/board-drag/board-drag.tsx`, `features/pipeline/board-drag/draggable-card.tsx`
+- Test: `features/pipeline/board-drag/drag-announcements.test.ts`, `features/pipeline/board-drag/use-board-drag.test.ts`, `features/pipeline/board-drag/drag-handle.test.tsx`, `tests/e2e/pipeline-drag.spec.ts`
 
 **Interfaces:**
 - **Consumes:** T18c's `useBoardDrag`, `CardData`, `asStatus`, `DragEnabled`, `BoardDrag` and `DraggableCard`, plus `data-drop-column` on each column `section`.
@@ -1217,7 +1217,7 @@ async function dragCard(page: Page, name: string, to: 'Lead' | 'Active' | 'Close
 - [x] **Step 1: Write the failing unit tests.**
 
 ```ts
-// features/pipeline/drag-announcements.test.ts
+// features/pipeline/board-drag/drag-announcements.test.ts
 test('announcements say where the card is, and leave a completed move to the toast', () => {
   expect(DRAG_INSTRUCTIONS).toBe(
     'Press Space to pick up this contact. Use the Left and Right arrow keys to choose a column, Space to drop, Escape to cancel.',
@@ -1230,12 +1230,12 @@ test('announcements say where the card is, and leave a completed move to the toa
   expect(endText('Marisol Ortega', 'lead', null, false)).toBe('Marisol Ortega stays in Lead.');
   expect(endText('Marisol Ortega', 'lead', 'active', false)).toBeUndefined();
 });
-// features/pipeline/use-board-drag.test.ts
+// features/pipeline/board-drag/use-board-drag.test.ts
 test('columnPitch is the distance between the first two columns', () => {
   expect(columnPitch([16, 330, 644])).toBe(314);
   expect(columnPitch([16])).toBe(0);
 });
-// features/pipeline/drag-handle.test.tsx
+// features/pipeline/board-drag/drag-handle.test.tsx
 test('the Drag button names the contact and is a real button', () => {
   render(<DragHandle name="Marisol Ortega" handleRef={() => {}} />);
   expect(screen.getByRole('button', { name: 'Drag Marisol Ortega' })).toHaveAttribute('type', 'button');

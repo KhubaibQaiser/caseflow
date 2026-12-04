@@ -5,7 +5,7 @@ import { stubMedia } from '@/tests/stub-media';
 
 import { BoardDrag } from './board-drag';
 import { DraggableCard } from './draggable-card';
-import { pipelineRow } from './test-utils';
+import { pipelineRow } from '../test-utils';
 
 // dnd-kit's Accessibility plugin writes role, tabindex and aria-disabled onto whatever starts a drag, a frame later.
 const frames = () =>

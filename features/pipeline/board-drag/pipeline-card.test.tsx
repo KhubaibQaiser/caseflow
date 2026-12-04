@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ok } from '@/lib/contracts/result';
 
 import { PipelineCard } from './pipeline-card';
-import { pipelineRow } from './test-utils';
+import { pipelineRow } from '../test-utils';
 
 describe('PipelineCard', () => {
   it('links the name and shows urgency, matter and phone', () => {

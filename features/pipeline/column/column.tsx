@@ -16,7 +16,7 @@ import { cn } from '@/utils/cn';
 import { useDelayedFlag } from '@/components/use-delayed-flag';
 
 import { CardSkeleton } from '../card-skeleton';
-import { DraggableCard } from '../draggable-card';
+import { DraggableCard } from '../board-drag';
 import { PAGE_SIZE } from '../rows';
 import { SortControl } from '../sort-control';
 import { useColumnLoadMore } from './use-column-load-more';

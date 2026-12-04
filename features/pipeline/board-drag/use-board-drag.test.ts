@@ -11,7 +11,7 @@ import {
   dropStatus,
   useBoardDrag,
 } from './use-board-drag';
-import { pipelineRow } from './test-utils';
+import { pipelineRow } from '../test-utils';
 
 afterEach(() => {
   vi.unstubAllGlobals();

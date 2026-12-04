@@ -9,9 +9,9 @@ import type { ContactRow } from '@/lib/contracts/contact';
 import type { Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
 
-import { MoveMenu } from '../contacts/detail/move-menu';
-import { followUpOf } from './rows';
-import type { PipelineRow } from './rows';
+import { MoveMenu } from '../../contacts/detail/move-menu';
+import { followUpOf } from '../rows';
+import type { PipelineRow } from '../rows';
 
 export type PipelineCardProps = {
   row: PipelineRow;

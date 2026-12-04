@@ -17,7 +17,7 @@ import type { Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
 
 import { DRAG_INSTRUCTIONS, dragAnnouncer } from './drag-announcements';
-import type { PipelineRow } from './rows';
+import type { PipelineRow } from '../rows';
 
 /** What a draggable card carries, so a drop and its announcements know the contact and where it came from. */
 export type CardData = { row: PipelineRow };

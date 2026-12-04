@@ -2,7 +2,7 @@ import { useDragOperation, useDroppable } from '@dnd-kit/react';
 
 import { Column } from './column';
 import type { ColumnProps } from './column';
-import type { CardData } from '../use-board-drag';
+import type { CardData } from '../board-drag';
 
 /** A column a card can drop on. It lights up only for a card from another column. */
 export function DroppableColumn(props: ColumnProps) {
