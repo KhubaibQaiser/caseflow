@@ -640,7 +640,7 @@ Every component uses tokens only and is shown in `/dev/components` with every st
 
 **Files:**
 - Create: `lib/auth/permissions-context.tsx`, `components/shell/{sidebar,tab-bar,account-block,page-header,timezone-sync,forbidden-state}.tsx`, `app/(app)/layout.tsx` (fake viewer until T22a), `app/forbidden.tsx`
-- Test: `lib/auth/permissions-context.test.tsx`, `components/shell/timezone-sync.test.tsx`
+- Test: `lib/auth/permissions-context.test.tsx`, `components/shell/timezone-sync/timezone-sync.test.tsx`
 
 **Interfaces (produces):**
 - **`PermissionsProvider`** `{viewer: Pick<Viewer,'displayName'|'role'|'permissions'>; children}`.
