@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { devRoutesEnabled } from '@/lib/env';
 
 import { NoAccessState } from '@/components/shell/no-access-state';
-import { LoginForm } from '@/features/auth/login-form';
+import { LoginForm } from '@/features/auth/login-form/login-form';
 import { fail, type Result } from '@/lib/contracts/result';
 
 export const metadata: Metadata = { title: 'Auth states · Caseflow' };

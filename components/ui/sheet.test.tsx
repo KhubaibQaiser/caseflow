@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { Button } from './button';
-import { Dialog, DialogTrigger } from './dialog';
+import { Dialog, DialogTrigger } from './dialog/dialog';
 import { Sheet } from './sheet';
 
 function FiltersSheet() {

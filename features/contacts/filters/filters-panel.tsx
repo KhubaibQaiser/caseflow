@@ -3,7 +3,7 @@
 import type { RefObject } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Dialog } from '@/components/ui/dialog';
+import { Dialog } from '@/components/ui/dialog/dialog';
 import { Sheet } from '@/components/ui/sheet';
 import type { ContactFacets } from '@/lib/contracts/facets';
 

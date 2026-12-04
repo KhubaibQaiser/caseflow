@@ -119,7 +119,7 @@ features/contacts/list/{toolbar,quick-views,filter-chips,contacts-table,contact-
 features/contacts/filters/{filters-panel.tsx,use-filter-draft.ts}
 features/contacts/detail/{contact-header,follow-up-card,details-list,notes,timeline,move-menu}.tsx
 features/contacts/form/{contact-form.tsx,conflict-banner.tsx,use-unsaved-guard.ts}
-features/pipeline/{board,column,pipeline-card,mobile-tabs}.tsx, features/pipeline/use-board-moves.ts
+features/pipeline/{board,column,pipeline-card,mobile-tabs}.tsx, features/pipeline/board/use-board-moves.ts
 components/ui/{button,input,textarea,field,checkbox,radio-group,segmented,pill,chip,skeleton,empty-state,error-state,dialog,sheet,popover,dropdown-menu,tooltip,date-picker,toaster}.tsx
 components/shell/{sidebar,tab-bar,account-block,page-header,timezone-sync,forbidden-state}.tsx
 supabase/config.toml, supabase/migrations/2026111601_rbac.sql … 2026111605_queries.sql
@@ -571,7 +571,7 @@ Every component uses tokens only and is shown in `/dev/components` with every st
 
 **Files:**
 - Create: `components/ui/{button,input,textarea,field,checkbox,radio-group,segmented,pill,chip,skeleton,empty-state,error-state}.tsx`, `app/dev/components/page.tsx`
-- Test: `components/ui/field.test.tsx`, `components/ui/button.test.tsx`
+- Test: `components/form/field.test.tsx`, `components/ui/button.test.tsx`
 
 **Interfaces (produces):**
 - **`Button`**: `{variant:'primary'|'ghost'|'link'; size?:'sm'|'md'; pending?:boolean; pendingLabel?:string; disabledReason?:string}`. `pending` sets `aria-busy` and blocks clicks. `disabledReason` sets `aria-disabled="true"`, keeps the button focusable, prevents `onClick`, and wraps it in `Tooltip` (T12; until then, a `title` attribute).
@@ -597,7 +597,7 @@ Every component uses tokens only and is shown in `/dev/components` with every st
 
 **Files:**
 - Create: `components/ui/{dialog,sheet,popover,dropdown-menu,tooltip,date-picker,toaster}.tsx`
-- Test: `components/ui/date-picker.test.tsx`, `components/ui/dropdown-menu.test.tsx`
+- Test: `components/form/date-picker/date-picker.test.tsx`, `components/ui/dropdown-menu/dropdown-menu.test.tsx`
 
 **Interfaces (produces):**
 - Thin styled wrappers over `@radix-ui/react-{dialog,popover,dropdown-menu,tooltip}`, animated with CSS `data-state` keyframes (150–200ms, ease-out) and disabled under `prefers-reduced-motion`.
@@ -640,7 +640,7 @@ Every component uses tokens only and is shown in `/dev/components` with every st
 
 **Files:**
 - Create: `lib/auth/permissions-context.tsx`, `components/shell/{sidebar,tab-bar,account-block,page-header,timezone-sync,forbidden-state}.tsx`, `app/(app)/layout.tsx` (fake viewer until T22a), `app/forbidden.tsx`
-- Test: `lib/auth/permissions-context.test.tsx`, `components/shell/timezone-sync.test.tsx`
+- Test: `lib/auth/permissions-context.test.tsx`, `components/shell/timezone-sync/timezone-sync.test.tsx`
 
 **Interfaces (produces):**
 - **`PermissionsProvider`** `{viewer: Pick<Viewer,'displayName'|'role'|'permissions'>; children}`.
@@ -666,7 +666,7 @@ Every component uses tokens only and is shown in `/dev/components` with every st
 
 **Files:**
 - Create: `features/contacts/url-state.ts`, `features/contacts/list/{toolbar,quick-views,filter-chips,contacts-table,contact-cards,pagination,sort-menu,empty-states}.tsx`, `app/(app)/contacts/(list)/{page,loading,error}.tsx`
-- Test: `features/contacts/list/contacts-table.test.tsx`, `features/contacts/list/toolbar.test.tsx`
+- Test: `features/contacts/list/contacts-table.test.tsx`, `features/contacts/list/toolbar/toolbar.test.tsx`
 
 **Interfaces:**
 - **Consumes:** `listQueryParsers`, `loadListQuery`, `clampPage`, `countActiveFilterGroups` (T2); `followUpView`, `formatDateShort`, `waitingLabel` (T3); `searchContacts`, `getContactFacets` (T4); the primitives (T11–T12).
@@ -741,7 +741,7 @@ it('viewer sees no New contact button', () => {})
 
 **Files:**
 - Create: `features/contacts/detail/{contact-header,follow-up-card,details-list,notes,timeline,move-menu}.tsx`, `app/(app)/contacts/[id]/{page,loading,error,not-found}.tsx`
-- Test: `features/contacts/detail/notes.test.tsx`, `features/contacts/detail/move-menu.test.tsx`
+- Test: `features/contacts/detail/notes/notes.test.tsx`, `features/contacts/detail/move-menu/move-menu.test.tsx`
 
 **Interfaces:**
 - **Consumes:** `getContact` (T4), the action signatures from T10 (passed as props: `onMove`, `onReschedule`, `onAddNote`), `<Can>` and `usePermission` (T13).
@@ -768,7 +768,7 @@ it('viewer sees no New contact button', () => {})
 
 **Files:**
 - Create: `features/contacts/form/{contact-form.tsx,conflict-banner.tsx,use-unsaved-guard.ts}`, `app/(app)/contacts/new/page.tsx`, `app/(app)/contacts/[id]/edit/{page,loading}.tsx` (the loading file is a skeleton shaped like the form)
-- Test: `features/contacts/form/contact-form.test.tsx`
+- Test: `features/contacts/form/contact-form/contact-form.test.tsx`
 
 **Interfaces:**
 - **Consumes:** `makeContactInputSchema` (T2), `todayIn` (T3), `Field`, `ErrorSummary`, `DatePicker`, `Segmented` (T11–T12), and `createContactAction` / `updateContactAction` (T10, as props).
@@ -798,8 +798,8 @@ it('viewer sees no New contact button', () => {})
 ### Task 18: Pipeline board
 
 **Files:**
-- Create: `features/pipeline/{board,column,pipeline-card,mobile-tabs}.tsx`, `features/pipeline/use-board-moves.ts`, `app/(app)/pipeline/{page,loading,error}.tsx`
-- Test: `features/pipeline/use-board-moves.test.tsx`, `features/pipeline/column.test.tsx`
+- Create: `features/pipeline/{board,column,pipeline-card,mobile-tabs}.tsx`, `features/pipeline/board/use-board-moves.ts`, `app/(app)/pipeline/{page,loading,error}.tsx`
+- Test: `features/pipeline/board/use-board-moves.test.tsx`, `features/pipeline/column/column.test.tsx`
 
 **Interfaces:**
 - **Consumes:** `getPipelineColumn`, `getContactFacets` (T4), `MoveMenu` (T16), `FiltersPanel` with `hideStatus` (T15), `moveContactAction` (T10, as a prop).
@@ -826,8 +826,8 @@ it('viewer sees no New contact button', () => {})
 ### Task 19: Login page
 
 **Files:**
-- Create: `features/auth/login-form.tsx`, `app/(auth)/login/page.tsx`
-- Test: `features/auth/login-form.test.tsx`
+- Create: `features/auth/login-form/login-form.tsx`, `app/(auth)/login/page.tsx`
+- Test: `features/auth/login-form/login-form.test.tsx`
 
 **Interfaces:**
 - **Consumes:** `signInAction` (T10; a stub action returning fixtures until T22a), `SignInSchema` (T2).
@@ -1028,7 +1028,7 @@ Needs ADR-0011 accepted by Khubaib. Read it first. Spec: §7.5, §8.9, §8.14.
 Everything in this plan's Global Constraints applies. In addition:
 - **Versions.** `@dnd-kit/react` and `@dnd-kit/dom` are exactly `0.5.3` in `package.json`, with no `^`.
 - **Dependencies.** Khubaib adds them. The dependency guard blocks agents.
-- **Structure ratchet.** `features/pipeline/board.tsx` and `features/pipeline/column.tsx` gain no logic hooks, because `scripts/frontend-structure-baseline.json` may only shrink. dnd-kit hooks go in the new files below.
+- **Structure ratchet.** `features/pipeline/board/board.tsx` and `features/pipeline/column/column.tsx` gain no logic hooks, because `scripts/frontend-structure-baseline.json` may only shrink. dnd-kit hooks go in the new files below.
 - **Styling.** Tokens and native Tailwind steps only. State styling uses `data-[…]:` variants on `data-drop-target` and `data-dragging` (DECISIONS row 36). The highlight and the dimming are the approved mock's, and the highlight is not colour alone.
 - **Bundle.** `/pipeline` first-load JS ≤ 250 kB gzipped (`pnpm size`). It was 200.4 kB before this work.
 - **Accessibility.** Targets are at least 24px, focus is visible, and the Move menu stays on every card at every width.
@@ -1070,9 +1070,9 @@ Done 2026-11-28 (PR #67). Khubaib approved the recommended options, and DECISION
 
 **Files:**
 - Modify: `package.json`, `pnpm-lock.yaml`
-- Create: `features/pipeline/use-board-drag.ts`, `features/pipeline/drag-enabled.ts`, `features/pipeline/board-drag.tsx`, `features/pipeline/draggable-card.tsx`, `features/pipeline/droppable-column.tsx`
-- Modify: `features/pipeline/pipeline-card.tsx`, `features/pipeline/column.tsx`, `features/pipeline/board.tsx`
-- Test: `features/pipeline/use-board-drag.test.ts`, `features/pipeline/pipeline-card.test.tsx`, `features/pipeline/column.test.tsx`, `tests/e2e/pipeline-drag.spec.ts`
+- Create: `features/pipeline/board-drag/use-board-drag.ts`, `features/pipeline/board-drag/drag-enabled.ts`, `features/pipeline/board-drag/board-drag.tsx`, `features/pipeline/board-drag/draggable-card.tsx`, `features/pipeline/column/droppable-column.tsx`
+- Modify: `features/pipeline/board-drag/pipeline-card.tsx`, `features/pipeline/column/column.tsx`, `features/pipeline/board/board.tsx`
+- Test: `features/pipeline/board-drag/use-board-drag.test.ts`, `features/pipeline/board-drag/pipeline-card.test.tsx`, `features/pipeline/column/column.test.tsx`, `tests/e2e/pipeline-drag.spec.ts`
 
 **Interfaces:**
 - **Consumes:**
@@ -1110,7 +1110,7 @@ Done 2026-11-28 (PR #67). Khubaib approved the recommended options, and DECISION
 - [x] **Step 2: Write the failing unit tests.**
 
 ```ts
-// features/pipeline/use-board-drag.test.ts
+// features/pipeline/board-drag/use-board-drag.test.ts
 test('dropStatus moves only to another column, and never on cancel', () => {
   expect(dropStatus('lead', 'active', false)).toBe('active');
   expect(dropStatus('lead', 'lead', false)).toBeNull();
@@ -1136,12 +1136,12 @@ test('useMedia follows matchMedia changes', () => {
   act(() => { matches = true; onChange(); });
   expect(result.current).toBe(true);
 });
-// features/pipeline/pipeline-card.test.tsx
+// features/pipeline/board-drag/pipeline-card.test.tsx
 test('a dragged card is marked so it can dim in place', () => {
   render(<ul><PipelineCard row={row} onMove={vi.fn()} dragging /></ul>);
   expect(screen.getByRole('listitem')).toHaveAttribute('data-dragging');
 });
-// features/pipeline/column.test.tsx
+// features/pipeline/column/column.test.tsx
 test('a drop target column is marked, and other columns are not', () => {
   const { rerender } = render(<Column {...props} status="active" dropTarget />);
   expect(screen.getByRole('region', { name: /Active/ })).toHaveAttribute('data-drop-target');
@@ -1189,9 +1189,9 @@ async function dragCard(page: Page, name: string, to: 'Lead' | 'Active' | 'Close
 ### Task 18d: Keyboard drag with announcements
 
 **Files:**
-- Create: `features/pipeline/drag-handle.tsx`, `features/pipeline/drag-announcements.ts`
-- Modify: `features/pipeline/use-board-drag.ts`, `features/pipeline/board-drag.tsx`, `features/pipeline/draggable-card.tsx`
-- Test: `features/pipeline/drag-announcements.test.ts`, `features/pipeline/use-board-drag.test.ts`, `features/pipeline/drag-handle.test.tsx`, `tests/e2e/pipeline-drag.spec.ts`
+- Create: `features/pipeline/board-drag/drag-handle.tsx`, `features/pipeline/board-drag/drag-announcements.ts`
+- Modify: `features/pipeline/board-drag/use-board-drag.ts`, `features/pipeline/board-drag/board-drag.tsx`, `features/pipeline/board-drag/draggable-card.tsx`
+- Test: `features/pipeline/board-drag/drag-announcements.test.ts`, `features/pipeline/board-drag/use-board-drag.test.ts`, `features/pipeline/board-drag/drag-handle.test.tsx`, `tests/e2e/pipeline-drag.spec.ts`
 
 **Interfaces:**
 - **Consumes:** T18c's `useBoardDrag`, `CardData`, `asStatus`, `DragEnabled`, `BoardDrag` and `DraggableCard`, plus `data-drop-column` on each column `section`.
@@ -1217,7 +1217,7 @@ async function dragCard(page: Page, name: string, to: 'Lead' | 'Active' | 'Close
 - [x] **Step 1: Write the failing unit tests.**
 
 ```ts
-// features/pipeline/drag-announcements.test.ts
+// features/pipeline/board-drag/drag-announcements.test.ts
 test('announcements say where the card is, and leave a completed move to the toast', () => {
   expect(DRAG_INSTRUCTIONS).toBe(
     'Press Space to pick up this contact. Use the Left and Right arrow keys to choose a column, Space to drop, Escape to cancel.',
@@ -1230,12 +1230,12 @@ test('announcements say where the card is, and leave a completed move to the toa
   expect(endText('Marisol Ortega', 'lead', null, false)).toBe('Marisol Ortega stays in Lead.');
   expect(endText('Marisol Ortega', 'lead', 'active', false)).toBeUndefined();
 });
-// features/pipeline/use-board-drag.test.ts
+// features/pipeline/board-drag/use-board-drag.test.ts
 test('columnPitch is the distance between the first two columns', () => {
   expect(columnPitch([16, 330, 644])).toBe(314);
   expect(columnPitch([16])).toBe(0);
 });
-// features/pipeline/drag-handle.test.tsx
+// features/pipeline/board-drag/drag-handle.test.tsx
 test('the Drag button names the contact and is a real button', () => {
   render(<DragHandle name="Marisol Ortega" handleRef={() => {}} />);
   expect(screen.getByRole('button', { name: 'Drag Marisol Ortega' })).toHaveAttribute('type', 'button');

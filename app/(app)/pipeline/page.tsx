@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { PageHeader } from '@/components/shell/page-header';
+import { PageHeader } from '@/components/shell/page-header/page-header';
 import { moveContactAction } from '@/features/contacts/actions';
 import { listPageFrame } from '@/features/contacts/list/frame';
 import { NewContactLink } from '@/features/contacts/list/new-contact-link';
 import { loadMoreColumnAction } from '@/features/pipeline/actions';
-import { Board } from '@/features/pipeline/board';
+import { Board } from '@/features/pipeline/board/board';
 import { toPipelineRows } from '@/features/pipeline/to-rows';
 import {
   loadListQuery,
@@ -17,7 +17,7 @@ import {
 import { PIPELINE_PAGE_SIZE } from '@/lib/contracts/pipeline-sort';
 import { parsePipelineSorts } from '@/lib/contracts/pipeline-sort-schema';
 import { FILTERS_OPEN_COOKIE } from '@/lib/cookie';
-import { getContactFacets, getPipelineColumn } from '@/lib/data';
+import { getContactFacets, getPipelineColumn } from '@/lib/data/supabase';
 import { todayIn } from '@/lib/dates/date-only';
 import { getRequestTimeZone } from '@/lib/dates/server';
 import { formatCount } from '@/utils/format-count';

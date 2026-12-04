@@ -9,27 +9,27 @@ import Search from 'lucide-react/icons/search';
 import Users from 'lucide-react/icons/users';
 
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { CheckboxGroup } from '@/components/ui/checkbox-group';
+import { Checkbox } from '@/components/form/choice/checkbox';
+import { CheckboxGroup } from '@/components/form/choice/checkbox-group';
 import { Chip } from '@/components/ui/chip';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { DropdownMenuContent } from '@/components/ui/dropdown-menu-content';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu-item';
-import { EmptyState } from '@/components/ui/empty-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import { StatusPill } from '@/components/ui/status-pill';
-import { UrgencyPill } from '@/components/ui/urgency-pill';
-import { RadioGroup } from '@/components/ui/radio-group';
-import { Segmented } from '@/components/ui/segmented';
+} from '@/components/ui/dropdown-menu/dropdown-menu';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu/dropdown-menu-content';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu/dropdown-menu-item';
+import { EmptyState } from '@/components/ui/state-shell/empty-state';
+import { ErrorState } from '@/components/ui/state-shell/error-state';
+import { Field } from '@/components/form/field';
+import { Input } from '@/components/form/input';
+import { StatusPill } from '@/components/ui/pill/status-pill';
+import { UrgencyPill } from '@/components/ui/pill/urgency-pill';
+import { RadioGroup } from '@/components/form/choice/radio-group';
+import { Segmented } from '@/components/form/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
+import { Textarea } from '@/components/form/textarea';
 import { toast } from '@/components/ui/toaster';
-import { Tooltip } from '@/components/ui/tooltip';
+import { LazyTooltip } from '@/components/ui/tooltip/lazy-tooltip';
 import { STATUS_OPTIONS } from './demos/status-options';
 import { VIEWER_REASON } from './demos/viewer-reason';
 import { Section } from './demos/section';
@@ -305,7 +305,7 @@ export function Gallery() {
           </span>
         </Row>
         <Row label="Tooltip">
-          <Tooltip content="Pipeline">
+          <LazyTooltip content="Pipeline">
             <a
               href="#pipeline"
               aria-label="Pipeline"
@@ -313,7 +313,7 @@ export function Gallery() {
             >
               <Columns3 aria-hidden className="size-4" />
             </a>
-          </Tooltip>
+          </LazyTooltip>
           <span className="text-ink-2 text-xs">Icon rail label on tablet.</span>
         </Row>
         <Row label="Dialog">

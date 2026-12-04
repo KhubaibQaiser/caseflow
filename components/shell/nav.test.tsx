@@ -9,7 +9,7 @@ import { PermissionsProvider } from '@/lib/auth/permissions-context';
 import type { ShellViewer } from '@/lib/auth/permissions-context';
 
 import { Sidebar } from './sidebar';
-import { TabBar } from './tab-bar';
+import { TabBar } from './tab-bar/tab-bar';
 
 const viewer: ShellViewer = {
   displayName: 'Sam Patel',

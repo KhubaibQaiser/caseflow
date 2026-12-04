@@ -5,11 +5,11 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { DropdownMenuContent } from '@/components/ui/dropdown-menu-content';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu-item';
-import { DropdownMenuLabel } from '@/components/ui/dropdown-menu-label';
-import { StatusPill } from '@/components/ui/status-pill';
+} from '@/components/ui/dropdown-menu/dropdown-menu';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu/dropdown-menu-content';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu/dropdown-menu-item';
+import { DropdownMenuLabel } from '@/components/ui/dropdown-menu/dropdown-menu-label';
+import { StatusPill } from '@/components/ui/pill/status-pill';
 import { toast } from '@/components/ui/toaster';
 import { STATUSES, STATUS_LABEL, type Status } from '@/lib/contracts/enums';
 

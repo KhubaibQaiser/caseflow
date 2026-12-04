@@ -1,14 +1,14 @@
 'use client';
 
-import { Dialog } from '@/components/ui/dialog';
+import { Dialog } from '@/components/ui/dialog/dialog';
 import { Sheet } from '@/components/ui/sheet';
 
-import type { SignOut } from './account-block';
+import type { SignOut } from './account-block/account-block';
 import { AccountIdentity } from './account-identity';
 import { SignOutForm } from './sign-out-form';
 
 // Loaded on first tap of the Account tab, so the dialog code stays off first paint.
-export default function AccountSheet({
+export function AccountSheet({
   signOut,
   onClose,
 }: {

@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation';
 
 import { ForbiddenState } from '@/components/shell/forbidden-state';
 import { updateContactAction } from '@/features/contacts/actions';
-import { ContactForm } from '@/features/contacts/form/contact-form-lazy';
+import { ContactForm } from '@/features/contacts/form/contact-form/contact-form-lazy';
 import { FormPage } from '@/features/contacts/form/form-page';
 import { getViewer } from '@/lib/auth/viewer';
-import { getContact } from '@/lib/data';
+import { getContact } from '@/lib/data/supabase';
 import { todayIn } from '@/lib/dates/date-only';
 import { getRequestTimeZone } from '@/lib/dates/server';
 

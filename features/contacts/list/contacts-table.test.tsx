@@ -2,8 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { ContactCards } from './contact-cards';
-import { ContactsTable } from './contacts-table';
+import { ContactCards } from './contact-cards/contact-cards';
+import { ContactsTable } from './contacts-table/contacts-table';
 import { row, rows } from './test-utils';
 
 const LONG_NAME = `Alexandra ${'Montgomery-'.repeat(10)}Vasquez`.slice(0, 120);

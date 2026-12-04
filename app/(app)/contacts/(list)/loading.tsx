@@ -1,6 +1,6 @@
 import { headroomLayout } from '@/components/shell/headroom-layout';
 import { listPageFrame } from '@/features/contacts/list/frame';
-import { TableSkeleton } from '@/features/contacts/list/table-skeleton';
+import { TableSkeleton } from '@/features/contacts/list/table-skeleton/table-skeleton';
 import { CardsSkeleton } from '@/features/contacts/list/cards-skeleton';
 import { ToolbarSkeleton } from '@/features/contacts/list/toolbar-skeleton';
 import { HeaderSkeleton } from '@/features/contacts/list/header-skeleton';

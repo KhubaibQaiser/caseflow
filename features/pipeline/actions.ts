@@ -8,7 +8,7 @@ import { PipelineSortSchema } from '@/lib/contracts/pipeline-sort-schema';
 import { fail, ok } from '@/lib/contracts/result';
 import type { Result } from '@/lib/contracts/result';
 import { StatusSchema } from '@/lib/contracts/status-schema';
-import { getPipelineColumn } from '@/lib/data';
+import { getPipelineColumn } from '@/lib/data/supabase';
 import { todayIn } from '@/lib/dates/date-only';
 import { getRequestTimeZone } from '@/lib/dates/server';
 

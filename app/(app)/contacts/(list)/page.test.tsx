@@ -25,7 +25,7 @@ const searchContacts = vi.fn(async (q: ListQuery) => {
   void q;
   return { rows: [], total: 1200, matching: 1200 };
 });
-vi.mock('@/lib/data', () => ({
+vi.mock('@/lib/data/supabase', () => ({
   searchContacts: (q: ListQuery) => searchContacts(q),
   getContactFacets: async () => FACETS,
 }));

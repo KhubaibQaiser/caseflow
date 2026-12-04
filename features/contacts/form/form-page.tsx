@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { stickyTop } from '@/components/shell/page-header';
+import { stickyTop } from '@/components/shell/page-header/page-header';
 import { PageHeading } from '@/components/ui/page-heading';
 
 /** Breadcrumb and heading shared by the create and edit pages. */

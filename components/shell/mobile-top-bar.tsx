@@ -1,5 +1,5 @@
 import { BrandMark } from './brand-mark';
-import { ThemeToggle } from './theme-toggle';
+import { ThemeToggle } from './theme-toggle/theme-toggle';
 
 /** Below 768px: the mark and the theme button. New contact lives in each page's own header row. */
 export function MobileTopBar() {

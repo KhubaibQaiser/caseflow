@@ -2,12 +2,12 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ErrorText } from '@/components/ui/error-text';
-import { Field } from '@/components/ui/field';
-import { ErrorSummary } from '@/components/ui/error-summary';
-import { Input } from '@/components/ui/input';
-import { Segmented } from '@/components/ui/segmented';
-import { Textarea } from '@/components/ui/textarea';
+import { ErrorText } from '@/components/form/error-text';
+import { Field } from '@/components/form/field';
+import { ErrorSummary } from '@/components/form/error-summary/error-summary';
+import { Input } from '@/components/form/input';
+import { Segmented } from '@/components/form/segmented';
+import { Textarea } from '@/components/form/textarea';
 
 import { STATUS_OPTIONS } from './status-options';
 

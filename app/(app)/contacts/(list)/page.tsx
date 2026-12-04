@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { PageHeader } from '@/components/shell/page-header';
-import { ContactsView } from '@/features/contacts/list/contacts-view';
+import { PageHeader } from '@/components/shell/page-header/page-header';
+import { ContactsView } from '@/features/contacts/list/contacts-view/contacts-view';
 import { listPageFrame } from '@/features/contacts/list/frame';
 import { NewContactLink } from '@/features/contacts/list/new-contact-link';
 import { toListRows } from '@/features/contacts/list/list-rows';
@@ -14,7 +14,7 @@ import {
   toFilters,
 } from '@/lib/contracts/list-query';
 import { FILTERS_OPEN_COOKIE } from '@/lib/cookie';
-import { getContactFacets, searchContacts } from '@/lib/data';
+import { getContactFacets, searchContacts } from '@/lib/data/supabase';
 import { todayIn } from '@/lib/dates/date-only';
 import { getRequestTimeZone } from '@/lib/dates/server';
 import { formatCount } from '@/utils/format-count';
