@@ -3,7 +3,7 @@ import { AsYouType, getExampleNumber } from 'libphonenumber-js/min';
 import type { CountryCode, Examples } from 'libphonenumber-js/min';
 
 import { US_EXAMPLE, digits, initPhoneState, toValue } from './phone-format';
-import { useFieldControl } from './use-field-control';
+import { useFieldControl } from '../form/use-field-control';
 
 /** State, formatting and the lazy example number for a PhoneInput inside a Field. */
 export function usePhoneInput(

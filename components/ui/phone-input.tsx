@@ -3,7 +3,7 @@
 import TriangleAlert from 'lucide-react/icons/triangle-alert';
 
 import { CountryButton } from './country-button';
-import { Input } from './input';
+import { Input } from '../form/input';
 import { usePhoneInput } from './use-phone-input';
 
 type Props = {

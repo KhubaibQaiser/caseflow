@@ -6,7 +6,7 @@ import { Checkbox } from './checkbox';
 import { CheckboxGroup } from './checkbox-group';
 import { ErrorSummary } from './error-summary';
 import { RadioGroup } from './radio-group';
-import { Segmented } from './segmented';
+import { Segmented } from '../form/segmented';
 
 const options = [
   { value: 'lead', label: 'Lead' },

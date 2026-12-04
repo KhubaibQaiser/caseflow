@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Field } from './field';
-import { ErrorSummary } from './error-summary';
+import { ErrorSummary } from '../ui/error-summary';
 import { Input } from './input';
 import { Textarea } from './textarea';
 

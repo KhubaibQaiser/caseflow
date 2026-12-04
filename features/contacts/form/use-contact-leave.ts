@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { useUnsavedGuard } from './use-unsaved-guard';
+import { useUnsavedGuard } from '../../../components/form/use-unsaved-guard';
 
 /** The unsaved-changes guard and the Discard changes? dialog's state. */
 export function useContactLeave(isDirty: boolean, backHref: string) {

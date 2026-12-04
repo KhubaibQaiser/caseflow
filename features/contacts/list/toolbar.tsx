@@ -7,7 +7,7 @@ import { Suspense, lazy } from 'react';
 import type { RefObject } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@/components/form/input';
 import type { ContactFacets } from '@/lib/contracts/facets';
 import { countActiveFilterGroups, toFilters } from '@/lib/contracts/list-query';
 

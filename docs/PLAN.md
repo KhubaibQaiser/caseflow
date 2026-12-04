@@ -571,7 +571,7 @@ Every component uses tokens only and is shown in `/dev/components` with every st
 
 **Files:**
 - Create: `components/ui/{button,input,textarea,field,checkbox,radio-group,segmented,pill,chip,skeleton,empty-state,error-state}.tsx`, `app/dev/components/page.tsx`
-- Test: `components/ui/field.test.tsx`, `components/ui/button.test.tsx`
+- Test: `components/form/field.test.tsx`, `components/ui/button.test.tsx`
 
 **Interfaces (produces):**
 - **`Button`**: `{variant:'primary'|'ghost'|'link'; size?:'sm'|'md'; pending?:boolean; pendingLabel?:string; disabledReason?:string}`. `pending` sets `aria-busy` and blocks clicks. `disabledReason` sets `aria-disabled="true"`, keeps the button focusable, prevents `onClick`, and wraps it in `Tooltip` (T12; until then, a `title` attribute).

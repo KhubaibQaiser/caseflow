@@ -7,8 +7,8 @@ import Info from 'lucide-react/icons/info';
 
 import { BrandMark } from '@/components/shell/brand-mark';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Field } from '@/components/form/field';
+import { Input } from '@/components/form/input';
 import { PageHeading } from '@/components/ui/page-heading';
 import type { Result } from '@/lib/contracts/result';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Segmented } from '@/components/ui/segmented';
+import { Segmented } from '@/components/form/segmented';
 import { STATUSES, STATUS_LABEL, asStatus } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
 import { PIPELINE_SORT_LABEL } from '@/lib/contracts/pipeline-sort';

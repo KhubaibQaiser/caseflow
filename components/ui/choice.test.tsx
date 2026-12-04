@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RadioGroup } from './radio-group';
-import { Segmented } from './segmented';
+import { Segmented } from '../form/segmented';
 
 const options = [
   { value: 'lead', label: 'Lead' },

@@ -4,7 +4,7 @@ import { formatCount } from '@/utils/format-count';
 import dynamic from 'next/dynamic';
 
 import { Button } from '@/components/ui/button';
-import { ErrorText } from '@/components/ui/error-text';
+import { ErrorText } from '@/components/form/error-text';
 import { Can } from '@/lib/auth/permissions-context';
 import type { Note } from '@/lib/contracts/contact';
 import type { Result } from '@/lib/contracts/result';

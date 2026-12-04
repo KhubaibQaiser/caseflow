@@ -1,5 +1,5 @@
 import { DatePicker } from '@/components/ui/date-picker';
-import { Field } from '@/components/ui/field';
+import { Field } from '@/components/form/field';
 
 export function DateRange({
   idPrefix,

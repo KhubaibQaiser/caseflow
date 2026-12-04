@@ -1,8 +1,8 @@
 import type { Editor } from '@tiptap/react';
 
 import { Button } from '@/components/ui/button';
-import { ErrorText } from '@/components/ui/error-text';
-import { Input } from '@/components/ui/input';
+import { ErrorText } from '@/components/form/error-text';
+import { Input } from '@/components/form/input';
 
 import { useLinkForm } from './use-link-form';
 

@@ -5,13 +5,13 @@ import { Controller } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
-import { Field } from '@/components/ui/field';
+import { Field } from '@/components/form/field';
 import { ErrorSummary } from '@/components/ui/error-summary';
-import { Input } from '@/components/ui/input';
+import { Input } from '@/components/form/input';
 import { PhoneInput } from '@/components/ui/phone-input';
-import { Segmented } from '@/components/ui/segmented';
-import { Textarea } from '@/components/ui/textarea';
-import { ErrorText } from '@/components/ui/error-text';
+import { Segmented } from '@/components/form/segmented';
+import { Textarea } from '@/components/form/textarea';
+import { ErrorText } from '@/components/form/error-text';
 import type { ContactDetail } from '@/lib/contracts/contact';
 import {
   MATTER_TYPE_LABEL,
@@ -26,8 +26,8 @@ import {
 import { ConflictBanner } from './conflict-banner';
 import { SaveFailedBanner } from './save-failed-banner';
 import type { SubmitContact } from './contact-form-values';
-import { Legend } from './legend';
-import { NativeSelect } from './native-select';
+import { Legend } from '../../../components/form/legend';
+import { NativeSelect } from '../../../components/form/native-select';
 import { useContactForm } from './use-contact-form';
 import { useContactLeave } from './use-contact-leave';
 import { useContactSave } from './use-contact-save';

@@ -3,8 +3,8 @@
 import type { ComponentProps } from 'react';
 import ChevronDown from 'lucide-react/icons/chevron-down';
 
-import { useFieldControl } from '@/components/ui/use-field-control';
-import { controlClass } from '@/components/ui/input';
+import { useFieldControl } from '@/components/form/use-field-control';
+import { controlClass } from '@/components/form/input';
 import { cn } from '@/utils/cn';
 
 /** A native select (best keyboard and mobile behaviour) in the control style. Inside a Field it picks up id and aria-*. */

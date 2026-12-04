@@ -101,7 +101,8 @@ GitHub Actions: CI on PR · migrate+deploy on main · seed (manual) · keep-aliv
 - **Folder layout and dependency direction:** `app → features → components → hooks → lib → utils`. Nothing imports upward.
   - `app/`: routes, layouts, `loading.tsx`, `error.tsx`, `not-found.tsx`.
   - `features/contacts/`, `features/pipeline/`, `features/auth/`: feature components, Server Actions, hooks.
-  - `components/ui/`: design-system primitives (Button, Input, Select, Dialog, Sheet, Popover, Menu, Chip, Badge/Pill, Skeleton, EmptyState, ErrorState, Toast wiring).
+  - `components/ui/`: design-system primitives (Button, Select, Dialog, Sheet, Popover, Menu, Chip, Badge/Pill, Skeleton, EmptyState, ErrorState, Toast wiring).
+  - `components/form/`: form controls and their field wrappers (Input, Textarea, Field, Checkbox, DatePicker, PhoneInput).
   - `lib/contracts/`: Zod schemas and TS types, **the contract every workstream shares**.
   - `lib/data/`: server-only data access (Supabase clients, RPC wrappers, mappers).
   - `lib/auth/`: session helpers, `getViewer()` (user plus profile plus permissions, wrapped in `cache()`), `requirePermission()`, and the client `PermissionsProvider`, `usePermission` and `<Can>`.
