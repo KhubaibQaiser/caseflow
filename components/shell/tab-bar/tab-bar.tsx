@@ -6,7 +6,7 @@ import UserRound from 'lucide-react/icons/user-round';
 
 import type { SignOut } from '../account-block';
 import { useAccountTab } from './use-account-tab';
-import { useNavItems } from '../use-nav-items';
+import { useNavItems } from '../nav/use-nav-items';
 
 const AccountSheet = dynamic(() => import('../account-sheet'), { ssr: false });
 

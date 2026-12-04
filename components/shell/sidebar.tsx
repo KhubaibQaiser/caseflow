@@ -7,7 +7,7 @@ import { LazyTooltip } from '@/components/ui/tooltip';
 import { AccountBlock } from './account-block';
 import type { SignOut } from './account-block';
 import { BrandMark } from './brand-mark';
-import { useNavItems } from './use-nav-items';
+import { useNavItems } from './nav/use-nav-items';
 
 /** Desktop: 196px with labels. Tablet (768-1023): an icon rail with tooltips. Hidden on mobile. */
 export function Sidebar({ signOut }: { signOut: SignOut }) {
