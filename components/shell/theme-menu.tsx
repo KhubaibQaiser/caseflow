@@ -7,9 +7,9 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { DropdownMenuContent } from '@/components/ui/dropdown-menu-content';
-import { DropdownMenuLabel } from '@/components/ui/dropdown-menu-label';
-import { DropdownMenuRadioItem } from '@/components/ui/dropdown-menu-radio-item';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
+import { DropdownMenuLabel } from '@/components/ui/dropdown-menu';
+import { DropdownMenuRadioItem } from '@/components/ui/dropdown-menu';
 import { LazyTooltip } from '@/components/ui/tooltip';
 import { ThemeSchema, themeAttr, themeCookie } from '@/lib/theme';
 import { type Theme } from '@/lib/theme-label';

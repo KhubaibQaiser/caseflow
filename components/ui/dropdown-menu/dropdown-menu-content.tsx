@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/utils/cn';
 
-import { floatingClass } from './floating';
+import { floatingClass } from '../floating';
 
 export function DropdownMenuContent({
   className,

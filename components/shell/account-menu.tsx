@@ -7,8 +7,8 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { DropdownMenuContent } from '@/components/ui/dropdown-menu-content';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu-item';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { LazyTooltip } from '@/components/ui/tooltip';
 
 import { AccountTrigger } from './account-trigger';

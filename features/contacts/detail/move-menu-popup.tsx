@@ -7,9 +7,9 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { DropdownMenuContent } from '@/components/ui/dropdown-menu-content';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu-item';
-import { DropdownMenuLabel } from '@/components/ui/dropdown-menu-label';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { StatusPill } from '@/components/ui/status-pill';
 import { STATUSES, type Status } from '@/lib/contracts/enums';
 
