@@ -6,7 +6,7 @@ import { toast } from '@/components/ui/toaster';
 import { fail, ok } from '@/lib/contracts/result';
 
 import { ContactDetailView } from './contact-detail';
-import { contact, renderAs } from './test-utils';
+import { contact, renderAs } from '../test-utils';
 
 const push = vi.fn();
 vi.mock('next/navigation', () => ({

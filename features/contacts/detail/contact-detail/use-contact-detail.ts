@@ -6,7 +6,7 @@ import { STATUS_LABEL, type Status } from '@/lib/contracts/enums';
 import type { Result } from '@/lib/contracts/result';
 import { formatDateShort } from '@/lib/dates/labels';
 
-import { attemptWrite, useReportFailure } from './action-result';
+import { attemptWrite, useReportFailure } from '../action-result';
 
 /** The contact with the latest move or reschedule applied, and the two writes that produce it. */
 export function useContactDetail(
