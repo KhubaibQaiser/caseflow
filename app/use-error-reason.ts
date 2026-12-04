@@ -1,6 +1,6 @@
 'use client';
 
-import { useLogError } from '@/components/use-log-error';
+import { useLogError } from '@/hooks/use-log-error';
 
 import { reasonClass } from './reason-class';
 import type { ReasonClass } from './reason-class';

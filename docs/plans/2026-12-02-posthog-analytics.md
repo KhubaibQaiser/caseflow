@@ -234,7 +234,7 @@ export const QUEUE_LIMIT = 50;
 
 ### Task 7: Browser-side events
 
-**Files:** modify the hooks that own each action: `features/contacts/use-list-query.ts` (search, sort, page, quick view, filters applied), `features/pipeline/use-board-moves.ts` (`move_retried`), and the hook behind each disabled Viewer control (`viewer_blocked`). No component file changes.
+**Files:** modify the hooks that own each action: `hooks/use-list-query.ts` (search, sort, page, quick view, filters applied), `features/pipeline/use-board-moves.ts` (`move_retried`), and the hook behind each disabled Viewer control (`viewer_blocked`). No component file changes.
 
 **Consumes:** `track`.
 

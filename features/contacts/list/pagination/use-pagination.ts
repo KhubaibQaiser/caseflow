@@ -2,7 +2,7 @@
 
 import { PAGE_SIZES } from '@/lib/contracts/list-query';
 
-import { useListQuery } from '../../use-list-query';
+import { useListQuery } from '@/hooks/use-list-query';
 import { usePageLink } from '../use-page-link';
 
 /** The pager's page links, the "from–to" range and the page-size write. */

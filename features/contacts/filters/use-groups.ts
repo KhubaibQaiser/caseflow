@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import type { FilterDraftState } from './use-filter-draft';
-import { useIsDesktop } from './use-filters-panel';
+import { useIsDesktop } from '@/hooks/use-filters-panel';
 
 export function useGroups(d: FilterDraftState) {
   const desktop = useIsDesktop();

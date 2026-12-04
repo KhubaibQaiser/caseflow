@@ -5,7 +5,7 @@ import type { MouseEvent } from 'react';
 import { MEDIA_WIDE } from '@/components/media';
 import { serializeListQuery } from '@/lib/contracts/list-query';
 
-import { useListQuery } from '../use-list-query';
+import { useListQuery } from '@/hooks/use-list-query';
 
 /** Back to the top of the new page, with focus on the table caption (or the card list on mobile). */
 function revealResults() {

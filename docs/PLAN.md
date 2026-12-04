@@ -1083,7 +1083,7 @@ Done 2026-11-28 (PR #67). Khubaib approved the recommended options, and DECISION
 - **Produces:**
   - **`use-board-drag.ts`:**
     - `WIDE_BOARD = '(min-width: 768px)'` and `REDUCED_MOTION = '(prefers-reduced-motion: reduce)'`
-    - `useMedia(query: string): boolean`: `useSyncExternalStore` on `matchMedia`, with server snapshot `false`, following `useIsDesktop` in `features/contacts/filters/use-filters-panel.ts`
+    - `useMedia(query: string): boolean`: `useSyncExternalStore` on `matchMedia`, with server snapshot `false`, following `useIsDesktop` in `hooks/use-filters-panel.ts`
     - `type CardData = { row: PipelineRow }`
     - `asStatus(id: string | number | null | undefined): Status | null` returns `id` when it is one of `STATUSES`, otherwise `null`.
     - `dropStatus(from: Status, target: string | number | null | undefined, canceled: boolean): Status | null` returns `asStatus(target)` only when that differs from `from` and the drag wasn't cancelled. Otherwise it returns `null`.

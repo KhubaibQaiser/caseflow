@@ -7,8 +7,8 @@ import { FACETS, wrapper } from '@/features/contacts/list/test-utils';
 
 // The adapter's transitions settle at once, so hold the board pending by hand.
 let pending = true;
-vi.mock('../../contacts/use-list-query', async (orig) => {
-  const m = await orig<typeof import('../../contacts/use-list-query')>();
+vi.mock('@/hooks/use-list-query', async (orig) => {
+  const m = await orig<typeof import('@/hooks/use-list-query')>();
   return {
     ...m,
     useListQuery: () => {

@@ -5,7 +5,7 @@ import type { RefObject } from 'react';
 
 import { Chip } from '@/components/ui/chip';
 
-import { useListQuery } from '../../use-list-query';
+import { useListQuery } from '@/hooks/use-list-query';
 import { activeFilters } from '../active-filters';
 
 /** Applied filters. Removing one is instant; focus moves to the next chip, else the Filters button. */

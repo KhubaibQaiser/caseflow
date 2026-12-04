@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 
-import { useListQuery } from '../../use-list-query';
+import { useListQuery } from '@/hooks/use-list-query';
 
 /** The list's query, and the path the quick-view links stay on. */
 export function useQuickViews() {

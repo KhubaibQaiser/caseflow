@@ -127,7 +127,7 @@ Reporting is built and is on in production: page views with the route pattern, t
 - `logger.warn(operation, cause, context?)`: something failed and the code recovered without the user noticing.
 - `operation` is a short verb phrase (`'move contact'`). `context` is a flat record of ids, codes and counts.
 - Privacy: never log names, emails, phone numbers, note text, passwords, tokens or cookies. Ids and error codes are fine. For a database error log its `code` and `message`, never `details` or `hint` (the code alone for a data exception, class 22, whose message echoes the value). For a sign-in failure log the error `code` and `status` only.
-- Error boundaries report through `components/use-log-error.ts`, with the digest when Next gives one.
+- Error boundaries report through `hooks/use-log-error.ts`, with the digest when Next gives one.
 - Tests swap the sink with `captureLogs()` from `tests/log-sink.ts` and assert on the calls.
 
 The `cause` is often a raw thrown error, and its message can carry text the code did not choose (a development-mode Server Action error, a parser quoting its input). The console sink prints it as is; a sink that sends logs off the machine must scrub or drop `cause.message` before sending.
