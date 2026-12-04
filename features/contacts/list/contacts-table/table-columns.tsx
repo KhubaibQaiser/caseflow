@@ -9,9 +9,9 @@ import { PhoneLink } from '@/components/ui/phone-link';
 import { StatusPill } from '@/components/ui/pill';
 import { UrgencyPill } from '@/components/ui/pill';
 
-import { COLUMN_WIDTH, matterLabel, sourceLabel } from './columns';
-import type { SortKey } from './columns';
-import type { ListRow } from './list-rows';
+import { COLUMN_WIDTH, matterLabel, sourceLabel } from '../columns';
+import type { SortKey } from '../columns';
+import type { ListRow } from '../list-rows';
 
 export const features = tableFeatures({ rowSortingFeature });
 const helper = createColumnHelper<typeof features, ListRow>();

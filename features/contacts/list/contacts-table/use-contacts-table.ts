@@ -4,9 +4,9 @@ import { useTable } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useEffect, useRef } from 'react';
 
-import { SORT_OPTIONS } from './columns';
-import type { SortDir, SortKey } from './columns';
-import type { ListRow } from './list-rows';
+import { SORT_OPTIONS } from '../columns';
+import type { SortDir, SortKey } from '../columns';
+import type { ListRow } from '../list-rows';
 import { SORT_BY_COLUMN, columns, features } from './table-columns';
 
 const ROW_HEIGHT = 36;
