@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
-import { Breadcrumb } from '@/components/shell/breadcrumb';
+import { Breadcrumb } from '@/components/shell/page-header';
 import {
   addNoteAction,
   moveContactAction,
