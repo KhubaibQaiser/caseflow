@@ -6,7 +6,8 @@ import { stubMedia } from '@/tests/stub-media';
 
 import { ContactsView } from './contacts-view';
 import { BusyRegion } from '../busy-region';
-import { FACETS, rows, wrapper } from '../test-utils';
+import { FACETS, rows } from '../test-utils';
+import { wrapper } from '@/lib/test-wrapper';
 
 afterEach(() => {
   cleanup(); // unmount before the stubbed matchMedia goes away

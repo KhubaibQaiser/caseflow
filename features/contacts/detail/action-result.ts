@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 
 import { reportFailure } from '@/components/report-failure';
-import { useSessionExpired } from '@/components/use-session-expired';
+import { useSessionExpired } from '@/hooks/use-session-expired';
 import { attempt } from '@/lib/attempt';
 import type { Failure, Result } from '@/lib/contracts/result';
 

@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
-import { useListQuery } from '../use-list-query';
+import { useListQuery } from '@/hooks/use-list-query';
 import { MESSAGES } from './filter-messages';
 import { pickDraft, useFilterDraft } from './use-filter-draft';
-import { useIsDesktop } from './use-filters-panel';
+import { useIsDesktop } from '@/hooks/use-filters-panel';
 
 /** The panel's draft, Apply and Cancel, why Apply is blocked, and whether the side panel is still on screen. */
 export function useFiltersPanelView(

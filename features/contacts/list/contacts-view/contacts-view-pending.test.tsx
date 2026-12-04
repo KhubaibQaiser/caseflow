@@ -5,8 +5,8 @@ import { stubMedia } from '@/tests/stub-media';
 
 // The adapter's transitions settle at once, so hold the list pending by hand.
 let pending = true;
-vi.mock('../../use-list-query', async (orig) => {
-  const m = await orig<typeof import('../../use-list-query')>();
+vi.mock('@/hooks/use-list-query', async (orig) => {
+  const m = await orig<typeof import('@/hooks/use-list-query')>();
   return {
     ...m,
     useListQuery: () => {
@@ -17,7 +17,8 @@ vi.mock('../../use-list-query', async (orig) => {
 });
 
 import { ContactsView } from './contacts-view';
-import { FACETS, rows, wrapper } from '../test-utils';
+import { FACETS, rows } from '../test-utils';
+import { wrapper } from '@/lib/test-wrapper';
 
 beforeEach(() => {
   vi.useFakeTimers();

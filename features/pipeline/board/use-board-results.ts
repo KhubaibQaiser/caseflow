@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 
-import { useSessionExpired } from '@/components/use-session-expired';
+import { useSessionExpired } from '@/hooks/use-session-expired';
 import { usePermission } from '@/lib/auth/permissions-context';
 import { STATUSES } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
@@ -15,8 +15,8 @@ import {
 } from '@/lib/contracts/pipeline-sort';
 import type { PipelineSort } from '@/lib/contracts/pipeline-sort';
 
-import { useFiltersPanel } from '../../contacts/filters/use-filters-panel';
-import { useListQuery } from '../../contacts/use-list-query';
+import { useFiltersPanel } from '@/hooks/use-filters-panel';
+import { useListQuery } from '@/hooks/use-list-query';
 import type { BoardProps } from './board-props';
 import { useBoardMoves } from './use-board-moves';
 import { useMoveKeepingFocus } from './use-move-keeping-focus';

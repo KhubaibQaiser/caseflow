@@ -11,7 +11,7 @@ import { Input } from '@/components/form/input';
 import type { ContactFacets } from '@/lib/contracts/facets';
 import { countActiveFilterGroups, toFilters } from '@/lib/contracts/list-query';
 
-import type { FiltersPanelState } from '../../filters/use-filters-panel';
+import type { FiltersPanelState } from '@/hooks/use-filters-panel';
 import { FilterChips } from './filter-chips';
 import { QuickViews } from '../quick-views/quick-views';
 import { sortLabel } from '../columns';

@@ -6,7 +6,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(''),
 }));
 
-import { wrapper } from '@/features/contacts/list/test-utils';
+import { wrapper } from '@/lib/test-wrapper';
 
 import PipelineError from './error';
 

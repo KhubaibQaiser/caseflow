@@ -1,6 +1,6 @@
 'use client';
 
-import { useListQuery } from '../../use-list-query';
+import { useListQuery } from '@/hooks/use-list-query';
 import { CLEAR_ALL, activeFilters } from '../active-filters';
 import { SEARCH_ID } from '../toolbar/toolbar';
 

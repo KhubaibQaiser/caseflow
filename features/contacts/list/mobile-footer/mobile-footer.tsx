@@ -5,7 +5,7 @@ import ChevronRight from 'lucide-react/icons/chevron-right';
 import { Suspense, lazy } from 'react';
 
 import { footerBar } from '@/components/shell/footer-bar';
-import { useLazyMenu } from '@/components/use-lazy-menu';
+import { useLazyMenu } from '@/hooks/use-lazy-menu';
 import { cn } from '@/utils/cn';
 
 import { CountButton } from './count-button';

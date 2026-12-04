@@ -19,7 +19,7 @@ import {
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const SCAN_DIRS = ['app', 'components', 'features'];
+const SCAN_DIRS = ['app', 'components', 'features', 'hooks'];
 const BASELINE = 'scripts/frontend-structure-baseline.json';
 const SIMPLE_HOOKS = new Set(['useState', 'useId', 'useContext', 'useRef']);
 // A component this small may call a couple of logic hooks itself (Khubaib, 2026-11-27, DECISIONS row 36).

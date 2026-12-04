@@ -9,7 +9,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(url),
 }));
 
-import { wrapper } from '@/features/contacts/list/test-utils';
+import { wrapper } from '@/lib/test-wrapper';
 
 import ContactsError from './error';
 

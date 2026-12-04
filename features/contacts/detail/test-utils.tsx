@@ -6,7 +6,7 @@ import type { ContactDetail, Note } from '@/lib/contracts/contact';
 import { docFromText } from '@/lib/contracts/rich-text';
 import type { Role } from '@/lib/contracts/permissions';
 
-import { ADMIN, VIEWER } from '../list/test-utils';
+import { ADMIN, VIEWER } from '@/lib/test-wrapper';
 
 // A wrapper (not a nested element) so rerender() keeps the provider.
 export function renderAs(role: Role, ui: ReactElement) {

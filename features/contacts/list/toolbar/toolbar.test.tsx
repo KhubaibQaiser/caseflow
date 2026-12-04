@@ -13,10 +13,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { stubMedia } from '@/tests/stub-media';
 
-import { useFiltersPanel } from '../../filters/use-filters-panel';
+import { useFiltersPanel } from '@/hooks/use-filters-panel';
 import { ListTransition } from '../../list-transition';
-import { useListQuery } from '../../use-list-query';
-import { FACETS, VIEWER, wrapper } from '../test-utils';
+import { useListQuery } from '@/hooks/use-list-query';
+import { FACETS } from '../test-utils';
+import { VIEWER, wrapper } from '@/lib/test-wrapper';
 import { Toolbar } from './toolbar';
 
 afterEach(() => vi.unstubAllGlobals());

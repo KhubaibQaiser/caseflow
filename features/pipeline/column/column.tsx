@@ -13,7 +13,7 @@ import type { PipelineSort } from '@/lib/contracts/pipeline-sort';
 import type { Result } from '@/lib/contracts/result';
 import { cn } from '@/utils/cn';
 
-import { useDelayedFlag } from '@/components/use-delayed-flag';
+import { useDelayedFlag } from '@/hooks/use-delayed-flag';
 
 import { CardSkeleton } from '../card-skeleton';
 import { DraggableCard } from '../board-drag/draggable-card';
