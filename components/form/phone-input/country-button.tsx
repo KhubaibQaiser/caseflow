@@ -5,7 +5,7 @@ import ChevronDown from 'lucide-react/icons/chevron-down';
 
 import { cn } from '@/utils/cn';
 
-import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { useCountryButton } from './use-country-button';
 
 export function CountryButton({

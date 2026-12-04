@@ -8,7 +8,7 @@ import { DatePicker } from '@/components/form/date-picker';
 import { Field } from '@/components/form/field';
 import { ErrorSummary } from '@/components/ui/error-summary';
 import { Input } from '@/components/form/input';
-import { PhoneInput } from '@/components/ui/phone-input';
+import { PhoneInput } from '@/components/form/phone-input';
 import { Segmented } from '@/components/form/segmented';
 import { Textarea } from '@/components/form/textarea';
 import { ErrorText } from '@/components/form/error-text';

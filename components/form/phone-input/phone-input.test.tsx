@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { Field } from '../form/field';
+import { Field } from '../field';
 import { PhoneInput } from './phone-input';
 
 function Harness({ initial = '' }: { initial?: string }) {
