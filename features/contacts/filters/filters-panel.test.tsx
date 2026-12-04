@@ -10,7 +10,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { stubMedia } from '@/tests/stub-media';
 
-import { FACETS, wrapper } from '../list/test-utils';
+import { FACETS } from '../list/test-utils';
+import { wrapper } from '@/lib/test-wrapper';
 import { FiltersPanel } from './filters-panel';
 
 afterEach(() => {

@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ok } from '@/lib/contracts/result';
-import { FACETS, wrapper } from '@/features/contacts/list/test-utils';
+import { FACETS } from '@/features/contacts/list/test-utils';
+import { wrapper } from '@/lib/test-wrapper';
 import { stubMedia } from '@/tests/stub-media';
 
 vi.mock('next/navigation', () => ({

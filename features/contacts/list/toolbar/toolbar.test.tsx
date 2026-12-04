@@ -16,7 +16,8 @@ import { stubMedia } from '@/tests/stub-media';
 import { useFiltersPanel } from '@/hooks/use-filters-panel';
 import { ListTransition } from '../../list-transition';
 import { useListQuery } from '@/hooks/use-list-query';
-import { FACETS, VIEWER, wrapper } from '../test-utils';
+import { FACETS } from '../test-utils';
+import { VIEWER, wrapper } from '@/lib/test-wrapper';
 import { Toolbar } from './toolbar';
 
 afterEach(() => vi.unstubAllGlobals());

@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { wrapper } from '@/features/contacts/list/test-utils';
+import { wrapper } from '@/lib/test-wrapper';
 import { useListQuery } from './use-list-query';
 
 describe('useListQuery', () => {

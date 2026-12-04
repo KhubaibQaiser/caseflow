@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubMedia } from '@/tests/stub-media';
 
 import { fail, ok } from '@/lib/contracts/result';
-import { FACETS, wrapper } from '@/features/contacts/list/test-utils';
+import { FACETS } from '@/features/contacts/list/test-utils';
+import { wrapper } from '@/lib/test-wrapper';
 
 const push = vi.fn();
 vi.mock('next/navigation', () => ({

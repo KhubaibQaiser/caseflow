@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubMedia } from '@/tests/stub-media';
 
-import { FACETS, wrapper } from '@/features/contacts/list/test-utils';
+import { FACETS } from '@/features/contacts/list/test-utils';
+import { wrapper } from '@/lib/test-wrapper';
 
 // The adapter's transitions settle at once, so hold the board pending by hand.
 let pending = true;

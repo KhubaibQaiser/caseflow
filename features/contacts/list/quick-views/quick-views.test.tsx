@@ -5,7 +5,7 @@ const path = '/pipeline';
 vi.mock('next/navigation', () => ({ usePathname: () => path }));
 
 import { QuickViews } from './quick-views';
-import { wrapper } from '../test-utils';
+import { wrapper } from '@/lib/test-wrapper';
 
 describe('QuickViews', () => {
   it('links stay on the page they are on, so the board keeps its board', () => {

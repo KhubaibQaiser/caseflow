@@ -17,7 +17,8 @@ vi.mock('@/hooks/use-list-query', async (orig) => {
 });
 
 import { ContactsView } from './contacts-view';
-import { FACETS, rows, wrapper } from '../test-utils';
+import { FACETS, rows } from '../test-utils';
+import { wrapper } from '@/lib/test-wrapper';
 
 beforeEach(() => {
   vi.useFakeTimers();

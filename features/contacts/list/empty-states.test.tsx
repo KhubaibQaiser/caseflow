@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Filtered } from './filtered/filtered';
 import { FirstRun } from './first-run';
 import { NewContactLink } from './new-contact-link';
-import { VIEWER, wrapper } from './test-utils';
+import { VIEWER, wrapper } from '@/lib/test-wrapper';
 
 describe('EmptyStates', () => {
   it('filtered empty state lists filters and clears', async () => {

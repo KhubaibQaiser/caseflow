@@ -1,29 +1,11 @@
-import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import type { OnUrlUpdateFunction } from 'nuqs/adapters/testing';
-import type { ReactNode } from 'react';
-
-import { PermissionsProvider } from '@/lib/auth/permissions-context';
-import type { ShellViewer } from '@/lib/auth/permissions-context';
 import type { ContactRow } from '@/lib/contracts/contact';
 import type { ContactFacets } from '@/lib/contracts/facets';
-import { ROLE_PERMISSIONS } from '@/lib/contracts/permissions';
 
 import { toListRows } from './list-rows';
 import type { ListRow } from './list-rows';
 
 export const TODAY = '2026-11-17';
 export const TZ = 'UTC';
-
-export const ADMIN: ShellViewer = {
-  displayName: 'Alex Morgan',
-  role: 'admin',
-  permissions: [...ROLE_PERMISSIONS.admin],
-};
-export const VIEWER: ShellViewer = {
-  displayName: 'Sam Patel',
-  role: 'viewer',
-  permissions: [...ROLE_PERMISSIONS.viewer],
-};
 
 export function row(i: number, over: Partial<ContactRow> = {}): ListRow {
   const r: ContactRow = {
@@ -70,28 +52,3 @@ export const FACETS: ContactFacets = {
     followUp: { overdue: 38, dueToday: 12, next7Days: 160, none: 400 },
   },
 };
-
-export function wrapper({
-  searchParams = '',
-  viewer = ADMIN,
-  onUrlUpdate,
-  rateLimitFactor,
-}: {
-  searchParams?: string;
-  viewer?: ShellViewer;
-  onUrlUpdate?: OnUrlUpdateFunction;
-  rateLimitFactor?: number;
-} = {}) {
-  return function Wrapper({ children }: { children: ReactNode }) {
-    return (
-      <NuqsTestingAdapter
-        searchParams={searchParams}
-        onUrlUpdate={onUrlUpdate}
-        rateLimitFactor={rateLimitFactor}
-        hasMemory
-      >
-        <PermissionsProvider viewer={viewer}>{children}</PermissionsProvider>
-      </NuqsTestingAdapter>
-    );
-  };
-}
