@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import X from 'lucide-react/icons/x';
 
 import { DialogClose, DialogPortal, DialogTitle } from './dialog';
-import { DialogScrim } from './dialog-scrim';
+import { DialogScrim } from './dialog';
 
 type SheetProps = {
   side: 'right';

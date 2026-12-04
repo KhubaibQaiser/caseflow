@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogTrigger } from '@/components/ui/dialog';
-import { DialogContent } from '@/components/ui/dialog-content';
+import { DialogContent } from '@/components/ui/dialog';
 
 export function DiscardDialog() {
   return (
