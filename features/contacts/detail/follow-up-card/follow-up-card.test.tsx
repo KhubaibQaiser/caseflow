@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ok } from '@/lib/contracts/result';
 
 import { FollowUpCard } from './follow-up-card';
-import { contact, renderAs } from './test-utils';
+import { contact, renderAs } from '../test-utils';
 
 const TODAY = '2026-11-17';
 const props = (over: Partial<Parameters<typeof FollowUpCard>[0]> = {}) => ({

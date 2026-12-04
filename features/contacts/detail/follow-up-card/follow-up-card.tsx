@@ -7,8 +7,8 @@ import { UrgencyPill } from '@/components/ui/pill';
 import type { ContactRow } from '@/lib/contracts/contact';
 import type { Result } from '@/lib/contracts/result';
 
-import { VIEWER_EDIT_REASON } from '../reasons';
-import { Panel } from './panel';
+import { VIEWER_EDIT_REASON } from '../../reasons';
+import { Panel } from '../panel';
 import { useFollowUpCard } from './use-follow-up-card';
 
 // The calendar (react-day-picker) is a third of the route's JS and only a click away from needed.
