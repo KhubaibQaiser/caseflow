@@ -1,5 +1,5 @@
-import { MEDIA_DARK } from '../media';
-import { readMedia, subscribeMedia } from '../use-media-query';
+import { MEDIA_DARK } from '../../media';
+import { readMedia, subscribeMedia } from '../../use-media-query';
 import type { Theme } from '@/lib/theme-label';
 
 // The html attribute is the source of truth, so every mounted toggle (top bar and corner) agrees.
