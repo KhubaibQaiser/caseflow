@@ -15,12 +15,12 @@ import { cn } from '@/utils/cn';
 
 import { useDelayedFlag } from '@/components/use-delayed-flag';
 
-import { CardSkeleton } from './card-skeleton';
-import { DraggableCard } from './draggable-card';
-import { PAGE_SIZE } from './rows';
-import { SortControl } from './sort-control';
+import { CardSkeleton } from '../card-skeleton';
+import { DraggableCard } from '../draggable-card';
+import { PAGE_SIZE } from '../rows';
+import { SortControl } from '../sort-control';
 import { useColumnLoadMore } from './use-column-load-more';
-import type { PipelineRow } from './rows';
+import type { PipelineRow } from '../rows';
 
 export type ColumnProps = {
   status: Status;

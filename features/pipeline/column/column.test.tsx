@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { captureLogs } from '@/tests/log-sink';
 
 import { Column } from './column';
-import { pipelineRow } from './test-utils';
+import { pipelineRow } from '../test-utils';
 
 const rows = Array.from({ length: 50 }, (_, i) => pipelineRow(`r${i}`, 'lead'));
 const props = {

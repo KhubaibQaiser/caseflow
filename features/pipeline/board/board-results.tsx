@@ -12,7 +12,7 @@ import { BusyRegion } from '../../contacts/list/busy-region';
 import { Toolbar } from '../../contacts/list/toolbar';
 import { BoardDrag } from '../board-drag';
 import type { BoardProps } from './board-props';
-import { DroppableColumn } from '../droppable-column';
+import { DroppableColumn } from '../column';
 import { MobileTabs } from './mobile-tabs';
 import { emptyReason } from './empty-reason';
 import { hasMore } from '../rows';
