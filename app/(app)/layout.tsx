@@ -4,7 +4,7 @@ import { MobileTopBar } from '@/components/shell/mobile-top-bar';
 import { Sidebar } from '@/components/shell/sidebar';
 import { ThemeToggle } from '@/components/shell/theme-toggle/theme-toggle';
 import { TabBar } from '@/components/shell/tab-bar/tab-bar';
-import { AnalyticsIdentity } from '@/components/shell/analytics-identity';
+import { AnalyticsIdentity } from '@/components/shell/analytics-identity/analytics-identity';
 import { TimezoneSync } from '@/components/shell/timezone-sync/timezone-sync';
 import { NoAccessState } from '@/components/shell/no-access-state';
 import { signOutAction as signOut } from '@/features/auth/actions';
