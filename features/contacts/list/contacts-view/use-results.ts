@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 
-import { useDelayedFlag } from '@/components/use-delayed-flag';
+import { useDelayedFlag } from '@/hooks/use-delayed-flag';
 import { serializeListQuery } from '@/lib/contracts/list-query';
 
 import { useFiltersPanel } from '../../filters/use-filters-panel';

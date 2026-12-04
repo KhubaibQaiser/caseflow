@@ -3,7 +3,7 @@ import type { RefObject } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { SubmitHandler, UseFormReturn } from 'react-hook-form';
 
-import { useSessionExpired } from '@/components/use-session-expired';
+import { useSessionExpired } from '@/hooks/use-session-expired';
 import { attempt as attemptWrite } from '@/lib/attempt';
 import { markReturn } from '@/lib/auth/return-marker';
 import { toast } from '@/components/ui/toaster';

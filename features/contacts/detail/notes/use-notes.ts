@@ -1,7 +1,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { useSessionExpired } from '@/components/use-session-expired';
+import { useSessionExpired } from '@/hooks/use-session-expired';
 import { usePermission } from '@/lib/auth/permissions-context';
 import type { Note } from '@/lib/contracts/contact';
 import type { Result } from '@/lib/contracts/result';

@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import type { RefObject } from 'react';
 
 import { MEDIA_DESKTOP } from '@/components/media';
-import { useMediaQuery } from '@/components/use-media-query';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { FILTERS_OPEN_COOKIE, cookieString } from '@/lib/cookie';
 
 /** Wide enough for the side panel. The server can't know, so it assumes yes and CSS hides the panel on narrow screens. */

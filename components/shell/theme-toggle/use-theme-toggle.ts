@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { useLazyMenu } from '@/components/use-lazy-menu';
+import { useLazyMenu } from '@/hooks/use-lazy-menu';
 import { themeLabel, type Theme } from '@/lib/theme-label';
 
 import { readDark, readTheme, subscribe, subscribeDark } from './theme-store';

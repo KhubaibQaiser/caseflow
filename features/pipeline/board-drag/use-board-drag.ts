@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, RefObject } from 'react';
 
 import { MEDIA_REDUCED_MOTION, MEDIA_WIDE } from '@/components/media';
-import { useMediaQuery } from '@/components/use-media-query';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import type { ContactRow } from '@/lib/contracts/contact';
 import { asStatus } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';

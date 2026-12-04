@@ -2,7 +2,7 @@
 
 import { Suspense, lazy } from 'react';
 
-import { useLazyMenu } from '@/components/use-lazy-menu';
+import { useLazyMenu } from '@/hooks/use-lazy-menu';
 import type { Status } from '@/lib/contracts/enums';
 import type { PipelineSort } from '@/lib/contracts/pipeline-sort';
 

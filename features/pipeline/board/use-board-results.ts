@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 
-import { useSessionExpired } from '@/components/use-session-expired';
+import { useSessionExpired } from '@/hooks/use-session-expired';
 import { usePermission } from '@/lib/auth/permissions-context';
 import { STATUSES } from '@/lib/contracts/enums';
 import type { Status } from '@/lib/contracts/enums';
